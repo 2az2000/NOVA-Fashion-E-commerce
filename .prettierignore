@@ -1,0 +1,10 @@
+.next
+node_modules
+public
+coverage
+playwright-report
+test-results
+package-lock.json
+next-env.d.ts
+# Documentation is hand-formatted (wide tables); Prettier would re-pad every table.
+*.md

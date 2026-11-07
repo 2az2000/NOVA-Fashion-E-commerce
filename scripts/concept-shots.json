@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-11-04T15:44:24.652Z",
+  "source": "/studio/[shot] — src/features/studio/shots.ts",
+  "licence": "Owned by NØVA (concept renders, not product photography)",
+  "shots": [
+    {
+      "id": "product-parka-void-front",
+      "output": "/assets/images/products/n01-void-shell-parka_void_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-parka-void-back",
+      "output": "/assets/images/products/n01-void-shell-parka_void_back.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-parka-graphite-front",
+      "output": "/assets/images/products/n01-void-shell-parka_graphite_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-parka-silver-front",
+      "output": "/assets/images/products/n01-void-shell-parka_silver_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-hoodie-void-front",
+      "output": "/assets/images/products/n02-monolith-hoodie_void_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-hoodie-void-back",
+      "output": "/assets/images/products/n02-monolith-hoodie_void_back.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-hoodie-graphite-front",
+      "output": "/assets/images/products/n02-monolith-hoodie_graphite_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-hoodie-silver-front",
+      "output": "/assets/images/products/n02-monolith-hoodie_silver_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-trouser-void-front",
+      "output": "/assets/images/products/n03-orbit-cargo-trouser_void_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-trouser-void-back",
+      "output": "/assets/images/products/n03-orbit-cargo-trouser_void_back.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-trouser-graphite-front",
+      "output": "/assets/images/products/n03-orbit-cargo-trouser_graphite_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-gilet-void-front",
+      "output": "/assets/images/products/n04-signal-baffle-gilet_void_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-gilet-void-back",
+      "output": "/assets/images/products/n04-signal-baffle-gilet_void_back.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "product-gilet-silver-front",
+      "output": "/assets/images/products/n04-signal-baffle-gilet_silver_front.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "collection-key-01",
+      "output": "/assets/images/collections/ch01-null-space_key-01.jpg",
+      "width": 1600,
+      "height": 2000
+    },
+    {
+      "id": "collection-key-02",
+      "output": "/assets/images/collections/ch01-null-space_key-02.jpg",
+      "width": 1200,
+      "height": 1500
+    },
+    {
+      "id": "look-01",
+      "output": "/assets/images/lookbook/ch01-look-01.jpg",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "id": "look-02",
+      "output": "/assets/images/lookbook/ch01-look-02.jpg",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "id": "look-03",
+      "output": "/assets/images/lookbook/ch01-look-03.jpg",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "id": "look-04",
+      "output": "/assets/images/lookbook/ch01-look-04.jpg",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "id": "look-05",
+      "output": "/assets/images/lookbook/ch01-look-05.jpg",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "id": "campaign-film-poster",
+      "output": "/assets/images/campaigns/ch01-signal_film-poster.jpg",
+      "width": 2400,
+      "height": 1350
+    },
+    {
+      "id": "hero-poster-desktop",
+      "output": "/assets/images/hero/hero-poster_desktop.jpg",
+      "width": 2400,
+      "height": 1350
+    },
+    {
+      "id": "hero-poster-mobile",
+      "output": "/assets/images/hero/hero-poster_mobile.jpg",
+      "width": 1080,
+      "height": 1920
+    }
+  ]
+}

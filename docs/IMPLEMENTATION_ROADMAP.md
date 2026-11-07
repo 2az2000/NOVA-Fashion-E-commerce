@@ -1,0 +1,53 @@
+# Implementation roadmap
+
+Status legend: ✅ done · 🟡 in progress · ⬜ not started. Each phase ends with: typecheck, lint,
+format, unit tests, production build, Playwright, docs update. Baseline and classification:
+`EXISTING_PROJECT_AUDIT.md`.
+
+## Milestone 1 — Cinematic homepage prototype (2026-11-04) ✅
+
+Foundation, docs, skills, design system, 3D hero (procedural garment, chrome portal, architecture,
+particles, scan), intro storyboard, scroll push-in, collection spread, specimens grid, quick view,
+client bag, lookbook strip, footer, concept-render studio (24 owned renders), 43 unit tests,
+Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
+
+## Milestone 2 — Hybrid Immersive Commerce
+
+| Phase | Status | Objectives | Exit criteria |
+| --- | --- | --- | --- |
+| 0 Audit | ✅ | Inspect, baseline, classify, snapshot | `EXISTING_PROJECT_AUDIT.md` |
+| 1 Planning & docs | ✅ | PRD, routes/flows, data model, i18n, architecture, decisions D-016…D-022, roadmap, design-system inventory, CLAUDE.md, skills | Docs coherent |
+| 2 Foundation | 🟡 | Format pass; fix D1–D3; next-intl + `[locale]` + proxy; studio root layout; tokens (charcoal, forms, badges, fa typography); `browser-store`; `MediaImage` + placeholder art | Home works at `/en` + `/fa`; existing e2e green |
+| 3 Homepage | ⬜ | 10 sections, real CTAs, localised hero, RTL hero composition | Visual review en/fa × 1440/390 |
+| 4 Catalog | ⬜ | Domain model, 30 bilingual products, services, `/shop`, categories, filters/sort/search via URL, collections, search page + overlay | Filters + sort + search combine; unit tests |
+| 5 PDP | ⬜ | Gallery + zoom, variant matrix, stock rules, size guide, related, recently viewed, JSON-LD | Unavailable variants can't be added |
+| 6 Shopping | ⬜ | Cart drawer + page, quotes, coupons, wishlist, checkout, mock orders, success | Persist after refresh; orders created |
+| 7 Account & info | ⬜ | Simulated auth, profile, addresses, orders, info pages, error/loading/empty/offline states | All routes resolve in both locales |
+| 8 Quality | ⬜ | Responsive + RTL review, a11y, SEO (sitemap, robots, hreflang), performance budgets, full e2e, build | Acceptance criteria in `PRODUCT_REQUIREMENTS.md` §4 |
+
+## Known issues (live)
+
+| ID | Issue | Phase |
+| --- | --- | --- |
+| D1 | ~~Reveals hide content from AT/keyboard (`autoAlpha`)~~ — fixed 2026-11-07 (opacity only) | ✅ |
+| D2 | ~~Quick view does not return focus~~ — fixed (opener stored, restored on close) | ✅ |
+| D3 | ~~Type utilities override Persian rules~~ — fixed (unlayered `:lang(fa)` rules, Vazirmatn fallback in every stack) | ✅ |
+| D11 | ~~Intro restarted when PerformanceMonitor stepped the tier down (mobile)~~ — fixed (tier fallback state separate from intro config) | ✅ |
+| D4 | Lookbook horizontal maths LTR-only | 3 |
+| D8 | Zod classic in the client bundle; initial JS 309 KB > 200 KB budget | 2 / 8 |
+| D10 | ~~Prettier drift (46 files)~~ — fixed; `npm run check` green | ✅ |
+| — | No git commits yet: create a baseline commit before Phase 2 (owner action) | — |
+
+## Performance snapshot
+
+| Date | Build | Initial JS (gz) | 3D chunk (gz) | CSS (gz) | Method |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-07 | milestone 1 | 309 KB | 282 KB | 11 KB | `next build`; gzip of chunks referenced by `/` HTML |
+
+## Phase log
+
+| Date | Phase | Result |
+| --- | --- | --- |
+| 2026-11-07 | 0 | Audit + baseline (e2e 11 ✓ / 5 ✗, format ✗) + snapshot |
+| 2026-11-07 | 1 | Docs + skills updated (D-016…D-022) |
+| 2026-11-07 | 2 (part 1) | Format pass; D1, D2, D3, D11 fixed; `panel` token. check ✓, build ✓, e2e **16 ✓ / 0 ✗** (1 skipped by design) |

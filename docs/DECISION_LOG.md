@@ -1,0 +1,168 @@
+# Decision log
+
+Format: decision · reason · alternatives · consequences · date. Never silently reverse an entry —
+add a new one that supersedes it.
+
+### D-001 — Next.js 16.4 App Router with Cache Components
+- **Reason:** Current stable (16.4.5 incl. Nov 2026 security release); Server Components for static
+  editorial content; Cache Components is the recommended default for new apps as of 16.4.
+- **Alternatives:** Vite + React SPA (no SSR/SEO, manual image pipeline); Remix/React Router 7.
+- **Consequences:** Data loaders use `"use cache"`; dynamic APIs must sit under Suspense.
+- **Date:** 2026-11-04
+
+### D-002 — TypeScript 5.9.3, not 6.x or 7.x
+- **Reason:** TS 7.0 (native port) is outside `typescript-eslint`'s peer range (`<6.1.0`), which
+  `eslint-config-next` depends on. TS 6.0 is in range but changes defaults (e.g. `types: []`), and
+  the official create-next-app 16.4.5 template still targets `^5`.
+- **Alternatives:** TS 6.0.3 (compatible, revisit); TS 7 with linting disabled (rejected).
+- **Consequences:** Re-evaluate when create-next-app moves to TS 6 and typescript-eslint supports 7.
+- **Date:** 2026-11-04
+
+### D-003 — ESLint 9.39.5 (flat config), not ESLint 10
+- **Reason:** `eslint-plugin-react@7.37.5`, `eslint-plugin-import@2.32.0` and
+  `eslint-plugin-jsx-a11y` (bundled by `eslint-config-next`) declare peers up to ESLint 9.
+- **Alternatives:** ESLint 10 with `--legacy-peer-deps` (rule crashes likely); Biome (loses
+  jsx-a11y + Next rules).
+- **Consequences:** npm warns that 9.x is unsupported; 17 moderate dev-only `minimatch` advisories
+  accepted (see TECH_STACK.md). Upgrade as soon as the plugins support 10.
+- **Date:** 2026-11-04
+
+### D-004 — React 19.3.x pinned below 19.4
+- **Reason:** `@react-three/fiber@9.8.2` peer range is `>=19 <19.4`.
+- **Consequences:** Do not bump React minor without checking R3F.
+- **Date:** 2026-11-04
+
+### D-005 — Tailwind CSS 4 via `@tailwindcss/turbopack`, shadcn/ui with Radix base
+- **Reason:** Matches the 16.4 template (no PostCSS); shadcn gives owned, accessible primitives
+  (Dialog/Sheet) that we restyle fully. `cn` (shadcn's compiled class merger) replaces
+  `clsx` + `tailwind-merge`. `shadcn` moved to devDependencies (only its CSS is consumed at build).
+- **Alternatives:** Hand-rolled Radix wrappers; Base UI base.
+- **Consequences:** Radius token set to 0; all shadcn colour variables mapped to NØVA tokens.
+- **Date:** 2026-11-04
+
+### D-006 — R3F as the 3D runtime; procedural garment for milestone 1
+- **Reason:** React-integrated scene, declarative composition, Drei utilities. No licensed garment
+  GLB is available without manual download (Sketchfab requires login), and CLO 3D work is a
+  production task. A procedural garment system lets us art-direct silhouette, folds and materials now
+  and is replaceable by GLB behind the same component API.
+- **Alternatives:** Spline scene (less control, heavier runtime); downloading a random free model
+  (licence risk, inconsistent style).
+- **Consequences:** Garment realism is stylised; documented swap path in `3D_PIPELINE.md` §5.
+- **Date:** 2026-11-04
+
+### D-007 — GSAP ↔ R3F bridge through a plain `heroSignals` object
+- **Reason:** GSAP owns timelines; R3F owns per-frame updates. Tweening numbers on a plain object
+  avoids React re-renders and prevents two systems writing the same Three property.
+- **Alternatives:** React state (re-renders at 60fps); GSAP tweening Three objects directly
+  (ownership conflicts with damping/parallax).
+- **Consequences:** Scene components must damp toward signal values every frame.
+- **Date:** 2026-11-04
+
+### D-008 — Lenis enabled only for fine pointers without reduced motion
+- **Reason:** Smooth wheel scrolling suits the cinematic scroll; it integrates via `gsap.ticker`
+  and `ScrollTrigger.update`. Touch devices already have native momentum.
+- **Consequences:** Anchor links use `lenis.scrollTo` when active; native otherwise.
+- **Date:** 2026-11-04
+
+### D-009 — No Motion, Rive, TanStack Query, React Hook Form, postprocessing yet
+- **Reason:** No current need (see TECH_STACK.md "Deliberately not installed").
+- **Consequences:** Adding any requires a new entry.
+- **Date:** 2026-11-04
+
+### D-010 — Zustand for cart + preview state; persisted cart with `skipHydration`
+- **Reason:** Cross-tree state (header, sheet, dialog, hero). `skipHydration` + manual rehydrate
+  avoids SSR mismatches.
+- **Date:** 2026-11-04
+
+### D-011 — All prototype imagery = original concept renders from an in-repo studio
+- **Reason:** Unsplash's search API now requires authorization and scraping is not acceptable; stock
+  photos of other brands' garments would be fake merchandise. Rendering our own procedural garments
+  through a dev-only `/studio` route + Playwright gives owned assets with a consistent grade, and the
+  same pipeline produces the hero's static fallback poster.
+- **Alternatives:** Manual Unsplash curation (still possible later, see ASSET_GUIDELINES.md §3);
+  flat placeholders (fails the visual gate).
+- **Consequences:** Imagery is stylised CGI; every item flagged `isConcept`. Real photography
+  replaces it via data paths only.
+- **Date:** 2026-11-04
+
+### D-012 — Intro mode resolved pre-paint via inline script (`html[data-intro]`)
+- **Reason:** Hiding intro elements must happen before first paint to avoid flashes; mode depends
+  on `localStorage` and media queries that the server cannot know.
+- **Consequences:** `suppressHydrationWarning` on `<html>`; a 4s failsafe removes the attribute if
+  JS fails; no-JS users never see hidden content.
+- **Date:** 2026-11-04
+
+### D-013 — Root-level DESIGN/MOTION/ASSETS hold rules; `docs/` companions hold inventory/specs/research
+- **Reason:** The brief lists both root files and `docs/DESIGN_SYSTEM.md`, `MOTION_SYSTEM.md`,
+  `ASSET_GUIDELINES.md`. Splitting rules from specs avoids duplicated content drifting apart.
+- **Date:** 2026-11-04
+
+### D-014 — Exact version pinning
+- **Reason:** 3D and animation libraries change behaviour in minors; reproducible visuals matter.
+- **Consequences:** `.npmrc save-exact=true`; upgrades are deliberate PRs with visual review.
+- **Date:** 2026-11-04
+
+### D-015 — Vitest + Playwright (system Chrome) for tests
+- **Reason:** Vitest is fast and ESM-native for logic tests; Playwright with `channel: "chrome"`
+  needs no browser download locally and also drives the concept-render pipeline.
+- **Consequences:** CI must install a Playwright browser or provide Chrome.
+- **Date:** 2026-11-04
+
+### D-016 — `react-hooks/immutability` disabled inside 3D folders only
+- **Reason:** R3F's documented pattern mutates imperative Three.js resources (materials, uniforms,
+  cameras) in `useFrame`; they are GPU resources, not React state. The React Compiler rule flags
+  every such mutation.
+- **Alternatives:** wrapping every resource in refs (noise, no safety gain).
+- **Consequences:** scoped in `eslint.config.mjs` to `hero/scene`, `garments`, `studio`.
+- **Date:** 2026-11-05
+
+### D-017 — next-intl 4.14.9 with `[locale]` routing and `next/root-params`
+- **Reason:** Persian must be a complete, routed locale. next-intl peers Next 16 / React 19, ships
+  locale-aware navigation, ICU plurals and formatters, supports Next 16 `proxy.ts`, and reads the
+  locale from `next/root-params` (Next ≥ 16.3) so pages stay static and `"use cache"` scopes are
+  keyed by locale.
+- **Alternatives:** hand-rolled typed dictionaries (no plurals/formatting/navigation helpers;
+  re-implementing a solved problem).
+- **Consequences:** root layout moves under `app/[locale]`; Server Actions take `locale`
+  explicitly; `config/i18n.ts` becomes a thin wrapper.
+- **Date:** 2026-11-07
+
+### D-018 — Product imagery = in-code "tech-flat" placeholder system; renders become editorial
+- **Reason:** No NØVA product photography exists. The brief forbids presenting renders or AI images
+  as photographs, and procedural garments as the primary gallery made the store feel like a demo.
+  Fashion tech-pack flats are an honest, recognisable stand-in: per-category line drawings on
+  graphite, view-specific compositions, colour-tinted per variant, stamped "Placeholder".
+- **Alternatives:** stock photography (licence/likeness risk, other brands' garments); more renders
+  (still CGI, only four garment models).
+- **Consequences:** `ProductImage.source = "placeholder"`, `url = "placeholder:{shape}/{type}"`,
+  rendered by `MediaImage`. Swapping in photography changes data only. Concept renders stay as
+  `editorial` images (`source: "owned"`, labelled "Concept render").
+- **Date:** 2026-11-07
+
+### D-019 — New Product / ProductVariant domain model (supersedes the milestone-1 `Product`)
+- **Reason:** Stock and SKU must live on variants; six categories; compare-at prices; localised
+  fields; order snapshots. The old shape (colours with media + sizes) cannot express availability.
+- **Consequences:** Money stays integer minor units (refinement of the brief's `price: number`);
+  every product UI is updated in the same phase; DTO → Zod → mapper pattern kept.
+- **Date:** 2026-11-07
+
+### D-020 — One browser persistence service
+- **Reason:** cart, wishlist, session, customers, addresses, orders and recently viewed all need
+  device persistence; scattering `localStorage` calls would be untestable and unsafe.
+- **Consequences:** `src/lib/browser-store.ts` (versioned keys, Zod-validated reads, SSR-safe) is the
+  only module touching `localStorage`; Zustand `persist` uses it as storage.
+- **Date:** 2026-11-07
+
+### D-021 — Multiple root layouts (`[locale]`, `studio`) + `global-not-found`
+- **Reason:** `<html lang dir>` must come from the locale; the dev studio must stay outside locale
+  routing and storefront chrome.
+- **Consequences:** navigating between root layouts is a full page load (acceptable: studio is dev
+  only). Unmatched paths outside a locale use `app/global-not-found.tsx`.
+- **Date:** 2026-11-07
+
+### D-022 — Server Actions as the client's pricing/stock authority
+- **Reason:** client carts hold IDs only; prices and stock must come from the repository at quote
+  and order time so order snapshots are trustworthy and mock → API is a drop-in change.
+- **Consequences:** `quoteCart`, `getProductsByIds`, `searchProducts` actions; no TanStack Query yet
+  (D-009 still holds — revisit if client-side caching becomes necessary).
+- **Date:** 2026-11-07

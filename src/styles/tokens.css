@@ -1,0 +1,100 @@
+/*
+ * NØVA design tokens — single source of truth for values (mirrors DESIGN.md).
+ * Raw tokens (--nv-*) are never used in components; use the semantic Tailwind tokens from @theme.
+ */
+
+:root {
+  /* Raw palette */
+  --nv-void: #080a0f;
+  --nv-void-2: #0c0f15;
+  --nv-charcoal: #11151d;
+  --nv-graphite: #171c27;
+  --nv-graphite-2: #222937;
+  --nv-silver: #bfc8d6;
+  --nv-cyan: #6be7f5;
+  --nv-violet: #8b6cff;
+  --nv-text: #f4f5f7;
+  --nv-text-2: #929baa;
+  --nv-text-3: #646c7a;
+  --nv-danger: #ff6b7a;
+  --nv-line: rgb(191 200 214 / 0.12);
+  --nv-line-strong: rgb(191 200 214 / 0.28);
+
+  /* Layout */
+  --nv-margin: clamp(1rem, 4vw, 4rem);
+  --nv-gutter: clamp(1rem, 2vw, 2rem);
+  --nv-section: clamp(6rem, 14vw, 14rem);
+  --nv-header-h: 4rem;
+  --nv-content-max: 115rem;
+
+  /* shadcn/ui variable contract (mapped to NØVA semantics, radius 0) */
+  --background: var(--nv-void);
+  --foreground: var(--nv-text);
+  --popover: var(--nv-graphite);
+  --popover-foreground: var(--nv-text);
+  --muted: var(--nv-graphite);
+  --muted-foreground: var(--nv-text-2);
+  --border: var(--nv-line);
+  --input: var(--nv-line-strong);
+  --ring: var(--nv-cyan);
+  --radius: 0px;
+
+  color-scheme: dark;
+}
+
+@theme {
+  /* Remove Tailwind's default palette: only NØVA semantic colours exist. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-background: var(--nv-void);
+  --color-background-alt: var(--nv-void-2);
+  --color-panel: var(--nv-charcoal);
+  --color-surface: var(--nv-graphite);
+  --color-surface-raised: var(--nv-graphite-2);
+  --color-foreground: var(--nv-text);
+  --color-muted-foreground: var(--nv-text-2);
+  --color-subtle-foreground: var(--nv-text-3);
+  --color-border: var(--nv-line);
+  --color-border-strong: var(--nv-line-strong);
+  --color-accent: var(--nv-cyan);
+  --color-signal: var(--nv-violet);
+  --color-metal: var(--nv-silver);
+  --color-destructive: var(--nv-danger);
+  --color-ring: var(--nv-cyan);
+  /* shadcn names used by restyled primitives */
+  --color-popover: var(--nv-graphite);
+  --color-popover-foreground: var(--nv-text);
+  --color-muted: var(--nv-graphite);
+
+  /* Typography — font variables are injected by next/font in src/app/layout.tsx */
+  /* Vazirmatn is a per-glyph fallback: Persian characters render in it even inside Latin styles. */
+  --font-display:
+    var(--font-space-grotesk), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sora), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), var(--font-vazirmatn), ui-monospace, "SFMono-Regular", Menlo,
+    monospace;
+  --font-persian: var(--font-vazirmatn), "Tahoma", sans-serif;
+  --font-heading: var(--font-display);
+
+  /* Breakpoints (DESIGN.md §3) */
+  --breakpoint-xs: 23.75rem;
+  --breakpoint-3xl: 120rem;
+
+  /* Radius: everything is cut, not moulded */
+  --radius-*: initial;
+  --radius-none: 0px;
+
+  /* Motion (CSS side; GSAP tokens live in src/config/motion.ts) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-nv: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-duration: 300ms;
+  --default-transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --max-width-copy: 38ch;
+  --max-width-statement: 28ch;
+  --max-width-content: var(--nv-content-max);
+}
