@@ -1,0 +1,6 @@
+# Normalise line endings: the repo is LF (Prettier endOfLine "lf") on every OS.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.glb binary
+*.woff2 binary

@@ -1,12 +1,17 @@
-/** Primary navigation. In-page anchors until dedicated routes exist (PRODUCT_REQUIREMENTS §5). */
+import type { Messages } from "next-intl";
+
+/**
+ * Primary navigation. In-page anchors on the homepage until the catalogue routes land (Phase 3,
+ * docs/ROUTES_AND_FLOWS.md). Labels are `Nav.*` message keys.
+ */
 export interface NavItem {
   index: string;
-  label: string;
+  labelKey: Exclude<keyof Messages["Nav"], "primary">;
   href: `#${string}`;
 }
 
 export const primaryNav: NavItem[] = [
-  { index: "Ø1", label: "Collection", href: "#collection" },
-  { index: "Ø2", label: "Shop", href: "#featured" },
-  { index: "Ø3", label: "Lookbook", href: "#lookbook" },
+  { index: "Ø1", labelKey: "collection", href: "#collection" },
+  { index: "Ø2", labelKey: "shop", href: "#featured" },
+  { index: "Ø3", labelKey: "lookbook", href: "#lookbook" },
 ];

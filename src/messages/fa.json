@@ -1,0 +1,86 @@
+{
+  "Metadata": {
+    "title": "NØVA — فراتر از معمول",
+    "description": "مد آزمایشی و لوکسِ بدون جنسیت. پوشاک فنیِ اورسایز، طراحی‌شده در فاصله‌ی میان بدن و سیگنال."
+  },
+  "Common": {
+    "close": "بستن",
+    "brandHome": "NØVA — بازگشت به بالا"
+  },
+  "SkipLink": {
+    "label": "پرش به محتوا"
+  },
+  "Language": {
+    "label": "زبان"
+  },
+  "Chapter": {
+    "label": "فصل {index} — {title}",
+    "title": "فضای تهی",
+    "season": "بهار و تابستان ۲۰۲۷"
+  },
+  "Nav": {
+    "primary": "ناوبری اصلی",
+    "collection": "کالکشن",
+    "shop": "فروشگاه",
+    "lookbook": "لوک‌بوک"
+  },
+  "Menu": {
+    "open": "منو",
+    "close": "بستن منو",
+    "title": "منو",
+    "description": "بخش‌های سایت"
+  },
+  "Bag": {
+    "trigger": "سبد",
+    "close": "بستن سبد",
+    "triggerLabel": "سبد، {count, plural, other {# کالا}}",
+    "items": "{count, plural, other {کالا}}",
+    "description": "کالاهای انتخاب‌شده در این نسخه‌ی نمایشی.",
+    "emptyTitle": "هنوز چیزی اسکن نشده.",
+    "emptyBody": "یک نمونه را بررسی کنید و به سبد اضافه کنید. انتخاب شما فقط روی همین دستگاه می‌ماند.",
+    "continue": "ادامه‌ی گشت‌وگذار",
+    "decrease": "کاهش تعداد {name}",
+    "increase": "افزایش تعداد {name}",
+    "remove": "حذف",
+    "removeLabel": "حذف {name} از سبد",
+    "subtotal": "جمع جزء",
+    "checkout": "تسویه‌حساب",
+    "checkoutNote": "تسویه‌حساب بخشی از این نسخه‌ی نمایشی نیست — هیچ مبلغی دریافت نمی‌شود.",
+    "announceAdded": "{name}، {color}، سایز {size} به سبد اضافه شد.",
+    "announceRemoved": "کالا از سبد حذف شد."
+  },
+  "Newsletter": {
+    "email": "ایمیل",
+    "placeholder": "you@domain.com",
+    "submit": "به سیگنال بپیوندید",
+    "hint": "یادداشت‌های انتشار هر فصل. بدون هرزنامه.",
+    "success": "سیگنال دریافت شد. فقط نسخه‌ی نمایشی — هیچ ایمیلی ارسال یا ذخیره نشد.",
+    "errors": {
+      "invalidEmail": "یک نشانی ایمیل معتبر وارد کنید."
+    }
+  },
+  "Footer": {
+    "signalList": "فهرست سیگنال",
+    "pitch": "وقتی فصل ۰۲ آغاز شد، اولین نفر در سالن باشید.",
+    "nav": "پانویس",
+    "index": "فهرست",
+    "backToTop": "بازگشت به بالا",
+    "social": "شبکه‌های اجتماعی",
+    "soon": "به‌زودی",
+    "chapter": "فصل",
+    "season": "دوره",
+    "build": "نسخه",
+    "buildValue": "نمونه‌ی اولیه {version}",
+    "imagery": "تصاویر",
+    "imageryValue": "رندرهای مفهومی",
+    "copyright": "© {year} NØVA. همه‌ی پوشاک نمایش‌داده‌شده رندر مفهومی هستند.",
+    "signature": "Beyond the ordinary",
+    "signatureTranslation": "(انگلیسی: «فراتر از معمول»)"
+  },
+  "NotFound": {
+    "metaTitle": "یافت نشد",
+    "label": "سیگنال قطع شد",
+    "title": "در این سالن چیزی نیست.",
+    "cta": "بازگشت به NØVA"
+  }
+}

@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import { AnchorLink } from "@/components/shared/anchor-link";
 import { Wordmark } from "@/components/shared/wordmark";
 import { Bag } from "@/features/cart/components/bag";
+import { LocaleSwitch } from "@/features/navigation/components/locale-switch";
 import { MobileMenu } from "@/features/navigation/components/mobile-menu";
 import { primaryNav } from "@/features/navigation/config";
 import { ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
@@ -19,6 +21,7 @@ const HIDE_AFTER = 240;
  */
 export function SiteHeader() {
   const header = useRef<HTMLElement>(null);
+  const t = useTranslations();
 
   useGSAP(() => {
     const el = header.current;
@@ -47,13 +50,13 @@ export function SiteHeader() {
         <AnchorLink
           href="#top"
           className="inline-flex h-11 items-center"
-          aria-label="NØVA — back to top"
+          aria-label={t("Common.brandHome")}
           data-intro-el="header"
         >
           <Wordmark className="text-xl" />
         </AnchorLink>
 
-        <nav aria-label="Primary" className="hidden lg:block" data-intro-el="header">
+        <nav aria-label={t("Nav.primary")} className="hidden lg:block" data-intro-el="header">
           <ul className="flex items-center gap-10">
             {primaryNav.map((item) => (
               <li key={item.href}>
@@ -67,8 +70,8 @@ export function SiteHeader() {
                   >
                     {item.index}
                   </span>
-                  <span className="relative after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 group-hover:after:scale-x-100">
-                    {item.label}
+                  <span className="relative after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 group-hover:after:scale-x-100 rtl:after:origin-right">
+                    {t(`Nav.${item.labelKey}`)}
                   </span>
                 </AnchorLink>
               </li>
@@ -77,6 +80,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1" data-intro-el="header">
+          <LocaleSwitch className="hidden px-3 lg:inline-flex" />
           <Bag />
           <MobileMenu className="lg:hidden" />
         </div>

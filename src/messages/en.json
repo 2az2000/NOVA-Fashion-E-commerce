@@ -1,0 +1,86 @@
+{
+  "Metadata": {
+    "title": "NØVA — Beyond the ordinary",
+    "description": "Experimental premium unisex fashion. Oversized technical garments engineered in the space between body and signal."
+  },
+  "Common": {
+    "close": "Close",
+    "brandHome": "NØVA — back to top"
+  },
+  "SkipLink": {
+    "label": "Skip to content"
+  },
+  "Language": {
+    "label": "Language"
+  },
+  "Chapter": {
+    "label": "Chapter {index} — {title}",
+    "title": "Null Space",
+    "season": "SS27"
+  },
+  "Nav": {
+    "primary": "Primary",
+    "collection": "Collection",
+    "shop": "Shop",
+    "lookbook": "Lookbook"
+  },
+  "Menu": {
+    "open": "Menu",
+    "close": "Close menu",
+    "title": "menu",
+    "description": "Site sections"
+  },
+  "Bag": {
+    "trigger": "Bag",
+    "close": "Close bag",
+    "triggerLabel": "Bag, {count, plural, one {# item} other {# items}}",
+    "items": "{count, plural, one {item} other {items}}",
+    "description": "Items selected in this prototype session.",
+    "emptyTitle": "Nothing scanned yet.",
+    "emptyBody": "Inspect a specimen and add it to your bag. Your selection stays on this device.",
+    "continue": "Continue browsing",
+    "decrease": "Decrease quantity of {name}",
+    "increase": "Increase quantity of {name}",
+    "remove": "Remove",
+    "removeLabel": "Remove {name} from bag",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "checkoutNote": "Checkout is not part of this prototype — nothing will be charged.",
+    "announceAdded": "Added {name}, {color}, size {size} to bag.",
+    "announceRemoved": "Item removed from bag."
+  },
+  "Newsletter": {
+    "email": "Email",
+    "placeholder": "you@domain.com",
+    "submit": "Join the signal",
+    "hint": "Release notes for each chapter. No spam.",
+    "success": "Signal received. Prototype only — no email was sent or stored.",
+    "errors": {
+      "invalidEmail": "Enter a valid email address."
+    }
+  },
+  "Footer": {
+    "signalList": "Signal list",
+    "pitch": "Be first in the hall when Chapter 02 opens.",
+    "nav": "Footer",
+    "index": "Index",
+    "backToTop": "Back to top",
+    "social": "Social",
+    "soon": "soon",
+    "chapter": "Chapter",
+    "season": "Season",
+    "build": "Build",
+    "buildValue": "Prototype {version}",
+    "imagery": "Imagery",
+    "imageryValue": "Concept renders",
+    "copyright": "© {year} NØVA. All garments shown are concept renders.",
+    "signature": "فراتر از معمول",
+    "signatureTranslation": "(Persian: “Beyond the ordinary”)"
+  },
+  "NotFound": {
+    "metaTitle": "Not found",
+    "label": "Signal lost",
+    "title": "Nothing in this hall.",
+    "cta": "Return to NØVA"
+  }
+}

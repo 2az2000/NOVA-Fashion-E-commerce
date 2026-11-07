@@ -166,3 +166,25 @@ add a new one that supersedes it.
 - **Consequences:** `quoteCart`, `getProductsByIds`, `searchProducts` actions; no TanStack Query yet
   (D-009 still holds — revisit if client-side caching becomes necessary).
 - **Date:** 2026-11-07
+
+### D-023 — next-intl wiring details (implements D-017)
+- **Decision:** `localePrefix: "always"`; NEXT_LOCALE cookie persisted 1 year; locale from
+  `next/root-params` in `src/i18n/request.ts` (explicit `locale` override for Server Actions);
+  `timeZone: "UTC"`; type-safe keys via `AppConfig` (`src/types/next-intl.d.ts`, en.json is the
+  source catalogue); `experimental.globalNotFound` enabled for the multi-root-layout 404.
+- **Guardrails:** ESLint forbids `next/link` and `next/navigation` routing APIs outside
+  `src/i18n`, the studio and the global 404; ESLint forbids `localStorage`/`sessionStorage` outside
+  `browser-store.ts` (D-020). `npm run typecheck` runs `next typegen` first so route/root-param
+  types exist on a fresh clone. `.gitattributes` pins LF (global `core.autocrlf` would otherwise
+  break `format:check` on checkout).
+- **Trade-off:** Vazirmatn is not preloaded (one root layout serves both locales; a preload would
+  tax every English page).
+- **Date:** 2026-11-07
+
+### D-024 — Intro never replays after skip (audit D12)
+- **Problem:** skipping during the "Calibrating" scene wait completed the timeline, then the
+  scene-ready callback called `tl.play(0)` and replayed the intro — headline re-hidden, focus lost.
+  Latent since milestone 1; exposed by e2e timing.
+- **Fix:** `start()` only plays an incomplete timeline; `finish()` also hides the loader.
+- **Date:** 2026-11-07
+

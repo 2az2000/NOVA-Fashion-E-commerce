@@ -1,13 +1,15 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { newsletterSchema } from "../schema";
+import { isNewsletterErrorKey, type NewsletterErrorKey, newsletterSchema } from "../schema";
 
-type Status = { kind: "idle" } | { kind: "error"; message: string } | { kind: "success" };
+type Status =
+  { kind: "idle" } | { kind: "error"; messageKey: NewsletterErrorKey } | { kind: "success" };
 
 /**
  * Newsletter UI placeholder (FR-7). Validates with Zod; does NOT send anywhere yet and says so.
@@ -16,6 +18,7 @@ type Status = { kind: "idle" } | { kind: "error"; message: string } | { kind: "s
 export function NewsletterForm() {
   const id = useId();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const t = useTranslations("Newsletter");
 
   return (
     <form
@@ -26,9 +29,10 @@ export function NewsletterForm() {
         const data = new FormData(event.currentTarget);
         const result = newsletterSchema.safeParse({ email: data.get("email") });
         if (!result.success) {
+          const key = result.error.issues[0]?.message;
           setStatus({
             kind: "error",
-            message: result.error.issues[0]?.message ?? "Invalid email.",
+            messageKey: isNewsletterErrorKey(key) ? key : "invalidEmail",
           });
           return;
         }
@@ -37,7 +41,7 @@ export function NewsletterForm() {
       }}
     >
       <label htmlFor={`${id}-email`} className="type-label text-muted-foreground">
-        Email
+        {t("email")}
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -46,7 +50,8 @@ export function NewsletterForm() {
           type="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="you@domain.com"
+          placeholder={t("placeholder")}
+          dir="ltr"
           aria-invalid={status.kind === "error"}
           aria-describedby={`${id}-status`}
           onChange={() => status.kind !== "idle" && setStatus({ kind: "idle" })}
@@ -57,7 +62,7 @@ export function NewsletterForm() {
           )}
         />
         <Button type="submit">
-          Join the signal <ButtonArrow />
+          {t("submit")} <ButtonArrow />
         </Button>
       </div>
       <p
@@ -72,10 +77,10 @@ export function NewsletterForm() {
         )}
       >
         {status.kind === "error"
-          ? status.message
+          ? t(`errors.${status.messageKey}`)
           : status.kind === "success"
-            ? "Signal received. Prototype only — no email was sent or stored."
-            : "Release notes for each chapter. No spam."}
+            ? t("success")
+            : t("hint")}
       </p>
     </form>
   );

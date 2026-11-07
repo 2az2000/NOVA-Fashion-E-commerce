@@ -20,7 +20,6 @@ export const motion = {
     card: 0.12,
   },
   intro: {
-    storageKey: "nova.intro.v1",
     quickTimeScale: 4,
     /** Max seconds the full intro waits for the first rendered 3D frame. */
     sceneWaitFull: 2.5,

@@ -9,9 +9,9 @@ import { motion, type IntroMode } from "@/config/motion";
 import { type QualityTier, resolveQualityTier, stepDownTier } from "@/config/quality";
 import { usePreviewStore } from "@/features/products/store/preview-store";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
+import { browserStore, storageKeys } from "@/lib/browser-store";
 import { readDeviceProfile } from "@/lib/device";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
-import { safeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import type { GarmentModelId } from "@/types/commerce";
 
@@ -91,8 +91,10 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
       const html = document.documentElement;
       const finish = () => {
         html.removeAttribute("data-intro");
-        safeStorage.set(motion.intro.storageKey, "seen");
+        browserStore.set(storageKeys.intro, "seen");
         Object.assign(heroSignals, { scan: FINAL_STATE.scan, wire: 0, idle: 1 });
+        if (loader.current)
+          gsap.to(loader.current, { autoAlpha: 0, duration: motion.duration.fast });
         setIntroDone(true);
       };
 
@@ -145,7 +147,9 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
         started = true;
         loaderTween?.kill();
         gsap.to(loader.current, { autoAlpha: 0, duration: motion.duration.fast });
-        tl.play(0);
+        // Skipped while waiting for the scene → the timeline is already complete; replaying it
+        // would re-hide the headline and drop focus (audit D12).
+        if (tl.progress() < 1) tl.play(0);
       };
       if (wait === 0 || heroSignals.ready) start();
       else {

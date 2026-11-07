@@ -4,13 +4,11 @@ export interface SocialLink {
   href: string | null;
 }
 
+/** Locale-neutral site facts. Titles, descriptions and chapter names live in messages. */
 export const siteConfig = {
   name: "NØVA",
-  title: "NØVA — Beyond the ordinary",
-  description:
-    "Experimental premium unisex fashion. Oversized technical garments engineered in the space between body and signal.",
   version: "0.1.0",
-  chapter: { index: "01", title: "Null Space", season: "SS27" },
+  chapter: { index: "01" },
   socials: [
     { label: "Instagram", href: null },
     { label: "TikTok", href: null },

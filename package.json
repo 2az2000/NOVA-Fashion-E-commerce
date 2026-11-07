@@ -2,7 +2,7 @@
   "name": "nova",
   "version": "0.1.0",
   "private": true,
-  "description": "NØVA — experimental premium unisex fashion e-commerce. Homepage prototype.",
+  "description": "NØVA — premium unisex fashion. Hybrid Immersive Commerce storefront prototype (en/fa).",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -12,7 +12,7 @@
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -31,6 +31,7 @@
     "lenis": "1.3.27",
     "lucide-react": "1.68.0",
     "next": "16.4.5",
+    "next-intl": "4.14.9",
     "radix-ui": "1.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

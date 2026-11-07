@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("homepage", () => {
   test("renders the hero lockup and every section", async ({ page }) => {
-    await page.goto("/?intro=0");
+    await page.goto("/en?intro=0");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Beyond the\s*Ordinary\./i);
     for (const name of ["Null Space", "Specimens", "Signal"]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
@@ -16,7 +16,7 @@ test.describe("homepage", () => {
   });
 
   test("skip intro reveals the lockup and focuses the heading", async ({ page }) => {
-    await page.goto("/?intro=1");
+    await page.goto("/en?intro=1");
     const skip = page.getByRole("button", { name: /skip intro/i });
     await expect(skip).toBeVisible();
     await skip.click();
@@ -27,9 +27,9 @@ test.describe("homepage", () => {
   });
 
   test("returning visitors get the quick intro", async ({ page }) => {
-    await page.goto("/?intro=0");
+    await page.goto("/en?intro=0");
     await page.evaluate(() => localStorage.setItem("nova.intro.v1", "seen"));
-    await page.goto("/");
+    await page.goto("/en");
     await expect(page.locator("html")).toHaveAttribute("data-intro", "quick");
     // Quick intro (≈1.5s + scene wait) completes well within the timeout.
     await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.+/, { timeout: 8000 });
@@ -37,7 +37,7 @@ test.describe("homepage", () => {
 
   test("product preview opens from the keyboard and returns focus", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard flow is a desktop concern");
-    await page.goto("/?intro=0");
+    await page.goto("/en?intro=0");
     const inspect = page.getByRole("button", { name: "Inspect N-01", exact: true });
     await inspect.focus();
     await page.keyboard.press("Enter");
@@ -49,7 +49,7 @@ test.describe("homepage", () => {
   });
 
   test("adding to bag updates the count and the bag sheet", async ({ page }) => {
-    await page.goto("/?intro=0");
+    await page.goto("/en?intro=0");
     await page.getByRole("button", { name: /View product: Monolith Hoodie/ }).click();
     const dialog = page.getByRole("dialog", { name: "Monolith Hoodie" });
     const add = dialog.getByRole("button", { name: /add to bag/i });
@@ -65,7 +65,7 @@ test.describe("homepage", () => {
   });
 
   test("newsletter validates and is honest about the prototype", async ({ page }) => {
-    await page.goto("/?intro=0");
+    await page.goto("/en?intro=0");
     const email = page.getByLabel("Email");
     await email.fill("not-an-email");
     await page.getByRole("button", { name: /join the signal/i }).click();
@@ -80,7 +80,7 @@ test.describe("fallbacks", () => {
   test("reduced motion shows the final state immediately", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
-    await page.goto("/");
+    await page.goto("/en");
     await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.+/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: /skip intro/i })).toHaveCount(0);
@@ -88,7 +88,7 @@ test.describe("fallbacks", () => {
   });
 
   test("static tier shows the poster and no canvas", async ({ page }) => {
-    await page.goto("/?intro=0&tier=static");
+    await page.goto("/en?intro=0&tier=static");
     await expect(page.locator("[data-hero-poster] img")).toBeVisible();
     await page.waitForTimeout(1500);
     await expect(page.locator("#top canvas")).toHaveCount(0);

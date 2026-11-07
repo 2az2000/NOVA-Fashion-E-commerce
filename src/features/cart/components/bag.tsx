@@ -2,6 +2,7 @@
 
 import { MinusIcon, PlusIcon } from "lucide-react";
 import Image from "next/image";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { TechLabel } from "@/components/shared/tech-label";
@@ -14,11 +15,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { formatMoney, multiplyMoney, padIndex } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { getIntlLocale } from "@/config/i18n";
+import { formatMoney, multiplyMoney } from "@/lib/format";
 
 import { cartCount, cartSubtotal, MAX_LINE_QUANTITY } from "../lib/cart-logic";
-import { useCartStore } from "../store/cart-store";
+import { type CartAnnouncement, useCartStore } from "../store/cart-store";
 
 /** Header bag button + bag sheet + polite live region (PRODUCT_REQUIREMENTS FR-5). */
 export function Bag({ className }: { className?: string }) {
@@ -28,12 +29,16 @@ export function Bag({ className }: { className?: string }) {
   const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
   const announcement = useCartStore((state) => state.announcement);
+  const t = useTranslations("Bag");
+  const format = useFormatter();
+  const intlLocale = getIntlLocale(useLocale());
 
   useEffect(() => {
     void useCartStore.persist.rehydrate();
   }, []);
 
   const count = cartCount(lines);
+  const paddedCount = format.number(count, { minimumIntegerDigits: 2 });
 
   return (
     <>
@@ -43,35 +48,32 @@ export function Bag({ className }: { className?: string }) {
             variant="ghost"
             size="sm"
             className={className}
-            aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`}
+            aria-label={t("triggerLabel", { count })}
           >
-            Bag <span className="text-muted-foreground tabular-nums">({padIndex(count)})</span>
+            {t("trigger")}{" "}
+            <span className="text-muted-foreground tabular-nums">({paddedCount})</span>
           </Button>
         </SheetTrigger>
-        <SheetContent>
+        <SheetContent closeLabel={t("close")}>
           <div className="flex h-16 shrink-0 items-center border-b border-border px-6">
             <SheetTitle>
-              Bag{" "}
+              {t("trigger")}{" "}
               <span className="text-muted-foreground">
-                — {padIndex(count)} {count === 1 ? "item" : "items"}
+                — {paddedCount} {t("items", { count })}
               </span>
             </SheetTitle>
           </div>
-          <SheetDescription className="sr-only">
-            Items selected in this prototype session.
-          </SheetDescription>
+          <SheetDescription className="sr-only">{t("description")}</SheetDescription>
 
           {lines.length === 0 ? (
             <div className="flex flex-1 flex-col justify-between gap-8 p-6">
               <div className="space-y-4">
-                <p className="type-heading">Nothing scanned yet.</p>
-                <p className="max-w-copy text-muted-foreground">
-                  Inspect a specimen and add it to your bag. Your selection stays on this device.
-                </p>
+                <p className="type-heading">{t("emptyTitle")}</p>
+                <p className="max-w-copy text-muted-foreground">{t("emptyBody")}</p>
               </div>
               <SheetClose asChild>
                 <Button variant="outline" className="w-full">
-                  Continue browsing
+                  {t("continue")}
                 </Button>
               </SheetClose>
             </div>
@@ -96,29 +98,30 @@ export function Bag({ className }: { className?: string }) {
                       <div className="flex items-start justify-between gap-3">
                         <p className="type-product">{line.name}</p>
                         <p className="shrink-0 type-label tabular-nums">
-                          {formatMoney(multiplyMoney(line.unitPrice, line.quantity))}
+                          {formatMoney(multiplyMoney(line.unitPrice, line.quantity), intlLocale)}
                         </p>
                       </div>
                       <TechLabel>
-                        {line.code} / {line.colorName} / {line.sizeId}
+                        <span dir="ltr">{line.code}</span> / {line.colorName} /{" "}
+                        <span dir="ltr">{line.sizeId}</span>
                       </TechLabel>
                       <div className="mt-auto flex items-center justify-between pt-3">
                         <div className="flex items-center border border-border-strong">
                           <button
                             type="button"
                             className="inline-flex size-9 items-center justify-center hover:bg-surface-raised"
-                            aria-label={`Decrease quantity of ${line.name}`}
+                            aria-label={t("decrease", { name: line.name })}
                             onClick={() => setQuantity(line.key, line.quantity - 1)}
                           >
                             <MinusIcon className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
                           </button>
                           <span className="w-8 text-center type-label" aria-live="polite">
-                            {line.quantity}
+                            {format.number(line.quantity)}
                           </span>
                           <button
                             type="button"
                             className="inline-flex size-9 items-center justify-center hover:bg-surface-raised disabled:opacity-40"
-                            aria-label={`Increase quantity of ${line.name}`}
+                            aria-label={t("increase", { name: line.name })}
                             disabled={line.quantity >= MAX_LINE_QUANTITY}
                             onClick={() => setQuantity(line.key, line.quantity + 1)}
                           >
@@ -129,9 +132,9 @@ export function Bag({ className }: { className?: string }) {
                           variant="link"
                           size="inline"
                           onClick={() => remove(line.key)}
-                          aria-label={`Remove ${line.name} from bag`}
+                          aria-label={t("removeLabel", { name: line.name })}
                         >
-                          Remove
+                          {t("remove")}
                         </Button>
                       </div>
                     </div>
@@ -140,25 +143,38 @@ export function Bag({ className }: { className?: string }) {
               </ul>
               <div className="shrink-0 space-y-4 border-t border-border p-6">
                 <div className="flex items-baseline justify-between">
-                  <TechLabel>Subtotal</TechLabel>
+                  <TechLabel>{t("subtotal")}</TechLabel>
                   <span className="type-heading tabular-nums">
-                    {formatMoney(cartSubtotal(lines))}
+                    {formatMoney(cartSubtotal(lines), intlLocale)}
                   </span>
                 </div>
                 <Button className="w-full" disabled aria-describedby="checkout-note">
-                  Checkout
+                  {t("checkout")}
                 </Button>
                 <p id="checkout-note" className="type-label text-muted-foreground">
-                  Checkout is not part of this prototype — nothing will be charged.
+                  {t("checkoutNote")}
                 </p>
               </div>
             </>
           )}
         </SheetContent>
       </Sheet>
-      <p className={cn("sr-only")} aria-live="polite" role="status">
-        {announcement}
+      <p className="sr-only" aria-live="polite" role="status">
+        {announcementText(announcement, t)}
       </p>
     </>
   );
+}
+
+function announcementText(
+  announcement: CartAnnouncement | null,
+  t: ReturnType<typeof useTranslations<"Bag">>,
+): string {
+  if (!announcement) return "";
+  if (announcement.kind === "removed") return t("announceRemoved");
+  return t("announceAdded", {
+    name: announcement.name,
+    color: announcement.colorName,
+    size: announcement.sizeId,
+  });
 }

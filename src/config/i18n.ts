@@ -1,16 +1,22 @@
 /**
- * Locale contract. Content is English for milestone 1; the architecture is RTL-ready:
- * the root layout reads `dir` from here and all styles use logical properties.
+ * Locale contract (docs/I18N.md). The single list of supported locales: `src/i18n/routing.ts`
+ * builds next-intl routing from it; layouts read `dir`; formatters read `intl`.
  */
 export const locales = {
-  en: { label: "English", dir: "ltr", intl: "en-US" },
-  fa: { label: "فارسی", dir: "rtl", intl: "fa-IR" },
+  en: { label: "English", short: "EN", dir: "ltr", intl: "en-US" },
+  fa: { label: "فارسی", short: "FA", dir: "rtl", intl: "fa-IR" },
 } as const;
 
 export type Locale = keyof typeof locales;
 export type Direction = (typeof locales)[Locale]["dir"];
 
+export const localeCodes = Object.keys(locales) as Locale[];
+
 export const defaultLocale: Locale = "en";
+
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === "string" && Object.hasOwn(locales, value);
+}
 
 export function getDirection(locale: Locale): Direction {
   return locales[locale].dir;

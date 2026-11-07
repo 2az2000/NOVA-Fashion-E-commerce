@@ -33,16 +33,21 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | D2 | ~~Quick view does not return focus~~ — fixed (opener stored, restored on close) | ✅ |
 | D3 | ~~Type utilities override Persian rules~~ — fixed (unlayered `:lang(fa)` rules, Vazirmatn fallback in every stack) | ✅ |
 | D11 | ~~Intro restarted when PerformanceMonitor stepped the tier down (mobile)~~ — fixed (tier fallback state separate from intro config) | ✅ |
+| D12 | ~~Skip during the scene wait replayed the intro (headline re-hidden, focus lost)~~ — fixed (D-024) | ✅ |
+| D9 | ~~Footer year hard-coded~~ — fixed (cached `getCurrentYear`) | ✅ |
 | D4 | Lookbook horizontal maths LTR-only | 3 |
+| D6 | Homepage section copy (hero, collection, specimens, lookbook, quick view) still English on `/fa`; chrome is localised | 3 |
+| — | e2e: quick-intro test can time out under heavy parallel WebGL load (passes 10/10 isolated); 4 s failsafe falls back to static by design | 8 |
 | D8 | Zod classic in the client bundle; initial JS 309 KB > 200 KB budget | 2 / 8 |
 | D10 | ~~Prettier drift (46 files)~~ — fixed; `npm run check` green | ✅ |
-| — | No git commits yet: create a baseline commit before Phase 2 (owner action) | — |
+| — | ~~No git commits yet~~ — baseline commit `1a9aad5` (2026-11-07) | ✅ |
 
 ## Performance snapshot
 
 | Date | Build | Initial JS (gz) | 3D chunk (gz) | CSS (gz) | Method |
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-07 | milestone 1 | 309 KB | 282 KB | 11 KB | `next build`; gzip of chunks referenced by `/` HTML |
+| 2026-11-07 | phase 2b (next-intl) | 317 KB | — | — | same method on `/en` |
 
 ## Phase log
 
@@ -51,3 +56,4 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | 2026-11-07 | 0 | Audit + baseline (e2e 11 ✓ / 5 ✗, format ✗) + snapshot |
 | 2026-11-07 | 1 | Docs + skills updated (D-016…D-022) |
 | 2026-11-07 | 2 (part 1) | Format pass; D1, D2, D3, D11 fixed; `panel` token. check ✓, build ✓, e2e **16 ✓ / 0 ✗** (1 skipped by design) |
+| 2026-11-07 | 2 (part 2) | next-intl 4.14.9, `[locale]` root layout + `(store)`, proxy, studio root layout, global 404, browser-store (+6 tests, +1 newsletter), chrome strings in en/fa, language switch, ESLint guardrails, D9 + D12 fixed. check ✓ (50 unit), build ✓, e2e **28 ✓ / 0 ✗** (1 skipped by design) |

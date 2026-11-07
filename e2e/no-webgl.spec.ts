@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 test("without WebGL the hero falls back to the static poster", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/en");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 10_000 });
   await expect(page.locator("[data-hero-poster] img")).toBeVisible();
   await expect(page.locator("#top canvas")).toHaveCount(0);

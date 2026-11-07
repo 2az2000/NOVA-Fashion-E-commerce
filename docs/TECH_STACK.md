@@ -18,6 +18,7 @@ logged in `DECISION_LOG.md`.
 | lenis | 1.3.27 | Wheel smoothing synced to `gsap.ticker` | Desktop + no reduced motion only |
 | zustand | 5.0.16 | Cart + preview client state | — |
 | zod | 4.6.7 | DTO, env and form validation | — |
+| next-intl | 4.14.9 | Locale routing (`src/proxy.ts`), messages, ICU plurals, `Intl` formatting; added 2026-11-07 (D-017) | Peers next ^16, react ^19. Locale via `next/root-params` (default in Next 16.4). Brings `use-intl`, `intl-messageformat`, `@formatjs/*`, `negotiator`; plus `@swc/core` + `@parcel/watcher` for its optional message extractor (build-time only, platform binaries are optional deps). +8 KB gz initial JS |
 | radix-ui | 1.8.1 | Dialog/Sheet primitives (via shadcn) | Unified Radix package |
 | class-variance-authority | 0.7.1 | Button/label variants | — |
 | cn | 0.5.2 | Class merging (shadcn's compiled clsx + tailwind-merge replacement) | Official shadcn-ui package |
