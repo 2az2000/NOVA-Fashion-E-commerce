@@ -17,7 +17,7 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | --- | --- | --- | --- |
 | 0 Audit | ✅ | Inspect, baseline, classify, snapshot | `EXISTING_PROJECT_AUDIT.md` |
 | 1 Planning & docs | ✅ | PRD, routes/flows, data model, i18n, architecture, decisions D-016…D-022, roadmap, design-system inventory, CLAUDE.md, skills | Docs coherent |
-| 2 Foundation | 🟡 | Format pass; fix D1–D3; next-intl + `[locale]` + proxy; studio root layout; tokens (charcoal, forms, badges, fa typography); `browser-store`; `MediaImage` + placeholder art | Home works at `/en` + `/fa`; existing e2e green |
+| 2 Foundation | ✅ | Format pass; fix D1–D3; next-intl + `[locale]` + proxy; studio root layout; tokens (charcoal, forms, badges, fa typography); `browser-store`; `MediaImage` + placeholder art | Home works at `/en` + `/fa`; existing e2e green |
 | 3 Homepage | ⬜ | 10 sections, real CTAs, localised hero, RTL hero composition | Visual review en/fa × 1440/390 |
 | 4 Catalog | ⬜ | Domain model, 30 bilingual products, services, `/shop`, categories, filters/sort/search via URL, collections, search page + overlay | Filters + sort + search combine; unit tests |
 | 5 PDP | ⬜ | Gallery + zoom, variant matrix, stock rules, size guide, related, recently viewed, JSON-LD | Unavailable variants can't be added |
@@ -57,3 +57,4 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | 2026-11-07 | 1 | Docs + skills updated (D-016…D-022) |
 | 2026-11-07 | 2 (part 1) | Format pass; D1, D2, D3, D11 fixed; `panel` token. check ✓, build ✓, e2e **16 ✓ / 0 ✗** (1 skipped by design) |
 | 2026-11-07 | 2 (part 2) | next-intl 4.14.9, `[locale]` root layout + `(store)`, proxy, studio root layout, global 404, browser-store (+6 tests, +1 newsletter), chrome strings in en/fa, language switch, ESLint guardrails, D9 + D12 fixed. check ✓ (50 unit), build ✓, e2e **28 ✓ / 0 ✗** (1 skipped by design) |
+| 2026-11-07 | 2 (part 3) | MediaImage + PlaceholderArt (9 shapes × 6 views, visually reviewed), Price, Badge, form controls, Accordion; `Media`/`Price` messages en/fa. Phase 2 ✅ |

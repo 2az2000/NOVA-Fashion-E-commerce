@@ -21,17 +21,18 @@ changes a component.
 | Button (+ `ButtonArrow`) | `components/ui/button.tsx` | ✅ | signal / outline / ghost / link; md / sm / icon / inline |
 | Dialog | `components/ui/dialog.tsx` | ✅ | Quick view, size guide, gallery zoom |
 | Sheet | `components/ui/sheet.tsx` | ✅ | Cart drawer, filter sheet, full-screen menu |
-| Input / Textarea / Select / Checkbox / RadioCard | `components/ui/form/*` | ⬜ | DESIGN §9 form controls |
-| Accordion | `components/ui/accordion.tsx` | ⬜ | Filters, PDP details, FAQ (Radix) |
-| Price | `components/shared/price.tsx` | ⬜ | Compare-at, localised digits |
-| Badge | `components/shared/badge.tsx` | ⬜ | New / Sale / Sold out / Low stock |
+| Field / Input / Textarea / Select / Checkbox / RadioCard | `components/ui/form.tsx` | ✅ | `Field` wires label, hint, error ids (`aria-describedby`, `aria-invalid`); native select |
+| Accordion | `components/ui/accordion.tsx` | ✅ | Filters, PDP details, FAQ (Radix); reduced-motion safe |
+| Price | `components/shared/price.tsx` | ✅ | Compare-at struck through + sr-only Was/Now; locale digits |
+| Badge | `components/shared/badge.tsx` | ✅ | tones `new` / `sale` / `soldOut` / `lowStock` / `neutral` |
 | TechLabel | `components/shared/tech-label.tsx` | ✅ | |
 | FrameCorners | `components/shared/frame-corners.tsx` | ✅ | |
 | SectionHeader | `components/shared/section-header.tsx` | ✅ | |
 | Reveal | `components/shared/reveal.tsx` | 🟡 | opacity-only (D1) |
-| AnchorLink | `components/shared/anchor-link.tsx` | 🟡 | locale-aware |
-| ConceptImage → MediaImage | `components/shared/media-image.tsx` | ⬜ | renders owned/licensed via next/image, placeholder via art system |
-| PlaceholderArt | `features/products/placeholder/*` | ⬜ | tech-pack flats per shape × view |
+| AnchorLink | `components/shared/anchor-link.tsx` | 🟡 | home-only anchors until Phase 3 routes (D5) |
+| LocaleSwitch | `features/navigation/components/locale-switch.tsx` | ✅ | real link + query preservation |
+| MediaImage (+ ConceptImage) | `components/shared/media-image.tsx` | ✅ | `placeholder:` URLs → PlaceholderArt; files → next/image with localised "Concept render" label |
+| PlaceholderArt | `components/shared/placeholder-art/*` | ✅ | 9 shapes × 6 views, title-block stamp, tint per variant; review sheet `/studio/placeholders` (dev). Moved from `features/products` so shared UI never imports a feature |
 | Wordmark, ErrorBoundary, InlineScript, SkipLink | `components/shared`, `components/layout` | ✅ | |
 | SiteHeader / MobileMenu | `components/layout`, `features/navigation` | 🟡 | routes, search, wishlist, account, locale switch, full-screen menu |
 | SiteFooter / FooterWordmark | `components/layout` | 🟡 | real link columns, localised |

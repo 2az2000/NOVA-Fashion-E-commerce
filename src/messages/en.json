@@ -77,6 +77,23 @@
     "signature": "فراتر از معمول",
     "signatureTranslation": "(Persian: “Beyond the ordinary”)"
   },
+  "Price": {
+    "now": "Now",
+    "was": "Was"
+  },
+  "Media": {
+    "placeholder": "Placeholder — photography pending",
+    "placeholderShort": "Placeholder",
+    "concept": "Concept render",
+    "views": {
+      "front": "Front",
+      "back": "Back",
+      "side": "Side",
+      "detail": "Detail",
+      "lifestyle": "Lifestyle",
+      "editorial": "Editorial"
+    }
+  },
   "NotFound": {
     "metaTitle": "Not found",
     "label": "Signal lost",

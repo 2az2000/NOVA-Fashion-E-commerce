@@ -77,6 +77,23 @@
     "signature": "Beyond the ordinary",
     "signatureTranslation": "(انگلیسی: «فراتر از معمول»)"
   },
+  "Price": {
+    "now": "قیمت فعلی",
+    "was": "قیمت قبلی"
+  },
+  "Media": {
+    "placeholder": "تصویر موقت — عکاسی در راه است",
+    "placeholderShort": "تصویر موقت",
+    "concept": "رندر مفهومی",
+    "views": {
+      "front": "جلو",
+      "back": "پشت",
+      "side": "کنار",
+      "detail": "جزئیات",
+      "lifestyle": "سبک زندگی",
+      "editorial": "ادیتوریال"
+    }
+  },
   "NotFound": {
     "metaTitle": "یافت نشد",
     "label": "سیگنال قطع شد",

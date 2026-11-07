@@ -54,7 +54,8 @@ Rules (enforced in `src/features/catalog/lib/availability.ts`, unit tested):
   colour-agnostic images, by `sortOrder`.
 - **Placeholder images** use `url = "placeholder:{shape}/{type}"` and `source: "placeholder"`;
   `MediaImage` renders them with the in-code tech-flat art system. Real photography only changes
-  `url`/`source` (D-018).
+  `url`/`source` (D-018). Shapes: `hoodie · tshirt · jacket · pants · cap · beanie · bag · sneaker ·
+  boot` (`src/types/media.ts`); helpers `placeholderUrl` / `parsePlaceholderUrl` (`src/lib/media.ts`).
 
 `Collection { id; slug; name; chapter; season; statement; description; heroImage; detailImage;
 specs; productIds }` · `SizeGuide { id; category; unit: "cm"; columns: string[]; rows: { size;

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import type { MediaAsset } from "@/types/commerce";
@@ -26,6 +27,7 @@ export function ConceptImage({
   showLabel = true,
   labelPosition = "top-end",
 }: ConceptImageProps) {
+  const t = useTranslations("Media");
   return (
     <div className={cn("absolute inset-0", className)}>
       <Image
@@ -44,7 +46,7 @@ export function ConceptImage({
             labelPosition === "top-end" ? "end-3 top-3" : "start-3 bottom-3",
           )}
         >
-          Concept render
+          {t("concept")}
         </span>
       ) : null}
     </div>
