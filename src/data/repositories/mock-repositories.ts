@@ -1,5 +1,3 @@
-import { type z } from "zod";
-
 import { mapCampaign, mapCollection, mapHero } from "@/data/mappers/content-mapper";
 import { mapProduct } from "@/data/mappers/product-mapper";
 import { campaignRecord, collectionRecord, heroRecord } from "@/data/mock/content";
@@ -8,20 +6,8 @@ import { campaignDtoSchema, collectionDtoSchema, heroDtoSchema } from "@/data/sc
 import { productDtoSchema } from "@/data/schemas/product-dto";
 import type { Product } from "@/types/commerce";
 
-import { type ContentRepository, DataSourceError, type ProductRepository } from "./types";
-
-/** Validates a record exactly like an API client would; errors name the failing path. */
-function parse<T extends z.ZodType>(schema: T, input: unknown, label: string): z.infer<T> {
-  const result = schema.safeParse(input);
-  if (!result.success) {
-    const issue = result.error.issues[0];
-    const path = issue?.path.join(".") || "(root)";
-    throw new DataSourceError(`Invalid ${label} at ${path}: ${issue?.message}`, "mock", {
-      cause: result.error,
-    });
-  }
-  return result.data;
-}
+import { parseRecord as parse } from "./parse";
+import type { ContentRepository, ProductRepository } from "./types";
 
 export function createMockProductRepository(
   records: unknown[] = productRecords,

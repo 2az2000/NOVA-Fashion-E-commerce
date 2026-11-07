@@ -1,0 +1,123 @@
+import { cacheLife, cacheTag } from "next/cache";
+
+import type { Locale } from "@/config/i18n";
+import { getRepositories } from "@/data/repositories";
+import { getProductAvailability } from "@/features/catalog/lib/availability";
+import {
+  type CatalogResult,
+  isListed,
+  queryProducts,
+  sortProducts,
+} from "@/features/catalog/lib/filter";
+import type { CatalogQuery } from "@/features/catalog/lib/query";
+import type { Collection, Product, ProductCategory, Review, SizeGuide } from "@/types/catalog";
+
+/**
+ * Catalogue service (docs/ARCHITECTURE.md §2): composes the repository with the pure rules in
+ * `features/catalog/lib`. Server-only. Reads are cached per locale with Cache Components; the
+ * `catalog` tag is the single invalidation point once real data arrives.
+ */
+
+const catalog = () => getRepositories().catalog;
+
+export async function getAllProducts(locale: Locale): Promise<Product[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  return catalog().listProducts(locale);
+}
+
+export async function getCollections(locale: Locale): Promise<Collection[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  return catalog().listCollections(locale);
+}
+
+export async function getProduct(slug: string, locale: Locale): Promise<Product | null> {
+  const products = await getAllProducts(locale);
+  const product = products.find((candidate) => candidate.slug === slug);
+  return product && isListed(product) ? product : null;
+}
+
+export async function getCollection(slug: string, locale: Locale): Promise<Collection | null> {
+  return (await getCollections(locale)).find((collection) => collection.slug === slug) ?? null;
+}
+
+/** Filter + sort + search + paginate; `scope` pins a category or collection from the path. */
+export async function queryCatalog(
+  locale: Locale,
+  query: CatalogQuery,
+  scope: { category?: ProductCategory; collection?: string } = {},
+): Promise<CatalogResult> {
+  const [products, collections] = await Promise.all([
+    getAllProducts(locale),
+    getCollections(locale),
+  ]);
+  const scoped: CatalogQuery = {
+    ...query,
+    categories: scope.category ? [scope.category] : query.categories,
+    collections: scope.collection ? [scope.collection] : query.collections,
+  };
+  return queryProducts(products, scoped, { collections });
+}
+
+export async function getProductsByIds(ids: string[], locale: Locale): Promise<Product[]> {
+  const byId = new Map((await getAllProducts(locale)).map((product) => [product.id, product]));
+  return ids.flatMap((id) => {
+    const product = byId.get(id);
+    return product && isListed(product) ? [product] : [];
+  });
+}
+
+/**
+ * Related products (PDP): same category first, then shared collections; available before sold
+ * out; never the product itself.
+ */
+export async function getRelatedProducts(
+  product: Product,
+  locale: Locale,
+  limit = 4,
+): Promise<Product[]> {
+  const products = (await getAllProducts(locale)).filter((p) => isListed(p) && p.id !== product.id);
+  const score = (p: Product) =>
+    (p.category === product.category ? 2 : 0) +
+    (p.collectionIds.some((id) => product.collectionIds.includes(id)) ? 1 : 0) +
+    (getProductAvailability(p) === "sold_out" ? -3 : 0);
+  return products
+    .filter((p) => score(p) > 0)
+    .sort((a, b) => score(b) - score(a) || b.popularity - a.popularity)
+    .slice(0, limit);
+}
+
+/** Homepage rails (Phase 3): new arrivals by date, best sellers and featured by popularity. */
+export async function getHomeRails(locale: Locale, limit = 8) {
+  const listed = (await getAllProducts(locale)).filter(isListed);
+  return {
+    newArrivals: sortProducts(
+      listed.filter((p) => p.isNew),
+      "newest",
+    ).slice(0, limit),
+    bestSellers: sortProducts(
+      listed.filter((p) => p.isBestSeller),
+      "popularity",
+    ).slice(0, limit),
+    featured: sortProducts(
+      listed.filter((p) => p.featured),
+      "popularity",
+    ).slice(0, limit),
+  };
+}
+
+export async function getSizeGuide(id: string, locale: Locale): Promise<SizeGuide | null> {
+  return catalog().getSizeGuide(id, locale);
+}
+
+export async function getReviews(productId: string, locale: Locale): Promise<Review[]> {
+  return catalog().listReviews(productId, locale);
+}
+
+/** Static params for `/[locale]/product/[slug]`. */
+export async function getProductSlugs(): Promise<string[]> {
+  return (await getAllProducts("en")).filter(isListed).map((product) => product.slug);
+}

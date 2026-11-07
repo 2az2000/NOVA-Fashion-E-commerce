@@ -1,7 +1,11 @@
 # Data model
 
-Domain types: `src/types/*`. DTO schemas (Zod): `src/data/schemas/*`. Mock records:
-`src/data/mock/*`. Repositories: `src/data/repositories/*`. Services (business rules):
+Domain types: `src/types/catalog.ts`, `src/types/media.ts`. DTO schemas (Zod):
+`src/data/schemas/catalog-dto.ts`. Mock records: `src/data/mock/catalog/*` (built by `builder.ts`:
+colour × size variants, SKUs `N01-VOI-M`, image sets). Repository: `CatalogRepository`
+(`mock-catalog-repository.ts`, validated once with cross-record integrity checks). Rules:
+`src/features/catalog/lib/{availability,badges,gallery,query,search,filter}.ts`. Service:
+`src/services/catalog.ts`. Repositories: `src/data/repositories/*`. Services (business rules):
 `src/services/*` (server) and `src/features/*/lib` (pure client rules). Decision: D-019.
 
 ## 1. Conventions

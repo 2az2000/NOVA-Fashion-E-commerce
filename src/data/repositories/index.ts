@@ -1,5 +1,6 @@
 import { env } from "@/config/env";
 
+import { createMockCatalogRepository } from "./mock-catalog-repository";
 import { createMockContentRepository, createMockProductRepository } from "./mock-repositories";
 import type { Repositories } from "./types";
 
@@ -17,10 +18,11 @@ export function getRepositories(): Repositories {
       instance = {
         products: createMockProductRepository(),
         content: createMockContentRepository(),
+        catalog: createMockCatalogRepository(),
       };
       return instance;
   }
 }
 
-export type { Repositories } from "./types";
+export type { CatalogRepository, Repositories } from "./types";
 export { DataSourceError } from "./types";

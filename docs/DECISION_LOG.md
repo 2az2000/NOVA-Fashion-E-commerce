@@ -188,3 +188,17 @@ add a new one that supersedes it.
 - **Fix:** `start()` only plays an incomplete timeline; `finish()` also hides the loader.
 - **Date:** 2026-11-07
 
+### D-025 — Catalogue layer built beside the milestone-1 model, then migrated
+- **Decision:** the new catalogue (`types/catalog.ts`, `CatalogRepository`, `services/catalog.ts`)
+  ships first, while the homepage keeps reading the milestone-1 `ProductRepository`. Phase 3 moves
+  the homepage onto the catalogue and deletes `types/commerce` `Product`, `data/mock/products.ts`,
+  `product-dto.ts` and `product-mapper.ts` in the same change.
+- **Reason:** the brief forbids breaking working features; a big-bang swap would touch the hero, 3D
+  garments, quick view and bag at once. Data order changed too: four homepage sections need
+  catalogue data, so Phase 4's data layer lands before Phase 3's sections.
+- **Rules worth knowing:** a size filter means *available* in that size; sold-out products stay
+  listed unless `stock=1`; quick add only for one-size products with a decided, available colour;
+  N-04 gets its own `gilet` placeholder silhouette (no sleeves); reviews are sample data
+  (`is_sample: true`, enforced by schema) and must be labelled in UI.
+- **Date:** 2026-11-07
+

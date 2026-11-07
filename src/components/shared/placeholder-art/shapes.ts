@@ -72,6 +72,15 @@ const JACKET_COMMON = [
   "M356 345 L314 352",
 ];
 
+const GILET_OUTLINE =
+  "M165 100 L168 64 L232 64 L235 100 L292 116 C282 150 280 182 286 214 L288 420 L112 420 L114 214 C120 182 118 150 108 116 Z";
+/** Horizontal quilting baffles between the armholes and the hem. */
+const baffles = (x1: number, x2: number, from: number, to: number, step: number) =>
+  Array.from(
+    { length: Math.floor((to - from) / step) + 1 },
+    (_, i) => `M${x1} ${from + i * step} L${x2} ${from + i * step}`,
+  );
+
 const PANTS_OUTLINE =
   "M120 40 L280 40 L280 62 L296 250 L302 460 L215 460 L205 178 Q200 170 195 178 L185 460 L98 460 L104 250 L120 62 Z";
 const PANTS_COMMON = [
@@ -196,6 +205,30 @@ export const shapes: Record<PlaceholderShape, ShapeGeometry> = {
     },
     detail: [150, 50, 150, 188],
     dims: { a: [118, 475, 282, 475], b: [385, 66, 385, 445] },
+  },
+
+  gilet: {
+    front: {
+      outline: GILET_OUTLINE,
+      lines: [
+        "M165 100 C185 108 215 108 235 100",
+        "M200 64 L200 420",
+        ...baffles(116, 284, 160, 400, 48),
+        circle(130, 412, 4),
+        circle(270, 412, 4),
+      ],
+    },
+    back: {
+      outline: GILET_OUTLINE,
+      lines: ["M168 64 C190 76 210 76 232 64", ...baffles(116, 284, 136, 400, 48)],
+      hidden: ["M200 76 L200 420"],
+    },
+    side: {
+      outline: "M178 104 L180 64 L220 62 L226 104 L238 130 L244 420 L156 420 L160 130 Z",
+      lines: ["M180 64 L220 62", ...baffles(160, 240, 160, 400, 48)],
+    },
+    detail: [140, 50, 120, 150],
+    dims: { a: [114, 450, 286, 450], b: [330, 64, 330, 420] },
   },
 
   pants: {

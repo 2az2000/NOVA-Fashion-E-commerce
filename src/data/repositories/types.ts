@@ -1,3 +1,11 @@
+import type { Locale } from "@/config/i18n";
+import type {
+  Collection as CatalogCollection,
+  Coupon,
+  Product as CatalogProduct,
+  Review,
+  SizeGuide,
+} from "@/types/catalog";
 import type { Product } from "@/types/commerce";
 import type { Campaign, Collection, HeroContent, LookbookLook } from "@/types/content";
 
@@ -21,9 +29,28 @@ export interface ContentRepository {
   getCampaign(): Promise<CampaignRecord>;
 }
 
+/**
+ * Catalogue repository (D-019). Every read takes the locale explicitly (Server Actions have no
+ * root params). The mock returns whole lists and services filter in memory; an API
+ * implementation can push `queryCatalog` filters down without changing callers.
+ */
+export interface CatalogRepository {
+  /** All products, including sold-out and non-active ones (services decide visibility). */
+  listProducts(locale: Locale): Promise<CatalogProduct[]>;
+  getProductBySlug(slug: string, locale: Locale): Promise<CatalogProduct | null>;
+  getProductsByIds(ids: string[], locale: Locale): Promise<CatalogProduct[]>;
+  listCollections(locale: Locale): Promise<CatalogCollection[]>;
+  getCollectionBySlug(slug: string, locale: Locale): Promise<CatalogCollection | null>;
+  getSizeGuide(id: string, locale: Locale): Promise<SizeGuide | null>;
+  listReviews(productId: string, locale: Locale): Promise<Review[]>;
+  getCoupon(code: string): Promise<Coupon | null>;
+}
+
 export interface Repositories {
+  /** Milestone-1 homepage products — retired when the homepage moves to `catalog` (Phase 3). */
   products: ProductRepository;
   content: ContentRepository;
+  catalog: CatalogRepository;
 }
 
 /** Thrown by repositories when the data source fails or returns invalid data. */

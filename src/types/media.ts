@@ -3,35 +3,35 @@
  * DECISION_LOG D-018). UI renders every one of these through `MediaImage`.
  */
 
-export type ProductImageType = "front" | "back" | "side" | "detail" | "lifestyle" | "editorial";
-
-export const productImageTypes: readonly ProductImageType[] = [
+export const productImageTypes = [
   "front",
   "back",
   "side",
   "detail",
   "lifestyle",
   "editorial",
-];
+] as const;
+
+export type ProductImageType = (typeof productImageTypes)[number];
 
 /** Where an image comes from. `placeholder` = in-code art, never a photograph. */
 export type ImageSource = "placeholder" | "owned" | "licensed";
 
 /** Silhouettes of the tech-flat placeholder system — one or more per category. */
-export type PlaceholderShape =
-  "hoodie" | "tshirt" | "jacket" | "pants" | "cap" | "beanie" | "bag" | "sneaker" | "boot";
-
-export const placeholderShapes: readonly PlaceholderShape[] = [
+export const placeholderShapes = [
   "hoodie",
   "tshirt",
   "jacket",
+  "gilet",
   "pants",
   "cap",
   "beanie",
   "bag",
   "sneaker",
   "boot",
-];
+] as const;
+
+export type PlaceholderShape = (typeof placeholderShapes)[number];
 
 export interface MediaImageData {
   /** File URL, or `placeholder:{shape}/{type}` for placeholder art. */

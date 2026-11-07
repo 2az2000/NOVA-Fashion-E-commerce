@@ -65,5 +65,25 @@ line shows "No longer available" / "Only N left — quantity adjusted" and check
 ## 3. Navigation map
 
 Header primary: Shop · Collections · Lookbook · About. Full-screen menu adds the six categories,
-New arrivals (`/shop?sort=newest`), Best sellers (`/shop?sort=popular`), Help (FAQ, Shipping,
+New arrivals (`/shop?sort=newest`), Best sellers (`/shop?sort=popularity`), Help (FAQ, Shipping,
 Returns, Size guide, Contact). Footer mirrors Shop / Help / Brand columns.
+
+## Catalogue URL parameters
+
+Parsed by `features/catalog/lib/query.ts` (unknown values dropped, numbers clamped, defaults
+omitted when serialising). Lists are comma-separated; any filter change resets `page`.
+
+| Param | Example | Meaning |
+| --- | --- | --- |
+| `q` | `q=monolith` | Search (bilingual, prefix match; sort defaults to relevance) |
+| `category` | `category=hoodies,pants` | OR within; pinned by the path on `/shop/[category]` |
+| `size` | `size=M,L` | Products **available** in any of these sizes |
+| `color` | `color=void,bone` | Products offered in any of these colours |
+| `collection` | `collection=essentials` | Collection slugs; pinned on `/collections/[slug]` |
+| `min` / `max` | `min=100&max=300` | Price in major units, inclusive (swapped if reversed) |
+| `stock` | `stock=1` | Hide sold-out products (they are listed by default, marked sold out) |
+| `sort` | `sort=price-asc` | `popularity` (default) · `newest` · `price-asc` · `price-desc` |
+| `page` | `page=2` | 12 per page; clamped to the last page |
+
+Facet counts are computed against every *other* active filter (standard faceted search).
+
