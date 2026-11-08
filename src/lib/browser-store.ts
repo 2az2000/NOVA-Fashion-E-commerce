@@ -13,7 +13,6 @@ import type { StateStorage } from "zustand/middleware";
  */
 export const storageKeys = {
   /** Intro seen flag → returning visitors get the quick intro (MOTION_SYSTEM.md §1). */
-  intro: "nova.intro.v1",
   /** Legacy milestone-1 bag — read once, migrated into `cart`, then removed. */
   bag: "nova.bag.v1",
   /** Cart: variant IDs + quantities + coupon code (zustand persist envelope). */

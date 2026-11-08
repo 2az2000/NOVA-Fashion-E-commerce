@@ -20,15 +20,14 @@ These rules apply to every contributor, human or agent. Detailed conventions and
 - **Features own their UI + logic.** `src/features/<name>/{components,lib,store,scene,actions.ts}`.
   A feature may import from `@/components`, `@/lib`, `@/config`, `@/types`, `@/hooks`, `@/services`
   and another feature's components, hooks and stores — never another feature's private `lib/`
-  helpers. Shared 3D garment code lives in `features/garments` (hero + studio).
+  helpers.
 - **Business rules** live in `src/services` (server) and `features/*/lib` (pure, tested) — never in
   components. All user-facing strings come from `src/messages` (both locales).
 - **Server first.** Components are Server Components unless they need state, effects, refs, browser
   APIs or event handlers. Put `"use client"` on the smallest interactive leaf, pass serialisable props.
 - **Presentation ≠ data.** Components receive domain types (`Product`, `Collection`…) via props.
   They never import from `src/data/mock`.
-- **3D stays in the scene.** Three.js objects are created inside R3F components or pure builders in
-  `features/garments/geometry`. DOM components never touch Three objects.
+- **Real photographs only.** No 3D or illustrated product imagery (`ASSETS.md` §7).
 
 ## Naming
 

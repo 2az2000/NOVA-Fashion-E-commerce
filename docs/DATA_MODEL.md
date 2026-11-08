@@ -34,7 +34,6 @@ interface Product {
   sizes: string[];                                              // ordered; [] = one size
   images: ProductImage[]; variants: ProductVariant[];
   sizeGuideId?: string; tags: string[]; seo: ProductSEO;
-  placeholder: PlaceholderShape;                                // art for placeholder imagery
   createdAt; updatedAt;
 }
 interface ProductVariant { id; sku; colorId: string; size: string | null; price?: Money; stock: number }
@@ -42,7 +41,7 @@ interface ProductColor { id; name; hex }
 type ProductImageType = "front" | "back" | "side" | "detail" | "lifestyle" | "editorial";
 interface ProductImage {
   id; url; alt; type: ProductImageType;
-  source: "placeholder" | "owned" | "licensed"; license?; attribution?;
+  source: "owned" | "licensed"; license?; attribution?;
   colorId?; sortOrder: number; isPrimary: boolean;
 }
 interface ProductSEO { title; description; keywords: string[]; ogImage? }
@@ -56,10 +55,7 @@ Rules (enforced in `src/features/catalog/lib/availability.ts`, unit tested):
 - Effective variant price = `variant.price ?? product.price`.
 - Images may target a colour (`colorId`); gallery = images for the selected colour, then
   colour-agnostic images, by `sortOrder`.
-- **Placeholder images** use `url = "placeholder:{shape}/{type}"` and `source: "placeholder"`;
-  `MediaImage` renders them with the in-code tech-flat art system. Real photography only changes
-  `url`/`source` (D-018). Shapes: `hoodie · tshirt · jacket · pants · cap · beanie · bag · sneaker ·
-  boot` (`src/types/media.ts`); helpers `placeholderUrl` / `parsePlaceholderUrl` (`src/lib/media.ts`).
+- **Images** are files under `public/assets/images`; every sample photograph carries `license` and `attribution` (`ASSETS.md` §7). A product only offers colours that have a photograph, or one colour-agnostic image.
 
 `Collection { id; slug; name; chapter; season; statement; description; heroImage; detailImage;
 specs; productIds }` · `SizeGuide { id; category; unit: "cm"; columns: string[]; rows: { size;
@@ -103,4 +99,4 @@ Coupons (mock): `NOVA10` (10 %, any), `SIGNAL25` ($25 off over $250).
 30 products (5 per category), 3 collections (Chapter 01 *Null Space*, *Signal* lookbook capsule,
 *Essentials*), 6 size guides, 2–3 reviews for best sellers. Stock is deliberately mixed (sold-out
 sizes, one fully sold-out product, low stock) so availability rules are exercised. The four
-original products (N-01…N-04) keep their codes, copy and concept renders (as `editorial` images).
+products were rebuilt from the sample photography on 2026-11-08 (D-028).

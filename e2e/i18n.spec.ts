@@ -22,24 +22,24 @@ test.describe("locale routing", () => {
   });
 
   test("Persian renders right-to-left with Persian chrome", async ({ page }) => {
-    await page.goto("/fa?intro=0");
+    await page.goto("/fa");
     const html = page.locator("html");
     await expect(html).toHaveAttribute("lang", "fa");
     await expect(html).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("link", { name: "پرش به محتوا" })).toBeAttached();
     await expect(page.getByRole("contentinfo")).toContainText("همه‌ی محصولات");
     await expect(page.getByRole("button", { name: /^سبد، ۰ کالا$/ })).toBeVisible();
-    await expect(page).toHaveTitle(/فراتر از معمول/);
+    await expect(page).toHaveTitle(/لباس‌هایی آرام/);
   });
 
   test("language switch keeps the page and query, and is remembered", async ({
     page,
     isMobile,
   }) => {
-    await page.goto("/en?intro=0");
+    await page.goto("/en?color=x");
     if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
     await page.getByRole("link", { name: /Language: فارسی/ }).click();
-    await expect(page).toHaveURL(/\/fa\?intro=0$/);
+    await expect(page).toHaveURL(/\/fa\?color=x$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
     // The choice is stored in NEXT_LOCALE and wins over Accept-Language on the next visit to /.
@@ -50,18 +50,24 @@ test.describe("locale routing", () => {
   test("unknown paths render the localised 404", async ({ page }) => {
     const en = await page.goto("/en/does-not-exist");
     expect(en?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing in this hall.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "This page could not be found.",
+    );
 
     const fa = await page.goto("/fa/does-not-exist");
     expect(fa?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("در این سالن چیزی نیست.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("این صفحه پیدا نشد.");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   });
 
   test("Persian newsletter errors come from the Persian catalogue", async ({ page }) => {
-    await page.goto("/fa?intro=0");
+    await page.goto("/fa");
     await page.getByLabel("ایمیل").fill("not-an-email");
-    await page.getByRole("button", { name: /به سیگنال بپیوندید/ }).click();
-    await expect(page.getByText("یک نشانی ایمیل معتبر وارد کنید.")).toBeVisible();
+    await expect(async () => {
+      await page.getByRole("button", { name: "عضویت" }).click();
+      await expect(page.getByText("یک نشانی ایمیل معتبر وارد کنید.")).toBeVisible({
+        timeout: 1000,
+      });
+    }).toPass();
   });
 });

@@ -1,22 +1,17 @@
 {
   "Metadata": {
-    "title": "NØVA — Beyond the ordinary",
-    "description": "Experimental premium unisex fashion. Oversized technical garments engineered in the space between body and signal."
+    "title": "NØVA — Quiet clothes, made to last",
+    "description": "Considered unisex clothing: coats, denim, knitwear and leather goods cut to be worn for years."
   },
   "Common": {
     "close": "Close",
-    "brandHome": "NØVA — back to top"
+    "brandHome": "NØVA — home"
   },
   "SkipLink": {
     "label": "Skip to content"
   },
   "Language": {
     "label": "Language"
-  },
-  "Chapter": {
-    "label": "Chapter {index} — {title}",
-    "title": "Null Space",
-    "season": "SS27"
   },
   "Nav": {
     "primary": "Primary",
@@ -37,8 +32,8 @@
     "triggerLabel": "Bag, {count, plural, one {# item} other {# items}}",
     "items": "{count, plural, one {item} other {items}}",
     "description": "Items selected in this prototype session.",
-    "emptyTitle": "Nothing scanned yet.",
-    "emptyBody": "Inspect a specimen and add it to your bag. Your selection stays on this device.",
+    "emptyTitle": "Your bag is empty.",
+    "emptyBody": "Browse the collection and add a piece. Your selection stays on this device.",
     "continue": "Continue browsing",
     "decrease": "Decrease quantity of {name}",
     "increase": "Increase quantity of {name}",
@@ -63,39 +58,32 @@
   "Newsletter": {
     "email": "Email",
     "placeholder": "you@domain.com",
-    "submit": "Join the signal",
-    "hint": "Release notes for each chapter. No spam.",
-    "success": "Signal received. Prototype only — no email was sent or stored.",
+    "submit": "Subscribe",
+    "hint": "Occasional notes on new arrivals and restocks. No spam.",
+    "success": "Thank you. Prototype only — no email was sent or stored.",
     "errors": {
       "invalidEmail": "Enter a valid email address."
     }
   },
   "Footer": {
     "nav": "Footer",
-    "index": "Index",
+    "index": "Explore",
     "backToTop": "Back to top",
     "social": "Social",
     "soon": "soon",
-    "chapter": "Chapter",
-    "season": "Season",
-    "build": "Build",
-    "buildValue": "Prototype {version}",
-    "imagery": "Imagery",
-    "imageryValue": "Concept renders",
-    "copyright": "© {year} NØVA. All garments shown are concept renders.",
-    "signature": "فراتر از معمول",
-    "signatureTranslation": "(Persian: “Beyond the ordinary”)",
+    "copyright": "© {year} NØVA.",
+    "signature": "لباس‌هایی آرام، برای ماندن.",
+    "signatureTranslation": "(Persian: “Quiet clothes, made to last.”)",
     "shop": "Shop",
-    "allProducts": "All products"
+    "allProducts": "All products",
+    "prototypeNote": "This is a prototype store. Photographs are sample stock images from Pexels, so the items shown are not NØVA production pieces. Nothing is sold and no payment is taken."
   },
   "Price": {
     "now": "Now",
     "was": "Was"
   },
   "Media": {
-    "placeholder": "Placeholder — photography pending",
-    "placeholderShort": "Placeholder",
-    "concept": "Concept render",
+    "sample": "Sample photography (Pexels), shown for this prototype.",
     "views": {
       "front": "Front",
       "back": "Back",
@@ -107,42 +95,31 @@
   },
   "NotFound": {
     "metaTitle": "Not found",
-    "label": "Signal lost",
-    "title": "Nothing in this hall.",
-    "cta": "Return to NØVA"
+    "label": "404",
+    "title": "This page could not be found.",
+    "cta": "Return to the store"
   },
   "Hero": {
-    "scan": "Scan — {code}",
-    "class": "Class — {category}",
-    "object": "Object — {index} / {total}",
-    "render": "Render — real-time",
-    "shopCollection": "Shop {collection}",
-    "inspect": "Inspect {code}",
-    "inspectLabel": "Inspect {code} {name}",
-    "inspectShort": "Inspect +",
-    "skipIntro": "Skip intro",
-    "calibrating": "Calibrating {value}",
-    "sceneDescription": "Scene: an empty black oversized shell parka floats inside a polished chrome ring in a dark concrete hall, rim-lit in cyan and violet, while a thin cyan line scans it from top to bottom."
+    "shopCollection": "Shop the collection",
+    "shopAll": "Shop all"
   },
   "Home": {
     "newArrivals": {
-      "kicker": "New in — Chapter 01",
+      "kicker": "Just in",
       "title": "New arrivals",
       "cta": "Shop new arrivals"
     },
     "bestSellers": {
-      "kicker": "Most worn",
+      "kicker": "Most loved",
       "title": "Best sellers",
       "cta": "Shop best sellers"
     },
     "collection": {
-      "label": "Collection — Chapter {chapter}",
-      "cta": "Shop {collection}",
-      "detailCaption": "Detail — hood aperture / alloy zip",
-      "pieces": "{count, plural, one {# piece} other {# pieces}} in the collection"
+      "label": "Featured collection",
+      "cta": "Shop {collection}"
     },
     "categories": {
-      "kicker": "Index",
+      "kicker": "Browse",
       "title": "Shop by category",
       "count": "{count, plural, one {# style} other {# styles}}"
     },
@@ -150,9 +127,12 @@
       "cta": "Read about NØVA"
     },
     "newsletter": {
-      "kicker": "Signal list",
-      "title": "Be first in the hall when Chapter 02 opens.",
-      "body": "One message per chapter: release dates, restocks and the occasional film. Nothing else."
+      "kicker": "Newsletter",
+      "title": "New arrivals and restocks, first.",
+      "body": "An occasional note when something new lands. Nothing else."
+    },
+    "shopTheLook": {
+      "pin": "{index}: {name}"
     }
   },
   "Categories": {
@@ -196,22 +176,17 @@
     "lowStockNote": "{count, plural, one {Only # left} other {Only # left}} in this size"
   },
   "Lookbook": {
-    "frame": "Frame",
     "lookLabel": "Look {index}: ",
-    "looksLabel": "{title} — {count, plural, one {# look} other {# looks}}",
-    "scrollHint": "Scroll to advance the strip",
-    "film": "Film",
-    "play": "Play",
-    "inProduction": "In production"
+    "viewAll": "View the lookbook"
   },
   "Catalog": {
     "shop": {
       "title": "Shop",
-      "kicker": "Chapter 01 — All pieces",
-      "description": "The full NØVA catalogue: oversized unisex jackets, hoodies, T-shirts, pants, shoes and accessories."
+      "kicker": "All pieces",
+      "description": "The full NØVA catalogue: coats and jackets, hoodies, T-shirts, trousers, shoes and accessories."
     },
     "categoryKicker": "Category",
-    "categoryDescription": "{category} by NØVA — oversized, unisex, engineered in the space between body and signal.",
+    "categoryDescription": "{category} by NØVA: considered unisex pieces, made to last.",
     "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
     "sort": {
       "label": "Sort by",
@@ -257,23 +232,22 @@
   },
   "Collections": {
     "title": "Collections",
-    "kicker": "Chapters and constants",
-    "description": "NØVA releases in chapters. Browse each collection and the pieces built for it.",
+    "kicker": "Seasons and staples",
+    "description": "Browse each collection and the pieces chosen for it.",
     "pieces": "{count, plural, one {# piece} other {# pieces}}",
-    "chapter": "Chapter {chapter}",
     "evergreen": "Year-round",
     "view": "View {collection}",
     "shopHeading": "Pieces in this collection"
   },
   "LookbookPage": {
     "title": "Lookbook",
-    "description": "Signal: five looks recorded in the hall before release. Concept renders."
+    "description": "Five looks for the season, and the pieces that make them."
   },
   "Search": {
     "title": "Search",
     "description": "Search the NØVA catalogue by product, code, colour or category.",
     "label": "Search products",
-    "placeholder": "Parka, N-02, graphite…",
+    "placeholder": "Trench, denim, loafer…",
     "submit": "Search",
     "prompt": "What are you looking for?",
     "resultsFor": "Results for “{query}”",
@@ -310,5 +284,9 @@
     "rating": "Rated {rating} out of 5",
     "related": "You may also like",
     "recentlyViewed": "Recently viewed"
+  },
+  "Announcement": {
+    "shipping": "Free standard shipping over {amount}",
+    "prototype": "Prototype store — no payment is taken"
   }
 }

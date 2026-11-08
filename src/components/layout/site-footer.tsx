@@ -1,15 +1,11 @@
 import { cacheLife } from "next/cache";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
-import { AnchorLink } from "@/components/shared/anchor-link";
-import { Reveal } from "@/components/shared/reveal";
 import { TechLabel } from "@/components/shared/tech-label";
 import { locales } from "@/config/i18n";
 import { siteConfig } from "@/config/site";
 import { categoryNav, primaryNav } from "@/features/navigation/config";
 import { Link } from "@/i18n/navigation";
-
-import { FooterWordmark } from "./footer-wordmark";
 
 /** Current year, cached so the footer stays prerenderable (Cache Components; audit D9). */
 async function getCurrentYear(): Promise<number> {
@@ -18,7 +14,9 @@ async function getCurrentYear(): Promise<number> {
   return new Date().getFullYear();
 }
 
-/** Closing credits (ART_DIRECTION.md): newsletter, index, socials, monumental chrome wordmark. */
+const LINK = "inline-flex h-9 items-center transition-colors hover:text-accent";
+
+/** Store footer: shop and site links, the prototype disclosure, a large wordmark. */
 export async function SiteFooter() {
   const [t, format, locale, year] = await Promise.all([
     getTranslations("Footer"),
@@ -26,33 +24,26 @@ export async function SiteFooter() {
     getLocale(),
     getCurrentYear(),
   ]);
-  const tChapter = await getTranslations("Chapter");
   const tNav = await getTranslations("Nav");
   const tCategory = await getTranslations("Categories");
   // The signature line is the tagline in the *other* language (a bilingual brand mark).
   const signatureLocale = locale === "fa" ? "en" : "fa";
   return (
-    <footer className="relative overflow-clip border-t border-border bg-background pt-section">
-      <Reveal className="nv-grid gap-y-16">
-        <nav aria-label={t("shop")} className="col-span-2 lg:col-span-3" data-reveal="fade">
-          <TechLabel as="p" tone="subtle" className="mb-4">
+    <footer className="relative overflow-clip border-t border-border bg-background pt-16">
+      <div className="nv-grid gap-y-12">
+        <nav aria-label={t("shop")} className="col-span-2 lg:col-span-3">
+          <TechLabel as="p" className="mb-3">
             {t("shop")}
           </TechLabel>
-          <ul className="space-y-1">
+          <ul>
             <li>
-              <Link
-                href="/shop"
-                className="inline-flex h-9 items-center type-label hover:text-accent"
-              >
+              <Link href="/shop" className={LINK}>
                 {t("allProducts")}
               </Link>
             </li>
             {categoryNav.map((item) => (
               <li key={item.category}>
-                <Link
-                  href={item.href}
-                  className="inline-flex h-9 items-center type-label hover:text-accent"
-                >
+                <Link href={item.href} className={LINK}>
                   {tCategory(item.category)}
                 </Link>
               </li>
@@ -60,93 +51,73 @@ export async function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label={t("nav")} className="col-span-2 lg:col-span-3" data-reveal="fade">
-          <TechLabel as="p" tone="subtle" className="mb-4">
+        <nav aria-label={t("nav")} className="col-span-2 lg:col-span-3">
+          <TechLabel as="p" className="mb-3">
             {t("index")}
           </TechLabel>
-          <ul className="space-y-1">
+          <ul>
             {primaryNav.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="inline-flex h-9 items-center gap-2 type-label hover:text-accent"
-                >
-                  <span aria-hidden="true" className="text-subtle-foreground">
-                    {item.index}
-                  </span>
+                <Link href={item.href} className={LINK}>
                   {tNav(item.labelKey)}
                 </Link>
               </li>
             ))}
             <li>
-              <AnchorLink
-                href="#main"
-                className="inline-flex h-9 items-center gap-2 type-label hover:text-accent"
-              >
-                <span aria-hidden="true" className="text-subtle-foreground">
-                  ↑
-                </span>
+              <a href="#main" className={LINK}>
                 {t("backToTop")}
-              </AnchorLink>
+              </a>
             </li>
           </ul>
         </nav>
 
-        <div className="col-span-2 lg:col-span-2" data-reveal="fade">
-          <TechLabel as="p" tone="subtle" className="mb-4">
+        <div className="col-span-2 lg:col-span-2">
+          <TechLabel as="p" className="mb-3">
             {t("social")}
           </TechLabel>
-          <ul className="space-y-1">
+          <ul>
             {siteConfig.socials.map((social) => (
-              <li key={social.label} className="flex h-9 items-center gap-2 type-label">
+              <li key={social.label} className="flex h-9 items-center gap-2">
                 {social.href ? (
                   <a
                     href={social.href}
-                    className="hover:text-accent"
+                    className="transition-colors hover:text-accent"
                     rel="noreferrer"
                     target="_blank"
                   >
                     {social.label}
                   </a>
                 ) : (
-                  <>
-                    <span className="text-muted-foreground">{social.label}</span>
-                    <span className="text-subtle-foreground">— {t("soon")}</span>
-                  </>
+                  <span className="text-muted-foreground">
+                    {social.label} — {t("soon")}
+                  </span>
                 )}
               </li>
             ))}
           </ul>
         </div>
 
-        <dl
-          className="col-span-full grid grid-cols-2 gap-y-2 md:col-span-8 lg:col-span-12 lg:grid-cols-4"
-          data-reveal="fade"
-        >
-          {[
-            [t("chapter"), `${siteConfig.chapter.index} — ${tChapter("title")}`],
-            [t("season"), tChapter("season")],
-            [t("build"), t("buildValue", { version: siteConfig.version })],
-            [t("imagery"), t("imageryValue")],
-          ].map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-1">
-              <dt className="type-micro text-subtle-foreground">{label}</dt>
-              <dd className="type-label">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Reveal>
+        <p className="col-span-full max-w-copy text-muted-foreground md:col-span-8 lg:col-span-4">
+          {t("prototypeNote")}
+        </p>
+      </div>
 
-      <FooterWordmark />
+      <p
+        aria-hidden="true"
+        dir="ltr"
+        className="mt-16 text-center font-display text-[24vw] leading-[0.8] tracking-[-0.02em] text-foreground select-none"
+      >
+        NØVA
+      </p>
 
-      <div className="flex flex-col gap-3 border-t border-border px-page py-6 sm:flex-row sm:items-center sm:justify-between">
-        <TechLabel tone="subtle">
+      <div className="mt-8 flex flex-col gap-2 border-t border-border px-page py-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-muted-foreground">
           {t("copyright", { year: format.number(year, { useGrouping: false }) })}
-        </TechLabel>
+        </p>
         <p
           lang={signatureLocale}
           dir={locales[signatureLocale].dir}
-          className="type-body text-muted-foreground"
+          className="text-muted-foreground"
         >
           {t("signature")}
           <span className="sr-only" lang={locale} dir={locales[locale].dir}>

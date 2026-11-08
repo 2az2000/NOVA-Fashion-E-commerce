@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { placeholderShapes, productImageTypes } from "@/types/media";
+import { productImageTypes } from "@/types/media";
 
 /**
  * Catalogue DTOs — the shape a commerce API would return (snake_case, minor-unit money,
@@ -24,18 +24,15 @@ export const categorySchema = z.enum([
   "shoes",
 ]);
 
-const imageUrlSchema = z
-  .string()
-  .refine((url) => url.startsWith("/") || url.startsWith("placeholder:"), {
-    error: "image url must be a site path or a placeholder: URL",
-  });
+const imageUrlSchema = z.string().refine((url) => url.startsWith("/"), {
+  error: "image url must be a site path",
+});
 
 export const imageDtoSchema = z
   .object({
     url: imageUrlSchema,
     alt: localizedSchema,
-    source: z.enum(["placeholder", "owned", "licensed"]),
-    is_concept: z.boolean().optional(),
+    source: z.enum(["owned", "licensed"]),
     license: z.string().min(1).optional(),
     attribution: z.string().min(1).optional(),
     width: z.number().int().positive().optional(),
@@ -43,9 +40,6 @@ export const imageDtoSchema = z
   })
   .refine((image) => image.source !== "licensed" || image.license, {
     error: "licensed images need a license (ASSETS.md §7)",
-  })
-  .refine((image) => (image.source === "placeholder") === image.url.startsWith("placeholder:"), {
-    error: "placeholder source and placeholder: URL must go together",
   });
 
 export const productImageDtoSchema = z.intersection(
@@ -103,8 +97,6 @@ export const productDtoSchema = z
     size_guide_id: z.string().startsWith("sg_").optional(),
     tags: z.array(z.string().min(1)),
     keywords: z.object({ en: z.array(z.string()), fa: z.array(z.string()) }).optional(),
-    placeholder: z.enum(placeholderShapes),
-    garment_model: z.enum(["parka", "hoodie", "trouser", "gilet"]).optional(),
     created_at: z.iso.datetime(),
     updated_at: z.iso.datetime(),
   })

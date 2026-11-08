@@ -25,6 +25,11 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | 7 Account & info | ⬜ | Simulated auth, profile, addresses, orders, info pages, error/loading/empty/offline states | All routes resolve in both locales |
 | 8 Quality | ⬜ | Responsive + RTL review, a11y, SEO (sitemap, robots, hreflang), performance budgets, full e2e, build | Acceptance criteria in `PRODUCT_REQUIREMENTS.md` §4 |
 
+### Redirection (2026-11-08, D-028) ✅
+
+Classic photographic redesign. Replaces the 3D hero, placeholder art and GSAP motion. Phases 6–8
+continue on the new design.
+
 ## Known issues (live)
 
 | ID | Issue | Phase |
@@ -41,8 +46,8 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | D-026 | Unknown `[category]` / `[slug]` return HTTP 200 + `noindex` + localised 404 (PPR) | Accepted |
 | — | Search overlay (`/` key, flow F3) not built; `/search` page works | 8 |
 | — | `/about` (brand story CTA) not built yet | 7 |
-| — | e2e: quick-intro test can time out under heavy parallel WebGL load (passes 10/10 isolated); 4 s failsafe falls back to static by design | 8 |
-| D8 | Zod classic in the client bundle; initial JS 309 KB > 200 KB budget | 2 / 8 |
+| — | Sample Pexels photography must be replaced by real NØVA photography before launch (`ASSETS.md` §7) | Launch |
+| D8 | Initial JS 261 KB gzip after removing 3D and GSAP (was 327 KB), still over the 200 KB budget | 8 |
 | D10 | ~~Prettier drift (46 files)~~ — fixed; `npm run check` green | ✅ |
 | — | ~~No git commits yet~~ — baseline commit `1a9aad5` (2026-11-07) | ✅ |
 

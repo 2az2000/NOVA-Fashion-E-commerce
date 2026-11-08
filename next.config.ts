@@ -10,14 +10,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactStrictMode: true,
   experimental: {
-    // Two root layouts (`[locale]`, `studio`) and no top-level layout → a global 404 is needed
-    // for URLs outside any root layout (DECISION_LOG D-021).
+    // The only root layout is under `[locale]`, so URLs outside it need a global 404 (D-021).
     globalNotFound: true,
   },
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    // Dark, gradient-heavy concept renders band at low quality; 80 for grids, 90 for hero/poster.
+    // 80 for grids, 90 for the hero and enlarged product photographs.
     qualities: [80, 90],
   },
   turbopack: {

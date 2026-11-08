@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { FrameCorners } from "@/components/shared/frame-corners";
 import { MediaImage } from "@/components/shared/media-image";
 import { TechLabel } from "@/components/shared/tech-label";
 import { isLocale } from "@/config/i18n";
@@ -42,10 +41,7 @@ export default async function CollectionPage({
     <div className="pb-section">
       <header className="nv-grid gap-y-8 pt-[calc(var(--nv-header-h)+clamp(2rem,6vw,5rem))] pb-14">
         <div className="col-span-full flex flex-col justify-end gap-6 md:col-span-4 lg:col-span-6">
-          <TechLabel as="p">
-            {collection.chapter ? t("chapter", { chapter: collection.chapter }) : t("evergreen")}
-            {collection.season ? ` / ${collection.season}` : ""}
-          </TechLabel>
+          <TechLabel as="p">{collection.season ?? t("evergreen")}</TechLabel>
           <h1 className="type-display-xl">{collection.name}</h1>
           <p className="max-w-statement type-editorial">{collection.statement}</p>
           <p className="max-w-copy text-muted-foreground">{collection.description}</p>
@@ -69,7 +65,6 @@ export default async function CollectionPage({
             sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
             priority
           />
-          <FrameCorners className="m-4" />
         </div>
       </header>
       <h2 className="sr-only">{t("shopHeading")}</h2>

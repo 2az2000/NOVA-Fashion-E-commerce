@@ -1,5 +1,7 @@
 # 3D pipeline
 
+> **Superseded 2026-11-08 (D-028).** The 3D hero, procedural garments and render studio were removed at the owner's request. Kept as a record of the earlier direction; the code it describes is in git history before that date.
+
 Skill: `.claude/skills/threejs-r3f`. Asset formats/budgets: `../ASSETS.md` §3.
 
 ## 1. Hybrid strategy

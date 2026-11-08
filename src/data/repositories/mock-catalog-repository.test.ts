@@ -10,11 +10,11 @@ import { DataSourceError } from "./types";
 const repo = createMockCatalogRepository();
 
 describe("mock catalogue dataset", () => {
-  it("validates and has 30 products, five per category", async () => {
+  it("validates and covers every category", async () => {
     const products = await repo.listProducts("en");
-    expect(products).toHaveLength(30);
+    expect(products).toHaveLength(31);
     for (const category of productCategories) {
-      expect(products.filter((p) => p.category === category)).toHaveLength(5);
+      expect(products.filter((p) => p.category === category).length).toBeGreaterThanOrEqual(4);
     }
   });
 
@@ -25,25 +25,23 @@ describe("mock catalogue dataset", () => {
     expect(products.some((p) => p.compareAtPrice)).toBe(true);
   });
 
-  it("keeps the milestone-1 pieces (codes, slugs, 3D garments)", async () => {
-    for (const [slug, code, garment] of [
-      ["n01-void-shell-parka", "N-01", "parka"],
-      ["n02-monolith-hoodie", "N-02", "hoodie"],
-      ["n03-orbit-cargo-trouser", "N-03", "trouser"],
-      ["n04-signal-baffle-gilet", "N-04", "gilet"],
-    ] as const) {
-      const product = await repo.getProductBySlug(slug, "en");
-      expect(product?.code).toBe(code);
-      expect(product?.garmentModel).toBe(garment);
+  it("every product photo is real, licensed and has a primary", async () => {
+    for (const product of await repo.listProducts("en")) {
+      expect(product.images.filter((image) => image.isPrimary)).toHaveLength(1);
+      for (const image of product.images) {
+        expect(image.source).toBe("licensed");
+        expect(image.attribution).toMatch(/^https:\/\/www\.pexels\.com\/photo\/\d+\/$/);
+        expect(image.url).toMatch(/^\/assets\/images\/products\//);
+      }
     }
   });
 
-  it("never presents renders as product photography (D-018)", async () => {
+  it("only offers colours that have a photograph", async () => {
     for (const product of await repo.listProducts("en")) {
-      for (const image of product.images) {
-        if (image.source !== "placeholder") expect(image.type).toBe("editorial");
-        if (image.isConcept) expect(image.alt).toMatch(/^Concept render/);
-        if (image.source === "placeholder") expect(image.alt).toMatch(/placeholder/i);
+      const shared = product.images.some((image) => !image.colorId);
+      if (shared) continue;
+      for (const color of product.colors) {
+        expect(product.images.some((image) => image.colorId === color.id)).toBe(true);
       }
     }
   });
@@ -60,8 +58,8 @@ describe("mock catalogue dataset", () => {
   });
 
   it("derives collection membership from products", async () => {
-    const collection = await repo.getCollectionBySlug("null-space", "fa");
-    expect(collection?.name).toBe("فضای تهی");
+    const collection = await repo.getCollectionBySlug("autumn-edit", "fa");
+    expect(collection?.name).toBe("گزیده‌ی پاییز");
     expect(collection?.productIds).toContain("prd_n01");
   });
 

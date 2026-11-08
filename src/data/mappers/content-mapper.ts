@@ -10,6 +10,7 @@ export function mapHero(dto: HeroDto, locale: Locale): HeroCopy {
     kicker: resolve(dto.kicker, locale),
     headline: [resolve(dto.headline[0], locale), resolve(dto.headline[1], locale)],
     support: resolve(dto.support, locale),
+    image: mapImage(dto.image, locale),
     productSlug: dto.product_handle,
     collectionSlug: dto.collection_handle,
   };
@@ -28,11 +29,16 @@ export function mapCampaign(dto: CampaignDto, locale: Locale): CampaignRecord {
       media: mapImage(look.media, locale),
       productSlugs: look.product_handles,
     })),
-    film: {
-      title: resolve(dto.film.title, locale),
-      poster: mapImage(dto.film.poster, locale),
-      src: dto.film.src,
-      durationLabel: dto.film.duration_label,
+    shopTheLook: {
+      kicker: resolve(dto.shop_the_look.kicker, locale),
+      title: resolve(dto.shop_the_look.title, locale),
+      body: resolve(dto.shop_the_look.body, locale),
+      image: mapImage(dto.shop_the_look.image, locale),
+      pins: dto.shop_the_look.pins.map((pin) => ({
+        productSlug: pin.product_handle,
+        x: pin.x,
+        y: pin.y,
+      })),
     },
   };
 }

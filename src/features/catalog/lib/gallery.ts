@@ -19,13 +19,13 @@ export function galleryImages(product: Product, colorId: string | undefined): Pr
   return [...own, ...generic];
 }
 
-/** Card imagery: the colour's front view plus a secondary (back) view for hover. */
+/** Card imagery: the colour's front view plus its next photograph for hover. */
 export function cardImages(
   product: Product,
   colorId: string | undefined,
 ): { primary: ProductImage | undefined; secondary: ProductImage | undefined } {
   const gallery = galleryImages(product, colorId).filter((image) => image.type !== "editorial");
   const primary = gallery.find((image) => image.type === "front") ?? gallery[0];
-  const secondary = gallery.find((image) => image.type === "back" && image !== primary);
+  const secondary = gallery.find((image) => image !== primary);
   return { primary, secondary };
 }

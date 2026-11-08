@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { FrameCorners } from "@/components/shared/frame-corners";
 import { MediaImage } from "@/components/shared/media-image";
 import { PageHeader } from "@/components/shared/page-header";
 import { TechLabel } from "@/components/shared/tech-label";
@@ -46,12 +45,9 @@ export default async function CollectionsPage({ params }: PageProps<"/[locale]/c
                   priority={i === 0}
                   className="transition-transform duration-700 ease-out-expo group-hover/frame:scale-[1.02]"
                 />
-                <FrameCorners className="m-3" />
               </div>
               <TechLabel as="p">
-                {collection.chapter
-                  ? t("chapter", { chapter: collection.chapter })
-                  : t("evergreen")}
+                {collection.season ?? t("evergreen")}
                 {" / "}
                 {t("pieces", { count: collection.productIds.length })}
               </TechLabel>

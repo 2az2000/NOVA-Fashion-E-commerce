@@ -1,5 +1,7 @@
 # Art direction
 
+> **Superseded 2026-11-08 (D-028).** The "Instrument" concept was replaced by the warm, photographic direction in `DESIGN.md`. Kept as a record of the earlier direction; the code it describes is in git history before that date.
+
 ## Concept: FUTURISTIC DIGITAL FASHION / PREMIUM EXPERIMENTAL COMMERCE
 
 **"The Instrument."** NØVA's world is a vast, dark, brutalist hall where garments float, suspended

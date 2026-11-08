@@ -3,6 +3,8 @@ name: threejs-r3f
 description: Use for any Three.js / React Three Fiber / Drei work in NØVA — hero scene, garments (procedural or GLB), materials, shaders, lighting, camera, particles, 3D interaction, quality tiers, WebGL fallbacks, and the concept-render studio.
 ---
 
+> **Retired 2026-11-08 (D-028).** NØVA no longer ships Three.js. Do not add 3D or illustrated product imagery unless the owner asks for it again.
+
 # NØVA Three.js / R3F
 
 ## Scope

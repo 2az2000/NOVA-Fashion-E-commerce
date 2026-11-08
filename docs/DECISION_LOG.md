@@ -222,3 +222,20 @@ add a new one that supersedes it.
 - **Header:** reappears when an item is added, so the new bag count is seen from far down a page.
 - **Date:** 2026-11-08
 
+### D-028 — Redirection: real photographs, classic store, no 3D (replaces D-018 and the Instrument concept)
+- **Owner's request (2026-11-08):** the site read as a fantasy; products must not be animated or
+  illustrated, real products must be used, the hero should follow the supplied reference, and the
+  theme should be more classic and closer to a store, with new ideas.
+- **Removed:** R3F hero, procedural garments, render studio, intro, placeholder art, concept
+  renders, film slot, viewfinder corners, indices, GSAP/ScrollTrigger/SplitText, Lenis. Deps:
+  `three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`, `gsap`, `@gsap/react`,
+  `lenis`. CLAUDE.md rule 5 and the earlier "keep animation systems" guidance are superseded by
+  this request.
+- **Added:** warm light theme, Bodoni Moda + Jost (+ Noto Naskh Arabic), photographic hero with the
+  wordmark behind a script-made cut-out, category tiles under the hero, Shop the Look, static
+  shoppable lookbook, announcement line.
+- **Catalogue:** rebuilt as 31 products named from what the photographs show. A product offers only
+  colours that were photographed. Colours shared in one photo use a colour-agnostic image.
+- **Photography:** Pexels sample images, licence recorded per image; see `ASSETS.md` §7 for the
+  limits. **They are not NØVA's products and must be replaced before any real launch.**
+- **Date:** 2026-11-08

@@ -13,7 +13,7 @@ export interface PriceProps {
   className?: string;
 }
 
-const SIZE = { sm: "type-label", md: "type-product", lg: "type-heading" } as const;
+const SIZE = { sm: "text-sm", md: "type-product", lg: "text-xl" } as const;
 
 /**
  * Price (DESIGN.md §9): tabular, locale digits. A discount shows the compare-at price struck

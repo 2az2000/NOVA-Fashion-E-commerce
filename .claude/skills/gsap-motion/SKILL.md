@@ -3,6 +3,8 @@ name: gsap-motion
 description: Use when adding or changing any animation in NØVA — GSAP timelines, ScrollTrigger sequences, SplitText reveals, the hero intro, hover/micro-interactions, Lenis smooth scroll, or reduced-motion behaviour. Ensures safe React lifecycle, single ownership and cleanup.
 ---
 
+> **Retired 2026-11-08 (D-028).** GSAP and Lenis were removed. Motion is CSS-only; follow `MOTION.md`.
+
 # NØVA GSAP motion
 
 ## Scope

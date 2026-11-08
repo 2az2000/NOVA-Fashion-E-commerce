@@ -1,5 +1,5 @@
-import type { GarmentModelId, Money } from "@/types/commerce";
-import type { MediaImageData, PlaceholderShape, ProductImageType } from "@/types/media";
+import type { Money } from "@/types/commerce";
+import type { MediaImageData, ProductImageType } from "@/types/media";
 
 /**
  * Catalogue domain models (docs/DATA_MODEL.md §2, DECISION_LOG D-019). Strings are already
@@ -88,10 +88,6 @@ export interface Product {
   sizeGuideId?: string;
   tags: string[];
   seo: ProductSEO;
-  /** Silhouette for placeholder imagery. */
-  placeholder: PlaceholderShape;
-  /** 3D garment for the hero brand moment (milestone-1 pieces only). */
-  garmentModel?: GarmentModelId;
   createdAt: string;
   updatedAt: string;
 }

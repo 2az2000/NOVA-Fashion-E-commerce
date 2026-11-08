@@ -1,22 +1,35 @@
 import type { LocalizedDto, ProductDtoInput } from "@/data/schemas/catalog-dto";
-import type { PlaceholderShape, ProductImageType } from "@/types/media";
+import type { ProductImageType } from "@/types/media";
 
 /**
  * Builds API-shaped product records from compact definitions: expands colour × size variants with
- * SKUs and stock, and composes the image set (placeholder flats per view; owned concept renders
- * only as `editorial`, never as product photography — D-018).
+ * SKUs and stock, and composes the image set from the sample photography (ASSETS.md §6). A product
+ * only offers colours that were actually photographed.
  */
 
 type L = LocalizedDto;
 
 export const palette = {
-  void: { name: { en: "Void", fa: "سیاه تهی" }, hex: "#0c0e13", sku: "VOI" },
-  graphite: { name: { en: "Graphite", fa: "گرافیتی" }, hex: "#2a303c", sku: "GRA" },
-  silver: { name: { en: "Silver", fa: "نقره‌ای" }, hex: "#aeb6c2", sku: "SIL" },
-  bone: { name: { en: "Bone", fa: "استخوانی" }, hex: "#d8d3c6", sku: "BON" },
-  ash: { name: { en: "Ash", fa: "خاکستری" }, hex: "#6b717c", sku: "ASH" },
-  moss: { name: { en: "Moss", fa: "خزه‌ای" }, hex: "#3f4a3a", sku: "MOS" },
-  signal: { name: { en: "Signal", fa: "فیروزه‌ای سیگنال" }, hex: "#4fd3e3", sku: "SIG" },
+  black: { name: { en: "Black", fa: "مشکی" }, hex: "#16140f", sku: "BLK" },
+  white: { name: { en: "White", fa: "سفید" }, hex: "#f4f2ee", sku: "WHT" },
+  ivory: { name: { en: "Ivory", fa: "عاجی" }, hex: "#e6dfd0", sku: "IVO" },
+  cream: { name: { en: "Cream", fa: "کرم" }, hex: "#ddd5c4", sku: "CRM" },
+  ecru: { name: { en: "Ecru", fa: "نخودی" }, hex: "#d9cfbc", sku: "ECR" },
+  beige: { name: { en: "Beige", fa: "بژ" }, hex: "#c9b08e", sku: "BEI" },
+  sand: { name: { en: "Sand", fa: "شنی" }, hex: "#cdb8a0", sku: "SND" },
+  camel: { name: { en: "Camel", fa: "شتری" }, hex: "#a98c68", sku: "CAM" },
+  cognac: { name: { en: "Cognac", fa: "کنیاکی" }, hex: "#8f4f28", sku: "COG" },
+  grey: { name: { en: "Grey Marl", fa: "طوسی ملانژ" }, hex: "#a4a7ab", sku: "GRY" },
+  stone: { name: { en: "Stone", fa: "سنگی" }, hex: "#8d8f8a", sku: "STN" },
+  sage: { name: { en: "Sage", fa: "مریم‌گلی" }, hex: "#b4b9a2", sku: "SAG" },
+  blush: { name: { en: "Blush", fa: "صورتی خاکی" }, hex: "#c9aa9a", sku: "BLS" },
+  forest: { name: { en: "Forest", fa: "سبز جنگلی" }, hex: "#3f6450", sku: "FOR" },
+  rust: { name: { en: "Rust", fa: "زنگاری" }, hex: "#a44d30", sku: "RST" },
+  navy: { name: { en: "Navy", fa: "سرمه‌ای" }, hex: "#1c2436", sku: "NAV" },
+  indigo: { name: { en: "Indigo", fa: "نیلی" }, hex: "#27405f", sku: "IND" },
+  denim: { name: { en: "Light Denim", fa: "جین روشن" }, hex: "#8fa9c4", sku: "DEN" },
+  tortoise: { name: { en: "Tortoise", fa: "لاک‌پشتی" }, hex: "#4e3424", sku: "TOR" },
+  oxblood: { name: { en: "Oxblood", fa: "زرشکی" }, hex: "#8e2024", sku: "OXB" },
 } as const;
 
 export type ColorKey = keyof typeof palette;
@@ -30,28 +43,29 @@ export const sizeRuns = {
 export type SizeRun = keyof typeof sizeRuns;
 
 export const care = {
-  technical: [
-    { en: "Machine wash cold, 30 °C", fa: "شست‌وشو با ماشین در آب سرد، ۳۰ درجه" },
-    { en: "Do not tumble dry", fa: "در خشک‌کن نگذارید" },
-    {
-      en: "Restore water repellency with low heat",
-      fa: "برای بازگرداندن خاصیت ضدآب، حرارت کم دهید",
-    },
+  tailored: [
+    { en: "Dry clean only", fa: "فقط خشک‌شویی" },
+    { en: "Steam to refresh", fa: "برای تازه‌شدن بخار دهید" },
+    { en: "Store on a wide hanger", fa: "روی چوب‌لباسی پهن نگه دارید" },
   ],
   jersey: [
     { en: "Wash inside out, 30 °C", fa: "پشت‌ورو و در ۳۰ درجه بشویید" },
     { en: "Dry flat", fa: "به‌صورت خوابیده خشک کنید" },
     { en: "Do not bleach", fa: "از سفیدکننده استفاده نکنید" },
   ],
-  knit: [
-    { en: "Hand wash cold", fa: "با دست در آب سرد بشویید" },
-    { en: "Dry flat in shape", fa: "خوابیده و در فرم اصلی خشک کنید" },
+  denim: [
+    { en: "Wash cold, inside out", fa: "پشت‌ورو و با آب سرد بشویید" },
+    { en: "Line dry", fa: "روی بند خشک کنید" },
   ],
   footwear: [
-    { en: "Wipe clean with a damp cloth", fa: "با پارچه‌ی نمدار تمیز کنید" },
-    { en: "Air dry away from direct heat", fa: "دور از حرارت مستقیم در هوای آزاد خشک کنید" },
+    { en: "Clean with a soft brush and leather balm", fa: "با برس نرم و واکس چرم تمیز کنید" },
+    { en: "Rest on shoe trees between wears", fa: "بین استفاده‌ها قالب کفش بگذارید" },
   ],
-  bag: [
+  leather: [
+    { en: "Wipe with a dry, soft cloth", fa: "با پارچه‌ی خشک و نرم تمیز کنید" },
+    { en: "Keep away from direct sun", fa: "دور از نور مستقیم آفتاب نگه دارید" },
+  ],
+  canvas: [
     { en: "Spot clean only", fa: "فقط لکه‌گیری موضعی" },
     { en: "Do not machine wash", fa: "در ماشین لباسشویی نشویید" },
   ],
@@ -62,7 +76,7 @@ const VIEW: Record<ProductImageType, L> = {
   back: { en: "back view", fa: "نمای پشت" },
   side: { en: "side view", fa: "نمای کنار" },
   detail: { en: "detail", fa: "جزئیات" },
-  lifestyle: { en: "lifestyle", fa: "سبک زندگی" },
+  lifestyle: { en: "styled", fa: "استایل‌شده" },
   editorial: { en: "editorial", fa: "ادیتوریال" },
 };
 
@@ -75,13 +89,14 @@ const SORT: Record<ProductImageType, number> = {
   editorial: 5,
 };
 
+/** One catalogue photo: colour (`null` = shared by all colours), view, Pexels photo id. */
+export type PhotoDef = [color: ColorKey | null, view: ProductImageType, pexelsId: number];
+
 export interface ProductDef {
   n: number;
   slug: string;
   name: string;
   category: ProductDtoInput["category"];
-  placeholder: PlaceholderShape;
-  garment?: ProductDtoInput["garment_model"];
   subtitle: L;
   description: L;
   materials: L[];
@@ -102,8 +117,8 @@ export interface ProductDef {
   sizeGuide?: string;
   /** Explicit stock per colour (one number per size, or one for one-size). */
   stock?: Partial<Record<ColorKey, number[]>>;
-  /** Owned concept renders: colour → available views (milestone-1 studio output). */
-  renders?: Partial<Record<ColorKey, ("front" | "back")[]>>;
+  /** First entry is the primary image; files come from `scripts/import-photos.mjs`. */
+  photos: [PhotoDef, ...PhotoDef[]];
   status?: ProductDtoInput["status"];
 }
 
@@ -111,6 +126,15 @@ const money = (major: number) => ({
   amount_minor: Math.round(major * 100),
   currency: "USD" as const,
 });
+
+/** Licence record for a Pexels sample photograph (ASSETS.md §5). */
+export function pexelsCredit(id: number) {
+  return {
+    source: "licensed" as const,
+    license: "Pexels License — https://www.pexels.com/license/",
+    attribution: `https://www.pexels.com/photo/${id}/`,
+  };
+}
 
 /** Deterministic, varied stock (includes zeros) when a definition has no explicit matrix. */
 function seededStock(n: number, colorIndex: number, sizeIndex: number): number {
@@ -133,61 +157,24 @@ export function buildProduct(def: ProductDef): ProductDtoInput {
     })),
   );
 
-  const placeholderImage = (type: ProductImageType, color?: ColorKey) => {
+  const images: ProductDtoInput["images"] = def.photos.map(([color, view, pexelsId], i) => {
     const colorName = color ? palette[color].name : undefined;
     return {
-      id: `img_${skuCode.toLowerCase()}_${color ?? "all"}_${type}`,
-      url: `placeholder:${def.placeholder}/${type}`,
-      source: "placeholder" as const,
-      type,
-      color_id: color,
-      sort_order: SORT[type],
-      is_primary: false,
+      id: `img_${skuCode.toLowerCase()}_${color ?? "all"}_${view}`,
+      url: `/assets/images/products/${def.slug}_${color ?? "all"}_${view}.jpg`,
+      ...pexelsCredit(pexelsId),
+      width: 1200,
+      height: 1500,
+      type: view,
+      color_id: color ?? undefined,
+      sort_order: SORT[view] + i * 10,
+      is_primary: i === 0,
       alt: {
-        en: `${def.name}${colorName ? ` in ${colorName.en}` : ""}, ${VIEW[type].en} — placeholder illustration`,
-        fa: `${def.name}${colorName ? ` به رنگ ${colorName.fa}` : ""}، ${VIEW[type].fa} — تصویر موقت`,
+        en: `${def.name}${colorName ? ` in ${colorName.en}` : ""}, ${VIEW[view].en}`,
+        fa: `${def.name}${colorName ? ` به رنگ ${colorName.fa}` : ""}، ${VIEW[view].fa}`,
       },
     };
-  };
-
-  const [primary, ...others] = def.colors as [ColorKey, ...ColorKey[]];
-  const images: ProductDtoInput["images"] = [
-    { ...placeholderImage("front", primary), is_primary: true },
-    placeholderImage("back", primary),
-    placeholderImage("side", primary),
-    placeholderImage("detail", primary),
-    placeholderImage("lifestyle"),
-    ...others.flatMap((color) => [
-      placeholderImage("front", color),
-      placeholderImage("back", color),
-    ]),
-  ];
-
-  const renderEntries = Object.entries(def.renders ?? {}) as [ColorKey, ("front" | "back")[]][];
-  if (renderEntries.length === 0) {
-    images.push(placeholderImage("editorial"));
-  } else {
-    for (const [color, views] of renderEntries) {
-      views.forEach((view, i) => {
-        images.push({
-          id: `img_${skuCode.toLowerCase()}_${color}_editorial_${view}`,
-          url: `/assets/images/products/${def.slug}_${color}_${view}.jpg`,
-          source: "owned",
-          is_concept: true,
-          width: 1200,
-          height: 1500,
-          type: "editorial",
-          color_id: color,
-          sort_order: SORT.editorial + i,
-          is_primary: false,
-          alt: {
-            en: `Concept render: ${def.name} in ${palette[color].name.en}, ${VIEW[view].en}`,
-            fa: `رندر مفهومی: ${def.name} به رنگ ${palette[color].name.fa}، ${VIEW[view].fa}`,
-          },
-        });
-      });
-    }
-  }
+  });
 
   return {
     id: `prd_${skuCode.toLowerCase()}`,
@@ -218,8 +205,6 @@ export function buildProduct(def: ProductDef): ProductDtoInput {
     images,
     size_guide_id: def.sizeGuide ?? `sg_${def.category}`,
     tags: def.tags,
-    placeholder: def.placeholder,
-    garment_model: def.garment,
     created_at: `${def.created}T09:00:00.000Z`,
     updated_at: "2026-11-01T09:00:00.000Z",
   };

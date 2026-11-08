@@ -10,6 +10,7 @@ export const heroDtoSchema = z.object({
   kicker: localizedSchema,
   headline: z.tuple([localizedSchema, localizedSchema]),
   support: localizedSchema,
+  image: imageDtoSchema,
   product_handle: handleSchema,
   collection_handle: handleSchema,
 });
@@ -30,11 +31,20 @@ export const campaignDtoSchema = z.object({
       }),
     )
     .min(1),
-  film: z.object({
+  shop_the_look: z.object({
+    kicker: localizedSchema,
     title: localizedSchema,
-    poster: imageDtoSchema,
-    src: z.string().nullable(),
-    duration_label: z.string().regex(/^\d{2}:\d{2}$/),
+    body: localizedSchema,
+    image: imageDtoSchema,
+    pins: z
+      .array(
+        z.object({
+          product_handle: handleSchema,
+          x: z.number().min(0).max(100),
+          y: z.number().min(0).max(100),
+        }),
+      )
+      .min(1),
   }),
 });
 

@@ -53,7 +53,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       lang={locale}
       dir={getDirection(locale)}
       className={fontVariables}
-      // The intro bootstrap script sets data-intro before hydration (DECISION_LOG D-012).
       suppressHydrationWarning
     >
       <body>

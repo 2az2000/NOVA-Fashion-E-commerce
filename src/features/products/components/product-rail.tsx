@@ -1,19 +1,13 @@
-import { Reveal } from "@/components/shared/reveal";
 import { SectionHeader } from "@/components/shared/section-header";
 import { ButtonArrow, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/types/catalog";
 
 import { ProductCard } from "./product-card";
-import { StaggeredGrid } from "./staggered-grid";
 
-/**
- * Homepage product rail (New arrivals, Best sellers): section header, staggered card grid
- * (MOTION_SYSTEM.md §3 "Featured cards") and a route CTA. Server component; cards are leaves.
- */
+/** Homepage product row (New arrivals, Best sellers). Server component; cards are leaves. */
 export function ProductRail({
   id,
-  index,
   kicker,
   title,
   products,
@@ -21,7 +15,6 @@ export function ProductRail({
   tone = "base",
 }: {
   id: string;
-  index: string;
   kicker: string;
   title: string;
   products: Product[];
@@ -40,27 +33,23 @@ export function ProductRail({
           : "relative py-section outline-none"
       }
     >
-      <Reveal>
-        <SectionHeader
-          id={`${id}-title`}
-          index={index}
-          kicker={kicker}
-          title={[title]}
-          size="lg"
-          meta={
-            <Link href={cta.href} className={buttonVariants({ variant: "outline" })}>
-              {cta.label} <ButtonArrow />
-            </Link>
-          }
-        />
-      </Reveal>
-      <StaggeredGrid className="nv-grid mt-12 gap-y-12 lg:mt-20">
+      <SectionHeader
+        id={`${id}-title`}
+        kicker={kicker}
+        title={title}
+        meta={
+          <Link href={cta.href} className={buttonVariants({ variant: "link", size: "inline" })}>
+            {cta.label} <ButtonArrow />
+          </Link>
+        }
+      />
+      <ul className="nv-grid mt-8 gap-y-10 lg:mt-12" role="list">
         {products.slice(0, 4).map((product) => (
-          <li key={product.id} data-card className="col-span-2 md:col-span-4 lg:col-span-3">
+          <li key={product.id} className="col-span-2 md:col-span-4 lg:col-span-3">
             <ProductCard product={product} />
           </li>
         ))}
-      </StaggeredGrid>
+      </ul>
     </section>
   );
 }

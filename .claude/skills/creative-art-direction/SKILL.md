@@ -3,6 +3,8 @@ name: creative-art-direction
 description: Use when designing or restyling any NØVA section, page, component or image — layout composition, typography, colour, editorial treatment, imagery, or judging whether a design looks generic. Translates the "Instrument" concept into implementation and keeps visual consistency.
 ---
 
+> **Updated 2026-11-08 (D-028).** `DESIGN.md` is authoritative: warm, classical, photographic. Where this skill mentions the "Instrument" concept, cyan scan lines or viewfinder corners, ignore it. Every product image must be a real photograph with no visible third-party logo.
+
 # NØVA creative art direction
 
 ## Scope

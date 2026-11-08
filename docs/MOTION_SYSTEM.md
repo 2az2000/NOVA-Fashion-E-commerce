@@ -1,5 +1,7 @@
 # Motion system — implementation specs
 
+> **Superseded 2026-11-08 (D-028).** The intro, scroll choreography and GSAP/Lenis stack were removed. Current motion: `MOTION.md`. Kept as a record of the earlier direction; the code it describes is in git history before that date.
+
 Rules are in `../MOTION.md`. This file is the exact choreography. Timings in seconds; signal values
 are the `heroSignals` fields in `src/features/hero/lib/hero-signals.ts` (all 0 → 1 unless noted).
 

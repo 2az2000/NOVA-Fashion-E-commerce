@@ -4,11 +4,10 @@ export interface SocialLink {
   href: string | null;
 }
 
-/** Locale-neutral site facts. Titles, descriptions and chapter names live in messages. */
+/** Locale-neutral site facts. Titles and descriptions live in messages. */
 export const siteConfig = {
   name: "NØVA",
   version: "0.1.0",
-  chapter: { index: "01" },
   socials: [
     { label: "Instagram", href: null },
     { label: "TikTok", href: null },

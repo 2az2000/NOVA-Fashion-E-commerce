@@ -1,106 +1,93 @@
 import type { CollectionDtoInput } from "@/data/schemas/catalog-dto";
 
+import { pexelsCredit } from "./builder";
+
 /**
  * Three collections (docs/DATA_MODEL.md §4). Membership lives on products (`collection_ids`);
- * the repository derives `productIds`. Imagery: owned concept renders (labelled) or placeholders.
+ * the repository derives `productIds`. Imagery: sample photography (ASSETS.md §6).
  */
 export const collectionRecords: CollectionDtoInput[] = [
   {
-    id: "col_null_space",
-    handle: "null-space",
-    title: { en: "Null Space", fa: "فضای تهی" },
-    chapter: "01",
-    season: { en: "SS27", fa: "بهار و تابستان ۲۰۲۷" },
+    id: "col_autumn",
+    handle: "autumn-edit",
+    title: { en: "The Autumn Edit", fa: "گزیده‌ی پاییز" },
+    season: { en: "Autumn 2026", fa: "پاییز ۲۰۲۶" },
     statement: {
-      en: "A collection for the space between — between body and garment, between signal and silence.",
-      fa: "کالکشنی برای فضای میانه — میان بدن و پوشاک، میان سیگنال و سکوت.",
+      en: "Long coats, soft tailoring and the colours of the street in October.",
+      fa: "پالتوهای بلند، دوخت نرم و رنگ‌های خیابان در مهرماه.",
     },
     description: {
-      en: "Chapter 01 strips technical outerwear back to volume, shell and hardware. Every piece is oversized and unisex, cut from recycled technical textiles and finished in polished alloy. Nothing decorative survives the cut.",
-      fa: "فصل ۰۱ پوشاک فنی را به حجم، پوسته و یراق تقلیل می‌دهد. همه‌ی قطعه‌ها اورسایز و بدون جنسیت‌اند، از منسوجات فنی بازیافتی بریده شده و با آلیاژ صیقلی پرداخت شده‌اند. هیچ تزئینی از برش جان سالم به در نمی‌برد.",
+      en: "Camel, cream and sand, cut in cotton and wool with enough room to layer. Pieces chosen to be worn together through the whole season.",
+      fa: "شتری، کرم و شنی، بریده‌شده از پنبه و پشم با جای کافی برای لایه‌پوشی. قطعه‌هایی که برای پوشیدن کنار هم در تمام فصل انتخاب شده‌اند.",
     },
     hero_image: {
-      url: "/assets/images/collections/ch01-null-space_key-01.jpg",
+      url: "/assets/images/lookbook/look-01.jpg",
       alt: {
-        en: "Concept render: N-01 Void Shell Parka suspended inside the brutalist hall, rim-lit in cyan",
-        fa: "رندر مفهومی: پارکای N-01 معلق در سالن بروتالیستی، با نور لبه‌ی فیروزه‌ای",
+        en: "A person in a long camel trench coat standing before a tall blue door, seen from behind",
+        fa: "فردی با بارانی بلند شتری، ایستاده در برابر دری بلند و آبی، از پشت",
       },
-      source: "owned",
-      is_concept: true,
-      width: 1600,
-      height: 2000,
+      ...pexelsCredit(1684912),
+      width: 1200,
+      height: 1600,
     },
     detail_image: {
-      url: "/assets/images/collections/ch01-null-space_key-02.jpg",
+      url: "/assets/images/products/n01-drape-trench-coat_camel_detail.jpg",
       alt: {
-        en: "Concept render: close-up of the parka hood opening and alloy zip under a scan line",
-        fa: "رندر مفهومی: نمای نزدیک دهانه‌ی کلاه پارکا و زیپ آلیاژی زیر خط اسکن",
+        en: "Close-up of the back belt and storm flap of a camel trench coat",
+        fa: "نمای نزدیک کمربند پشت و فلپ بارانی شتری",
       },
-      source: "owned",
-      is_concept: true,
+      ...pexelsCredit(7760027),
       width: 1200,
       height: 1500,
     },
     specs: [
       {
-        key: { en: "Textiles", fa: "منسوجات" },
-        value: {
-          en: "3L shell, ripstop, loopback, twill",
-          fa: "پوسته‌ی سه‌لایه، ریپ‌استاپ، لوپ‌بک، توییل",
-        },
+        key: { en: "Cloth", fa: "پارچه" },
+        value: { en: "Cotton gabardine, wool, twill", fa: "گاباردین پنبه، پشم، توییل" },
       },
       {
-        key: { en: "Fit", fa: "فرم" },
-        value: { en: "Unisex, oversized", fa: "بدون جنسیت، اورسایز" },
-      },
-      {
-        key: { en: "Release", fa: "عرضه" },
-        value: { en: "Spring / Summer 2027", fa: "بهار و تابستان ۲۰۲۷" },
+        key: { en: "Palette", fa: "پالت" },
+        value: { en: "Camel, cream, sand", fa: "شتری، کرم، شنی" },
       },
     ],
     sort_order: 0,
   },
   {
-    id: "col_signal",
-    handle: "signal",
-    title: { en: "Signal", fa: "سیگنال" },
-    chapter: "01",
-    season: { en: "SS27", fa: "بهار و تابستان ۲۰۲۷" },
+    id: "col_leather",
+    handle: "leather-goods",
+    title: { en: "Leather Goods", fa: "چرم" },
     statement: {
-      en: "Five looks, one instrument. The lookbook capsule, recorded in the hall before release.",
-      fa: "پنج استایل، یک ساز. کپسول لوک‌بوک، پیش از عرضه در سالن ثبت شده.",
+      en: "Bags, belts and shoes in leather that gets better with age.",
+      fa: "کیف، کمربند و کفش از چرمی که با گذر زمان بهتر می‌شود.",
     },
     description: {
-      en: "Signal gathers the pieces worn in Lookbook 01 — the parka, the monolith hoodie, the orbit trouser — with a few new pieces built around them.",
-      fa: "سیگنال قطعه‌هایی را که در لوک‌بوک ۰۱ پوشیده شدند گرد هم می‌آورد — پارکا، هودی مونولیت، شلوار اوربیت — همراه با چند قطعه‌ی تازه که پیرامون‌شان ساخته شده.",
+      en: "Full-grain and vegetable-tanned leathers, finished by hand. Made to be repaired rather than replaced.",
+      fa: "چرم‌های تمام‌دانه و دباغی گیاهی با پرداخت دستی. ساخته‌شده برای تعمیر، نه تعویض.",
     },
     hero_image: {
-      url: "/assets/images/campaigns/ch01-signal_film-poster.jpg",
+      url: "/assets/images/products/n26-top-handle-bag_cognac_front.jpg",
       alt: {
-        en: "Concept render: the Signal lineup — hoodie, parka and gilet floating in the hall",
-        fa: "رندر مفهومی: ترکیب سیگنال — هودی، پارکا و جلیقه معلق در سالن",
+        en: "Cognac grained-leather top-handle bag on pale linen",
+        fa: "کیف دسته‌دار چرم دانه‌دار کنیاکی روی کتان روشن",
       },
-      source: "owned",
-      is_concept: true,
-      width: 2400,
-      height: 1350,
+      ...pexelsCredit(13525167),
+      width: 1200,
+      height: 1500,
     },
     detail_image: {
-      url: "/assets/images/lookbook/ch01-look-02.jpg",
+      url: "/assets/images/products/n25-buckle-satchel_cognac_front.jpg",
       alt: {
-        en: "Concept render: N-02 hoodie and N-03 trouser in Graphite",
-        fa: "رندر مفهومی: هودی N-02 و شلوار N-03 به رنگ گرافیتی",
+        en: "Twin-buckle satchel in vegetable-tanned leather",
+        fa: "کیف دوسگکی از چرم دباغی گیاهی",
       },
-      source: "owned",
-      is_concept: true,
+      ...pexelsCredit(1152077),
       width: 1200,
-      height: 1600,
+      height: 1500,
     },
     specs: [
-      { key: { en: "Looks", fa: "استایل‌ها" }, value: { en: "05", fa: "۰۵" } },
       {
-        key: { en: "Palette", fa: "پالت" },
-        value: { en: "Void, graphite, silver", fa: "سیاه تهی، گرافیتی، نقره‌ای" },
+        key: { en: "Leather", fa: "چرم" },
+        value: { en: "Full-grain, vegetable-tanned", fa: "تمام‌دانه، دباغی گیاهی" },
       },
     ],
     sort_order: 1,
@@ -110,35 +97,35 @@ export const collectionRecords: CollectionDtoInput[] = [
     handle: "essentials",
     title: { en: "Essentials", fa: "ضروری‌ها" },
     statement: {
-      en: "The constant layer. Heavy cottons, clean hardware, made to be worn daily between chapters.",
-      fa: "لایه‌ی همیشگی. پنبه‌های سنگین، یراق تمیز، ساخته‌شده برای پوشیدن هرروزه در فاصله‌ی فصل‌ها.",
+      en: "The constant layer. Heavy cottons and honest denim, worn every day.",
+      fa: "لایه‌ی همیشگی. پنبه‌های سنگین و دنیم صادق، برای پوشیدن هر روز.",
     },
     description: {
-      en: "Essentials stay in the catalogue across chapters: tees, fleece, trousers, caps and bags built from the same textiles as the collections, in quieter colours.",
-      fa: "ضروری‌ها در همه‌ی فصل‌ها در کاتالوگ می‌مانند: تی‌شرت، کرک، شلوار، کلاه و کیف از همان منسوجات کالکشن‌ها، در رنگ‌های آرام‌تر.",
+      en: "Essentials stay in the catalogue year-round: tees, fleece, denim and everyday bags in quiet colours.",
+      fa: "ضروری‌ها در تمام سال در کاتالوگ می‌مانند: تی‌شرت، فلیس، دنیم و کیف‌های روزمره در رنگ‌های آرام.",
     },
     hero_image: {
-      url: "placeholder:tshirt/editorial",
+      url: "/assets/images/editorial/rail-neutrals.jpg",
       alt: {
-        en: "Essentials — placeholder illustration, editorial photography pending",
-        fa: "ضروری‌ها — تصویر موقت، عکاسی ادیتوریال در راه است",
+        en: "A white rail of shirts and jackets in warm neutral colours",
+        fa: "رگالی سفید از پیراهن و کت در رنگ‌های خنثای گرم",
       },
-      source: "placeholder",
+      ...pexelsCredit(5706275),
+      width: 1200,
+      height: 1500,
     },
     detail_image: {
-      url: "placeholder:hoodie/lifestyle",
+      url: "/assets/images/products/n14-pigment-dyed-tee_all_lifestyle.jpg",
       alt: {
-        en: "Essentials hoodie — placeholder illustration",
-        fa: "هودی ضروری‌ها — تصویر موقت",
+        en: "Pigment-dyed T-shirts on wooden hangers",
+        fa: "تی‌شرت‌های رنگدانه‌ای روی چوب‌لباسی چوبی",
       },
-      source: "placeholder",
+      ...pexelsCredit(6347888),
+      width: 1200,
+      height: 1500,
     },
     specs: [
       { key: { en: "Availability", fa: "دسترسی" }, value: { en: "Year-round", fa: "در تمام سال" } },
-      {
-        key: { en: "Textiles", fa: "منسوجات" },
-        value: { en: "Cotton, fleece, canvas", fa: "پنبه، کرک، کرباس" },
-      },
     ],
     sort_order: 2,
   },

@@ -4,42 +4,42 @@
  */
 
 :root {
-  /* Raw palette */
-  --nv-void: #080a0f;
-  --nv-void-2: #0c0f15;
-  --nv-charcoal: #11151d;
-  --nv-graphite: #171c27;
-  --nv-graphite-2: #222937;
-  --nv-silver: #bfc8d6;
-  --nv-cyan: #6be7f5;
-  --nv-violet: #8b6cff;
-  --nv-text: #f4f5f7;
-  --nv-text-2: #929baa;
-  --nv-text-3: #646c7a;
-  --nv-danger: #ff6b7a;
-  --nv-line: rgb(191 200 214 / 0.12);
-  --nv-line-strong: rgb(191 200 214 / 0.28);
+  /* Raw palette: warm paper, ink and one aged-brass accent */
+  --nv-ivory: #f6f2ea;
+  --nv-ivory-2: #efe9dd;
+  --nv-linen: #e8e1d3;
+  --nv-paper: #fffdf8;
+  --nv-sand: #e0d8c8;
+  --nv-backdrop: #d6ccba;
+  --nv-brass: #7f5f31;
+  --nv-oxblood: #6e2a26;
+  --nv-ink: #1e1a15;
+  --nv-ink-2: #665d50;
+  --nv-ink-3: #8f8676;
+  --nv-danger: #a3302a;
+  --nv-line: rgb(30 26 21 / 0.12);
+  --nv-line-strong: rgb(30 26 21 / 0.3);
 
   /* Layout */
-  --nv-margin: clamp(1rem, 4vw, 4rem);
-  --nv-gutter: clamp(1rem, 2vw, 2rem);
-  --nv-section: clamp(6rem, 14vw, 14rem);
-  --nv-header-h: 4rem;
+  --nv-margin: clamp(1rem, 3vw, 3rem);
+  --nv-gutter: clamp(0.75rem, 1.5vw, 1.5rem);
+  --nv-section: clamp(4rem, 8vw, 8rem);
+  --nv-header-h: 6.25rem;
   --nv-content-max: 115rem;
 
   /* shadcn/ui variable contract (mapped to NØVA semantics, radius 0) */
-  --background: var(--nv-void);
-  --foreground: var(--nv-text);
-  --popover: var(--nv-graphite);
-  --popover-foreground: var(--nv-text);
-  --muted: var(--nv-graphite);
-  --muted-foreground: var(--nv-text-2);
+  --background: var(--nv-ivory);
+  --foreground: var(--nv-ink);
+  --popover: var(--nv-paper);
+  --popover-foreground: var(--nv-ink);
+  --muted: var(--nv-linen);
+  --muted-foreground: var(--nv-ink-2);
   --border: var(--nv-line);
   --input: var(--nv-line-strong);
-  --ring: var(--nv-cyan);
+  --ring: var(--nv-brass);
   --radius: 0px;
 
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @theme {
@@ -48,34 +48,32 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --color-background: var(--nv-void);
-  --color-background-alt: var(--nv-void-2);
-  --color-panel: var(--nv-charcoal);
-  --color-surface: var(--nv-graphite);
-  --color-surface-raised: var(--nv-graphite-2);
-  --color-foreground: var(--nv-text);
-  --color-muted-foreground: var(--nv-text-2);
-  --color-subtle-foreground: var(--nv-text-3);
+  --color-background: var(--nv-ivory);
+  --color-background-alt: var(--nv-ivory-2);
+  --color-panel: var(--nv-linen);
+  --color-surface: var(--nv-paper);
+  --color-surface-raised: var(--nv-sand);
+  --color-hero: var(--nv-backdrop);
+  --color-foreground: var(--nv-ink);
+  --color-muted-foreground: var(--nv-ink-2);
+  --color-subtle-foreground: var(--nv-ink-3);
   --color-border: var(--nv-line);
   --color-border-strong: var(--nv-line-strong);
-  --color-accent: var(--nv-cyan);
-  --color-signal: var(--nv-violet);
-  --color-metal: var(--nv-silver);
+  --color-accent: var(--nv-brass);
+  --color-signal: var(--nv-oxblood);
+  --color-metal: var(--nv-ink-2);
   --color-destructive: var(--nv-danger);
-  --color-ring: var(--nv-cyan);
+  --color-ring: var(--nv-brass);
   /* shadcn names used by restyled primitives */
-  --color-popover: var(--nv-graphite);
-  --color-popover-foreground: var(--nv-text);
-  --color-muted: var(--nv-graphite);
+  --color-popover: var(--nv-paper);
+  --color-popover-foreground: var(--nv-ink);
+  --color-muted: var(--nv-linen);
 
-  /* Typography — font variables are injected by next/font in src/app/layout.tsx */
+  /* Typography — font variables are injected by next/font (src/styles/fonts.ts) */
   /* Vazirmatn is a per-glyph fallback: Persian characters render in it even inside Latin styles. */
-  --font-display:
-    var(--font-space-grotesk), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-sora), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    var(--font-jetbrains-mono), var(--font-vazirmatn), ui-monospace, "SFMono-Regular", Menlo,
-    monospace;
+  --font-display: var(--font-bodoni), var(--font-persian-display), "Times New Roman", serif;
+  --font-sans: var(--font-jost), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-sans);
   --font-persian: var(--font-vazirmatn), "Tahoma", sans-serif;
   --font-heading: var(--font-display);
 
@@ -83,18 +81,50 @@
   --breakpoint-xs: 23.75rem;
   --breakpoint-3xl: 120rem;
 
-  /* Radius: everything is cut, not moulded */
+  /* Radius: clean, tailored edges */
   --radius-*: initial;
   --radius-none: 0px;
 
-  /* Motion (CSS side; GSAP tokens live in src/config/motion.ts) */
+  /* Motion: CSS only (MOTION.md) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-soft: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-nv: cubic-bezier(0.77, 0, 0.175, 1);
   --default-transition-duration: 300ms;
   --default-transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
 
-  --max-width-copy: 38ch;
-  --max-width-statement: 28ch;
+  --max-width-copy: 42ch;
+  --max-width-statement: 30ch;
   --max-width-content: var(--nv-content-max);
+
+  --animate-rise: nv-rise 1s var(--ease-out-expo) both;
+  --animate-drift: nv-drift 2.4s var(--ease-in-out-nv) infinite;
+
+  @keyframes nv-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes nv-drift {
+    0% {
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    50% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    51% {
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
 }

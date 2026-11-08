@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { FrameCorners } from "@/components/shared/frame-corners";
 import { MediaImage } from "@/components/shared/media-image";
 import { Price } from "@/components/shared/price";
 import { TechLabel } from "@/components/shared/tech-label";
@@ -77,7 +76,6 @@ function PreviewBody({ product, initialColor }: { product: Product; initialColor
   const [imageIndex, setImageIndex] = useState(0);
   const [added, setAdded] = useState(false);
 
-  const color = product.colors.find((c) => c.id === colorId);
   const gallery = galleryImages(product, colorId).filter((image) => image.type !== "editorial");
   const image = gallery[imageIndex] ?? gallery[0];
   const oneSize = product.sizes.length === 0;
@@ -92,14 +90,8 @@ function PreviewBody({ product, initialColor }: { product: Product; initialColor
     <div className="grid md:grid-cols-2">
       <div className="group/frame relative aspect-[4/5] bg-panel md:aspect-auto md:min-h-[36rem]">
         {image ? (
-          <MediaImage
-            image={image}
-            tint={color?.hex}
-            sizes="(min-width: 768px) 512px, 100vw"
-            quality={90}
-          />
+          <MediaImage image={image} sizes="(min-width: 768px) 512px, 100vw" quality={90} />
         ) : null}
-        <FrameCorners className="m-4" />
         {gallery.length > 1 ? (
           <div
             className="absolute inset-x-0 top-0 z-10 flex flex-wrap gap-1 p-4"
@@ -128,7 +120,7 @@ function PreviewBody({ product, initialColor }: { product: Product; initialColor
 
       <div className="flex flex-col gap-8 p-6 md:p-10">
         <div className="space-y-4 pe-10">
-          <TechLabel index={product.code}>{tCategory(product.category)}</TechLabel>
+          <TechLabel>{tCategory(product.category)}</TechLabel>
           <DialogTitle className="type-display-lg">{product.name}</DialogTitle>
           <Price price={price} compareAt={product.compareAtPrice} size="lg" />
           <DialogDescription>{product.description}</DialogDescription>

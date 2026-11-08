@@ -31,22 +31,19 @@ describe("cart items", () => {
   it("migrates milestone-1 bag lines to variant ids", () => {
     const legacy = {
       state: {
-        lines: [
-          { productId: "prd_n02", colorId: "graphite", sizeId: "M", quantity: 2 },
-          { junk: 1 },
-        ],
+        lines: [{ productId: "prd_n07", colorId: "sage", sizeId: "M", quantity: 2 }, { junk: 1 }],
       },
     };
     expect(migrateLegacyBag(legacy)).toEqual([
       expect.objectContaining({
-        variantId: "var_n02_graphite_m",
-        productId: "prd_n02",
+        variantId: "var_n07_sage_m",
+        productId: "prd_n07",
         quantity: 2,
       }),
     ]);
     expect(migrateLegacyBag("nonsense")).toEqual([]);
     // Migrated ids resolve against the catalogue.
-    expect(product("n02-monolith-hoodie").variants.some((v) => v.id === "var_n02_graphite_m")).toBe(
+    expect(product("n07-garment-dyed-hoodie").variants.some((v) => v.id === "var_n07_sage_m")).toBe(
       true,
     );
   });
@@ -54,20 +51,20 @@ describe("cart items", () => {
 
 describe("quote", () => {
   it("prices from the catalogue and totals lines", () => {
-    const quote = buildQuote([item("n02-monolith-hoodie", "void", "M", 2)], products, null);
-    expect(quote.lines[0]?.unitPrice.amountMinor).toBe(26000);
-    expect(quote.subtotal.amountMinor).toBe(52000);
+    const quote = buildQuote([item("n07-garment-dyed-hoodie", "sage", "M", 2)], products, null);
+    expect(quote.lines[0]?.unitPrice.amountMinor).toBe(14000);
+    expect(quote.subtotal.amountMinor).toBe(28000);
     expect(quote.itemCount).toBe(2);
-    expect(quote.freeShipping.qualifies).toBe(true);
+    expect(quote.freeShipping.qualifies).toBe(false);
   });
 
   it("clamps to stock and flags unavailable lines (excluded from totals)", () => {
-    const fieldJacket = item("n09-null-field-jacket", "graphite", "M", 5); // stock 2
-    const soldOut = item("n28-rib-beanie", "ash", null, 1);
+    const fieldJacket = item("n04-long-down-puffer", "black", "M", 5); // stock 2
+    const soldOut = item("n29-drawstring-pouch", "ecru", null, 1);
     const quote = buildQuote([fieldJacket, soldOut], products, null);
     expect(quote.lines[0]).toMatchObject({ status: "clamped", quantity: 2, maxQuantity: 2 });
     expect(quote.lines[1]).toMatchObject({ status: "unavailable", quantity: 0 });
-    expect(quote.subtotal.amountMinor).toBe(2 * 52000);
+    expect(quote.subtotal.amountMinor).toBe(2 * 39000);
   });
 
   it("reports vanished products as missing", () => {
@@ -81,10 +78,10 @@ describe("quote", () => {
   });
 
   it("applies coupons with thresholds and inactive codes", () => {
-    const tee = [item("n05-axis-boxy-tee", "void", "M", 1)]; // $95
+    const tee = [item("n13-oversized-black-tee", "black", "M", 1)]; // $62
     const percent: Coupon = { code: "NOVA10", kind: "percent", value: 10, active: true };
     const fixed: Coupon = {
-      code: "SIGNAL25",
+      code: "AUTUMN25",
       kind: "fixed",
       value: 2500,
       active: true,
@@ -92,8 +89,8 @@ describe("quote", () => {
     };
     expect(
       buildQuote(tee, products, { code: "NOVA10", coupon: percent }).discount.amountMinor,
-    ).toBe(950);
-    const below = buildQuote(tee, products, { code: "SIGNAL25", coupon: fixed });
+    ).toBe(620);
+    const below = buildQuote(tee, products, { code: "AUTUMN25", coupon: fixed });
     expect(below.coupon?.status).toBe("below_minimum");
     expect(below.discount.amountMinor).toBe(0);
     expect(buildQuote(tee, products, { code: "NOPE", coupon: null }).coupon?.status).toBe(
@@ -112,9 +109,9 @@ describe("quote", () => {
   });
 
   it("tracks the free-shipping threshold", () => {
-    const quote = buildQuote([item("n05-axis-boxy-tee", "void", "M", 1)], products, null);
+    const quote = buildQuote([item("n13-oversized-black-tee", "black", "M", 1)], products, null);
     expect(quote.freeShipping.remaining.amountMinor).toBe(
-      FREE_SHIPPING_THRESHOLD.amountMinor - 9500,
+      FREE_SHIPPING_THRESHOLD.amountMinor - 6200,
     );
     expect(quote.freeShipping.qualifies).toBe(false);
   });

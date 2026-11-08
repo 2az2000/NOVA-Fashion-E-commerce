@@ -1,13 +1,16 @@
 import type { Locale } from "@/config/i18n";
 import type { Collection, Coupon, Product, Review, SizeGuide } from "@/types/catalog";
-import type { BrandStory, Campaign, HeroContent, LookbookLook } from "@/types/content";
+import type { BrandStory, Campaign, HeroContent, LookbookLook, ShopTheLook } from "@/types/content";
 
 /** Hero copy as stored in the CMS — references its product by slug. */
 export type HeroCopy = Omit<HeroContent, "product"> & { productSlug: string };
 
 /** Campaign as stored — looks reference products by slug; resolved by the homepage loader. */
-export type CampaignRecord = Omit<Campaign, "looks"> & {
+export type CampaignRecord = Omit<Campaign, "looks" | "shopTheLook"> & {
   looks: (Omit<LookbookLook, "products"> & { productSlugs: string[] })[];
+  shopTheLook: Omit<ShopTheLook, "pins"> & {
+    pins: { productSlug: string; x: number; y: number }[];
+  };
 };
 
 /** Editorial content (CMS). Every read takes the locale explicitly. */

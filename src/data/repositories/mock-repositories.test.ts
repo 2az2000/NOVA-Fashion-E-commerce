@@ -3,7 +3,6 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { isPlaceholderUrl, parsePlaceholderUrl } from "@/lib/media";
 import type { MediaImageData } from "@/types/media";
 
 import { createMockCatalogRepository } from "./mock-catalog-repository";
@@ -12,14 +11,11 @@ import { DataSourceError } from "./types";
 
 const publicDir = path.resolve(__dirname, "../../../public");
 
-/** Every image either resolves to placeholder art or to a file that exists on disk. */
+/** Every image is a file on disk with alt text and a recorded licence. */
 function expectResolvable(image: MediaImageData) {
-  if (isPlaceholderUrl(image.url)) {
-    expect(parsePlaceholderUrl(image.url), image.url).not.toBeNull();
-    expect(image.source).toBe("placeholder");
-  } else {
-    expect(existsSync(path.join(publicDir, image.url)), image.url).toBe(true);
-  }
+  expect(existsSync(path.join(publicDir, image.url)), image.url).toBe(true);
+  expect(image.source).toBe("licensed");
+  expect(image.license).toMatch(/Pexels/);
   expect(image.alt.length).toBeGreaterThan(0);
 }
 
@@ -27,11 +23,11 @@ describe("mock content repository", () => {
   const repo = createMockContentRepository();
 
   it("resolves hero, campaign and brand story per locale", async () => {
-    expect((await repo.getHero("en")).headline).toEqual(["Beyond the", "Ordinary."]);
-    expect((await repo.getHero("fa")).headline[0]).toBe("فراتر از");
+    expect((await repo.getHero("en")).headline).toEqual(["NØVA — quiet clothes,", "made to last."]);
+    expect((await repo.getHero("fa")).headline[0]).toBe("NØVA — لباس‌هایی آرام،");
     const campaign = await repo.getCampaign("fa");
     expect(campaign.looks).toHaveLength(5);
-    expect(campaign.title).toBe("سیگنال");
+    expect(campaign.title).toBe("پاییز، بر تن");
     expect((await repo.getBrandStory("en")).principles.length).toBeGreaterThan(0);
   });
 
@@ -55,11 +51,11 @@ describe("image references", () => {
     const images: MediaImageData[] = [
       ...products.flatMap((p) => p.images),
       ...collections.flatMap((c) => [c.heroImage, c.detailImage]),
-      campaign.film.poster,
+      campaign.shopTheLook.image,
       ...campaign.looks.map((look) => look.media),
       story.image,
     ];
-    expect(images.length).toBeGreaterThan(200);
+    expect(images.length).toBeGreaterThan(50);
     images.forEach(expectResolvable);
   });
 });

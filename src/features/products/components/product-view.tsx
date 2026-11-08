@@ -67,7 +67,6 @@ export function ProductView({
     window.history.replaceState(null, "", url);
   };
 
-  const color = product.colors.find((c) => c.id === colorId);
   const images = galleryImages(product, colorId);
   const oneSize = product.sizes.length === 0;
   const variant =
@@ -79,19 +78,14 @@ export function ProductView({
   return (
     <div className="nv-grid gap-y-8">
       <div className="col-span-full lg:col-span-7">
-        <ProductGallery
-          key={colorId}
-          images={images}
-          tint={color?.hex}
-          productName={product.name}
-        />
+        <ProductGallery key={colorId} images={images} productName={product.name} />
       </div>
 
       <div className="col-span-full lg:col-span-5 lg:ps-8">
         <div className="flex flex-col gap-7 lg:sticky lg:top-[calc(var(--nv-header-h)+1.5rem)]">
           <div className="flex flex-col gap-3">
             <div className="flex items-start justify-between gap-4">
-              <TechLabel index={product.code}>{tCategory(product.category)}</TechLabel>
+              <TechLabel>{tCategory(product.category)}</TechLabel>
               <WishlistButton
                 productId={product.id}
                 productName={product.name}

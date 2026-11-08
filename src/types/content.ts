@@ -10,6 +10,8 @@ export interface HeroContent {
   /** Headline lines, rendered as separate masked lines. */
   headline: [string, string];
   support: string;
+  /** Cut-out figure on a transparent background, composed in front of the wordmark. */
+  image: MediaImageData;
   product: Product;
   /** Collection the primary CTA opens. */
   collectionSlug: string;
@@ -24,12 +26,13 @@ export interface LookbookLook {
   products: ProductRef[];
 }
 
-export interface CampaignFilm {
+export interface ShopTheLook {
+  kicker: string;
   title: string;
-  poster: MediaImageData;
-  /** `null` until the film exists — UI shows the poster with an honest "in production" label. */
-  src: string | null;
-  durationLabel: string;
+  body: string;
+  image: MediaImageData;
+  /** x / y are percentages of the photograph. */
+  pins: { product: Product; x: number; y: number }[];
 }
 
 export interface Campaign {
@@ -37,7 +40,7 @@ export interface Campaign {
   kicker: string;
   statement: string;
   looks: LookbookLook[];
-  film: CampaignFilm;
+  shopTheLook: ShopTheLook;
 }
 
 export interface BrandStory {
@@ -51,7 +54,7 @@ export interface BrandStory {
 export interface CategoryTile {
   category: ProductCategory;
   count: number;
-  /** Representative product for the tile art (its placeholder silhouette / colour). */
+  /** Representative product whose photograph illustrates the tile. */
   product: Product;
 }
 

@@ -6,7 +6,7 @@ test.describe("catalogue", () => {
   test("lists products with pagination", async ({ page }) => {
     await page.goto("/en/shop");
     await expect(page.getByRole("heading", { level: 1, name: "Shop" })).toBeVisible();
-    await expect(page.getByText("30 products")).toBeVisible();
+    await expect(page.getByText("31 products")).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Pages" })).toBeVisible();
     await page.getByRole("link", { name: "Page 2" }).click();
     await expect(page).toHaveURL(/page=2/);
@@ -15,14 +15,14 @@ test.describe("catalogue", () => {
   test("filters combine through the URL and can be removed", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop rail; the mobile sheet renders the same links");
     await page.goto("/en/shop/hoodies");
-    await expect(page.getByText("5 products")).toBeVisible();
+    await expect(page.getByText("4 products")).toBeVisible();
 
     const rail = page.getByRole("complementary", { name: "Filters" });
-    await rail.getByRole("link", { name: /Void/ }).click();
-    await expect(page).toHaveURL(/color=void/);
+    await rail.getByRole("link", { name: /Sand/ }).click();
+    await expect(page).toHaveURL(/color=sand/);
     await rail.getByRole("link", { name: "M", exact: true }).click();
     await expect(page).toHaveURL(/size=M/);
-    await expect(page).toHaveURL(/color=void/);
+    await expect(page).toHaveURL(/color=sand/);
 
     const chip = page.getByRole("link", { name: "Remove filter: M" });
     await expect(chip).toBeVisible();
@@ -34,20 +34,22 @@ test.describe("catalogue", () => {
     await page.goto("/en/shop");
     await page.getByLabel("Sort by").selectOption("price-asc");
     await expect(page).toHaveURL(/sort=price-asc/);
-    await expect(page.getByRole("article").first()).toContainText("Rib Beanie");
+    await expect(page.getByRole("article").first()).toContainText("Drawstring Pouch");
   });
 
   test("garbage params are ignored, not fatal", async ({ page }) => {
     const response = await page.goto("/en/shop?sort=evil&page=-4&size=%3Cb%3E&min=abc");
     expect(response?.status()).toBe(200);
-    await expect(page.getByText("30 products")).toBeVisible();
+    await expect(page.getByText("31 products")).toBeVisible();
   });
 
   test("unknown category and collection render the 404 and are not indexable", async ({ page }) => {
     // Status stays 200: partial prerendering flushes the shell before notFound() (D-026).
     for (const url of ["/en/shop/kimonos", "/en/collections/nope"]) {
       await page.goto(url);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing in this hall.");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "This page could not be found.",
+      );
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
         "content",
         /noindex/,
@@ -71,10 +73,10 @@ test.describe("catalogue", () => {
 
   test("search finds by name and reports empty results honestly", async ({ page }) => {
     await page.goto("/en/search");
-    await page.getByLabel("Search products").fill("monolith");
+    await page.getByLabel("Search products").fill("garment");
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(page).toHaveURL(/q=monolith/);
-    await expect(page.getByRole("article").first()).toContainText("Monolith Hoodie");
+    await expect(page).toHaveURL(/q=garment/);
+    await expect(page.getByRole("article").first()).toContainText("Garment-Dyed Hoodie");
 
     await page.goto("/en/search?q=zzzzqx");
     await expect(page.getByRole("heading", { name: "Nothing matches." })).toBeVisible();
@@ -83,18 +85,19 @@ test.describe("catalogue", () => {
 
 test.describe("variants and bag", () => {
   test("a sold-out product cannot be added", async ({ page }) => {
-    await page.goto("/en/shop/accessories?sort=price-asc");
-    await page.getByRole("button", { name: "Quick view: Rib Beanie" }).click();
-    const dialog = page.getByRole("dialog", { name: "Rib Beanie" });
-    await expect(dialog.getByRole("button", { name: "Sold out" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Add Rib Beanie, Ash to bag" })).toHaveCount(0);
+    await page.goto("/en/product/n29-drawstring-pouch");
+    await expect(page.getByRole("button", { name: "Sold out" })).toBeDisabled();
+    await page.goto("/en/shop/accessories");
+    await expect(
+      page.getByRole("button", { name: "Add Drawstring Pouch, Ecru to bag" }),
+    ).toHaveCount(0);
   });
 
   test("quick add works for an unambiguous one-size product and persists", async ({ page }) => {
     await page.goto("/en/shop/accessories");
     const bagButton = page.getByRole("button", { name: "Bag, 1 item" });
     await expect(async () => {
-      await page.getByRole("button", { name: "Add Field Tote, Bone to bag" }).click();
+      await page.getByRole("button", { name: "Add Canvas Tote, Black to bag" }).click();
       await expect(bagButton).toBeVisible({ timeout: 1000 });
     }).toPass();
 
@@ -105,8 +108,8 @@ test.describe("variants and bag", () => {
     await page.waitForTimeout(400);
     await bagButton.click();
     const bag = page.getByRole("dialog", { name: /bag/i });
-    await expect(bag).toContainText("Field Tote");
-    await expect(bag).toContainText("$150");
+    await expect(bag).toContainText("Canvas Tote");
+    await expect(bag).toContainText("$60");
     await expect(bag).toContainText("away from free standard shipping");
   });
 
@@ -118,7 +121,7 @@ test.describe("variants and bag", () => {
         "nova.bag.v1",
         JSON.stringify({
           state: {
-            lines: [{ productId: "prd_n02", colorId: "graphite", sizeId: "S", quantity: 1 }],
+            lines: [{ productId: "prd_n07", colorId: "sage", sizeId: "S", quantity: 1 }],
           },
           version: 1,
         }),
@@ -132,19 +135,16 @@ test.describe("variants and bag", () => {
 
   test("the wishlist toggle persists", async ({ page }) => {
     await page.goto("/en/shop/shoes");
-    const save = page.getByRole("button", { name: "Save Null Runner to wishlist" });
+    const save = page.getByRole("button", { name: "Save Navy Derby to wishlist" });
     await save.click();
-    const remove = page.getByRole("button", { name: "Remove Null Runner from wishlist" });
+    const remove = page.getByRole("button", { name: "Remove Navy Derby from wishlist" });
     await expect(remove).toHaveAttribute("aria-pressed", "true");
     await page.reload();
     await expect(remove).toBeVisible();
   });
 });
 
-test("inner pages show the header immediately (intro script is homepage-only)", async ({
-  page,
-}) => {
+test("inner pages show the store chrome", async ({ page }) => {
   await page.goto("/en/shop");
-  await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.+/);
-  await expect(page.getByRole("link", { name: /back to top/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /back to top/i })).toBeAttached();
 });

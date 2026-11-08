@@ -12,6 +12,13 @@ import { getAllProducts, getCollection, getHomeRails } from "./catalog";
 function resolveCampaign(record: CampaignRecord, bySlug: Map<string, Product>): Campaign {
   return {
     ...record,
+    shopTheLook: {
+      ...record.shopTheLook,
+      pins: record.shopTheLook.pins.flatMap(({ productSlug, x, y }) => {
+        const product = bySlug.get(productSlug);
+        return product ? [{ product, x, y }] : [];
+      }),
+    },
     looks: record.looks.map(({ productSlugs, ...look }) => ({
       ...look,
       products: productSlugs.flatMap((slug) => {
@@ -91,7 +98,6 @@ export async function getHomepageContent(locale: Locale): Promise<HomepageConten
     ...rails.newArrivals,
     ...collectionProducts,
     ...rails.bestSellers,
-    ...campaign.looks.flatMap((look) => look.products.flatMap((ref) => bySlug.get(ref.slug) ?? [])),
   ]) {
     onPage.set(product.id, product);
   }

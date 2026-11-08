@@ -1,5 +1,7 @@
 # Design system inventory
 
+> Updated 2026-11-08 (D-028): `DESIGN.md` is authoritative. Entries for FrameCorners, ConceptImage, the intro, the 3D stage and GSAP reveals no longer exist.
+
 Rules: `../DESIGN.md`. This file answers "does it already exist, and where?". Status: ✅ exists ·
 🟡 refine planned · ⬜ planned (milestone 2). Update this table in the same change that adds or
 changes a component.
@@ -33,7 +35,6 @@ changes a component.
 | PageHeader | `components/shared/page-header.tsx` | ✅ | inner-page h1, clears the fixed header |
 | LocaleSwitch | `features/navigation/components/locale-switch.tsx` | ✅ | real link + query preservation |
 | MediaImage (+ ConceptImage) | `components/shared/media-image.tsx` | ✅ | `placeholder:` URLs → PlaceholderArt; files → next/image with localised "Concept render" label |
-| PlaceholderArt | `components/shared/placeholder-art/*` | ✅ | 9 shapes × 6 views, title-block stamp, tint per variant; review sheet `/studio/placeholders` (dev). Moved from `features/products` so shared UI never imports a feature |
 | Wordmark, ErrorBoundary, InlineScript, SkipLink | `components/shared`, `components/layout` | ✅ | |
 | SiteHeader / MobileMenu | `components/layout`, `features/navigation` | 🟡 | routes, search, wishlist, account, locale switch, full-screen menu |
 | SiteFooter / FooterWordmark | `components/layout` | 🟡 | real link columns, localised |

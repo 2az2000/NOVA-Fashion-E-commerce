@@ -4,7 +4,6 @@ import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { type PointerEvent, useRef, useState } from "react";
 
-import { FrameCorners } from "@/components/shared/frame-corners";
 import { MediaImage } from "@/components/shared/media-image";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -19,11 +18,9 @@ const MAIN_SIZES = "(min-width: 1024px) 50vw, 100vw";
  */
 export function ProductGallery({
   images,
-  tint,
   productName,
 }: {
   images: ProductImage[];
-  tint?: string;
   productName: string;
 }) {
   const t = useTranslations("ProductPage");
@@ -48,7 +45,7 @@ export function ProductGallery({
   });
 
   return (
-    <section aria-label={t("gallery")}>
+    <section aria-label={t("gallery")} className="flex flex-col gap-2">
       {/* Mobile / tablet: swipe strip */}
       <div className="lg:hidden">
         <ul
@@ -61,7 +58,7 @@ export function ProductGallery({
         >
           {images.map((item, i) => (
             <li key={item.id} className="relative aspect-[4/5] w-full shrink-0 snap-start bg-panel">
-              <MediaImage image={item} tint={tint} sizes="100vw" priority={i === 0} quality={90} />
+              <MediaImage image={item} sizes="100vw" priority={i === 0} quality={90} />
             </li>
           ))}
         </ul>
@@ -94,7 +91,7 @@ export function ProductGallery({
                 )}
               >
                 <span aria-hidden="true" className="absolute inset-0">
-                  <MediaImage image={item} tint={tint} sizes="80px" compact />
+                  <MediaImage image={item} sizes="80px" />
                 </span>
               </button>
             </li>
@@ -107,9 +104,8 @@ export function ProductGallery({
           className="group/frame relative aspect-[4/5] flex-1 cursor-zoom-in overflow-hidden bg-panel"
         >
           <div className="absolute inset-0 [transform-origin:var(--zx,50%)_var(--zy,50%)] transition-transform duration-300 ease-out-soft group-hover/frame:scale-200 motion-reduce:transition-none">
-            <MediaImage image={image} tint={tint} sizes={MAIN_SIZES} priority quality={90} />
+            <MediaImage image={image} sizes={MAIN_SIZES} priority quality={90} />
           </div>
-          <FrameCorners className="m-4" />
           <button
             type="button"
             aria-label={t("zoom")}
@@ -128,7 +124,7 @@ export function ProductGallery({
         <DialogContent className="h-[92svh] max-w-[min(92vw,70svh)]" closeLabel={t("closeZoom")}>
           <DialogTitle className="sr-only">{t("zoomTitle", { name: productName })}</DialogTitle>
           <div className="relative size-full">
-            <MediaImage image={image} tint={tint} sizes="92vw" quality={90} />
+            <MediaImage image={image} sizes="92vw" quality={90} />
             {images.length > 1 ? (
               <div className="absolute inset-x-0 bottom-9 flex items-center justify-center gap-3">
                 <button
@@ -161,6 +157,7 @@ export function ProductGallery({
           </div>
         </DialogContent>
       </Dialog>
+      <p className="type-micro text-subtle-foreground normal-case">{tMedia("sample")}</p>
     </section>
   );
 }

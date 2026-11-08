@@ -9,13 +9,7 @@ logged in `DECISION_LOG.md`.
 | Package | Version | Why | Compatibility notes |
 | --- | --- | --- | --- |
 | next | 16.4.5 | App Router, Turbopack, Cache Components, `next/image`, `next/font` | Node ≥ 20.9; includes Nov 2026 security release |
-| react / react-dom | 19.3.1 | Required by Next 16.4 | R3F 9.8 peer: `>=19 <19.4` → stay on 19.3.x |
-| three | 0.187.0 | WebGL renderer | Drei peer `>=0.159`, R3F `>=0.156` |
-| @react-three/fiber | 9.8.2 | React renderer for Three | React 19 line |
-| @react-three/drei | 10.7.9 | `Environment`/`Lightformer`, `PerformanceMonitor`, `AdaptiveDpr` | Peer fiber ^9 |
-| gsap | 3.15.1 | Timelines, ScrollTrigger, SplitText (all plugins free since 3.13) | — |
-| @gsap/react | 2.1.2 | `useGSAP` lifecycle-safe hook | Peer gsap ^3.12.5 |
-| lenis | 1.3.27 | Wheel smoothing synced to `gsap.ticker` | Desktop + no reduced motion only |
+| react / react-dom | 19.3.1 | Required by Next 16.4 | Stay on 19.3.x |
 | zustand | 5.0.16 | Cart + preview client state | — |
 | zod | 4.6.7 | DTO, env and form validation | — |
 | next-intl | 4.14.9 | Locale routing (`src/proxy.ts`), messages, ICU plurals, `Intl` formatting; added 2026-11-07 (D-017) | Peers next ^16, react ^19. Locale via `next/root-params` (default in Next 16.4). Brings `use-intl`, `intl-messageformat`, `@formatjs/*`, `negotiator`; plus `@swc/core` + `@parcel/watcher` for its optional message extractor (build-time only, platform binaries are optional deps). +8 KB gz initial JS |
@@ -64,3 +58,7 @@ ESLint upgrade.
 
 Next 16 baseline: Chrome/Edge/Firefox 111+, Safari 16.4+. WebGL 2 required for the 3D hero; everything
 else degrades to the static poster.
+
+## Removed 2026-11-08 (D-028)
+
+`three`, `@types/three`, `@react-three/fiber`, `@react-three/drei`, `gsap`, `@gsap/react`, `lenis`: the 3D hero and scripted motion no longer exist.

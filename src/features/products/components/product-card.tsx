@@ -23,12 +23,10 @@ export const CARD_SIZES = "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 50
 /**
  * Commerce product card (DESIGN.md §9). The name is a link stretched over the card (one primary
  * target → the product page); wishlist, swatches, quick view and quick add sit above it. Hover
- * (pointer devices) wipes in the back view behind a scan line. Actions live below the image so
- * the placeholder "photography pending" stamp is never covered.
+ * (pointer devices) cross-fades to the second photograph.
  */
 export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product; sizes?: string }) {
   const t = useTranslations("Product");
-  const tCategory = useTranslations("Categories");
   const openPreview = usePreviewStore((state) => state.open);
   const add = useCartStore((state) => state.add);
   const [colorId, setColorId] = useState(() => defaultColorId(product) ?? "");
@@ -49,7 +47,6 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
         {primary ? (
           <MediaImage
             image={primary}
-            tint={color?.hex}
             sizes={sizes}
             className="transition-transform duration-700 ease-out-expo group-hover/card:scale-[1.02]"
           />
@@ -57,15 +54,11 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
         {secondary ? (
           <div
             aria-hidden="true"
-            className="absolute inset-0 transition-[clip-path] duration-700 ease-out-expo [clip-path:inset(0_0_100%_0)] [@media(hover:hover)]:group-hover/card:[clip-path:inset(0_0_0%_0)]"
+            className="absolute inset-0 opacity-0 transition-opacity duration-500 ease-out-soft [@media(hover:hover)]:group-hover/card:opacity-100"
           >
-            <MediaImage image={secondary} tint={color?.hex} sizes={sizes} />
+            <MediaImage image={{ ...secondary, alt: "" }} sizes={sizes} />
           </div>
         ) : null}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-accent opacity-0 transition-[top,opacity] duration-700 ease-out-expo [@media(hover:hover)]:group-hover/card:top-full [@media(hover:hover)]:group-hover/card:opacity-100"
-        />
         {badges.length > 0 ? (
           <div className="absolute start-3 top-3 z-20 flex flex-wrap gap-1">
             {badges.map((badge) => (
@@ -79,59 +72,53 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
           colorId={colorId}
           className="absolute end-1 top-1 z-30"
         />
+        <div className="absolute end-2 bottom-2 z-20 flex gap-1 transition-opacity duration-300 group-focus-within/card:opacity-100 group-hover/card:opacity-100 [@media(hover:hover)]:opacity-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t("quickViewLabel", { name: product.name })}
+            onClick={() => openPreview(product.slug, colorId)}
+            className="hidden bg-background hover:bg-surface-raised [@media(hover:hover)]:inline-flex"
+          >
+            {t("quickView")}
+          </Button>
+          {quickAdd ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={t("quickAddLabel", { name: product.name, color: color?.name ?? "" })}
+              onClick={() => setAdded(add(product, quickAdd))}
+              className="bg-background hover:bg-surface-raised"
+            >
+              {added ? t("added") : t("quickAdd")}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="type-product">
-            <Link
-              href={href}
-              className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
-            >
-              {product.name}
-            </Link>
-          </h3>
-          <Price
-            price={product.price}
-            compareAt={product.compareAtPrice}
-            size="sm"
-            className="shrink-0 justify-end"
-          />
-        </div>
-        <p className="type-label text-muted-foreground">
-          {tCategory(product.category)} <span aria-hidden="true">/</span> {color?.name}
-        </p>
-        <div className="relative z-20 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
-          <ColorSwatches
-            colors={product.colors}
-            selected={colorId}
-            onSelect={(id) => {
-              setColorId(id);
-              setAdded(false);
-            }}
-            productName={product.name}
-          />
-          <div className="ms-auto flex items-center gap-1">
-            <Button
-              variant="link"
-              size="inline"
-              aria-label={t("quickViewLabel", { name: product.name })}
-              onClick={() => openPreview(product.slug, colorId)}
-            >
-              {t("quickView")}
-            </Button>
-            {quickAdd ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={t("quickAddLabel", { name: product.name, color: color?.name ?? "" })}
-                onClick={() => setAdded(add(product, quickAdd))}
-              >
-                {added ? t("added") : t("quickAdd")}
-              </Button>
-            ) : null}
+      <div className="flex flex-col gap-1">
+        <h3 className="type-product">
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+          >
+            {product.name}
+          </Link>
+        </h3>
+        <Price price={product.price} compareAt={product.compareAtPrice} size="sm" />
+        {product.colors.length > 1 ? (
+          <div className="relative z-20 mt-1">
+            <ColorSwatches
+              colors={product.colors}
+              selected={colorId}
+              onSelect={(id) => {
+                setColorId(id);
+                setAdded(false);
+              }}
+              productName={product.name}
+            />
           </div>
-        </div>
+        ) : null}
       </div>
     </article>
   );

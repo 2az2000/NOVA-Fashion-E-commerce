@@ -6,58 +6,25 @@ import { TechLabel } from "./tech-label";
 
 export interface SectionHeaderProps {
   id: string;
-  index: string;
   kicker: string;
-  /** Title lines; each becomes a masked line for the reveal. */
-  title: string[];
-  size?: "xl" | "lg";
+  title: string;
   meta?: React.ReactNode;
   className?: string;
 }
 
-/**
- * Index + kicker + display title + optional meta column. Lines carry `data-reveal="line"` so a
- * surrounding <Reveal> animates them; without JS they are simply visible.
- */
-export function SectionHeader({
-  id,
-  index,
-  kicker,
-  title,
-  size = "xl",
-  meta,
-  className,
-}: SectionHeaderProps) {
+/** Kicker + serif title + optional end-aligned action. */
+export function SectionHeader({ id, kicker, title, meta, className }: SectionHeaderProps) {
   return (
-    <header className={cn("nv-grid gap-y-6", className)}>
-      <div className="col-span-full flex items-start justify-between gap-6 lg:col-span-6">
-        <TechLabel index={index} data-reveal="fade">
-          {kicker}
-        </TechLabel>
+    <header className={cn("nv-grid items-end gap-y-4", className)}>
+      <div className="col-span-full flex flex-col gap-3 md:col-span-5 lg:col-span-8">
+        <TechLabel as="p">{kicker}</TechLabel>
+        <h2 id={id} className="type-display-lg">
+          {title}
+        </h2>
       </div>
       {meta ? (
-        <div
-          className="col-span-full lg:col-span-4 lg:col-start-9 lg:justify-self-end"
-          data-reveal="fade"
-        >
-          {meta}
-        </div>
+        <div className="col-span-full md:col-span-3 md:justify-self-end lg:col-span-4">{meta}</div>
       ) : null}
-      <h2
-        id={id}
-        className={cn("col-span-full", size === "xl" ? "type-display-xl" : "type-display-lg")}
-      >
-        {title.map((line, i) => (
-          <span
-            key={line}
-            className={cn("reveal-mask", i % 2 === 1 && "lg:ps-[calc((100%/12)*3)]")}
-          >
-            <span data-reveal="line" className="block">
-              {line}
-            </span>
-          </span>
-        ))}
-      </h2>
     </header>
   );
 }

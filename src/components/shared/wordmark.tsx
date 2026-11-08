@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
-/** NØVA wordmark set in the display face; the slashed O is the brand's single glyph motif. */
+/** NØVA wordmark set in the display face. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("font-display font-semibold tracking-[-0.04em] uppercase", className)}>
-      N<span className="text-accent">Ø</span>VA
+    <span dir="ltr" className={cn("font-display font-medium tracking-[0.08em]", className)}>
+      NØVA
     </span>
   );
 }

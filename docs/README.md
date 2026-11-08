@@ -18,7 +18,7 @@ Start with `../CLAUDE.md` (orientation) and `../AGENTS.md` (engineering rules).
 | `VISUAL_REFERENCES.md` | Looking for inspiration; checking what not to copy | Art direction |
 | `../MOTION.md` | Any animation — ownership, timing, easing, cleanup (**rules**) | Motion |
 | `MOTION_SYSTEM.md` | Implementing/changing a specific timeline (**specs**) | Motion |
-| `3D_PIPELINE.md` | Any Three.js / R3F / GLB work | 3D |
+| `3D_PIPELINE.md` | Historical: the 3D hero was removed (D-028) | 3D |
 | `../ASSETS.md` | Adding any file to `public/` (**standards + register**) | Art direction |
 | `ASSET_GUIDELINES.md` | Sourcing assets; licence research; photography/3D sources | Art direction |
 | `RESPONSIVE_STRATEGY.md` | Layout and 3D behaviour per breakpoint | Design + FE |

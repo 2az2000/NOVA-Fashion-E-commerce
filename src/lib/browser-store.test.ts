@@ -28,8 +28,8 @@ describe("browserStore", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("round-trips strings and JSON", () => {
-    browserStore.set(storageKeys.intro, "seen");
-    expect(browserStore.get(storageKeys.intro)).toBe("seen");
+    browserStore.set(storageKeys.recent, "seen");
+    expect(browserStore.get(storageKeys.recent)).toBe("seen");
 
     browserStore.setJSON(storageKeys.bag, { lines: [1] });
     expect(
@@ -55,13 +55,13 @@ describe("browserStore", () => {
         throw new DOMException("blocked", "SecurityError");
       },
     });
-    expect(() => browserStore.set(storageKeys.intro, "seen")).not.toThrow();
-    expect(browserStore.get(storageKeys.intro)).toBeNull();
+    expect(() => browserStore.set(storageKeys.recent, "seen")).not.toThrow();
+    expect(browserStore.get(storageKeys.recent)).toBeNull();
   });
 
   it("is a no-op on the server", () => {
     vi.unstubAllGlobals();
-    expect(browserStore.get(storageKeys.intro)).toBeNull();
+    expect(browserStore.get(storageKeys.recent)).toBeNull();
   });
 
   it("persist adapter ignores unregistered keys", () => {

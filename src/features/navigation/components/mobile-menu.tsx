@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { TechLabel } from "@/components/shared/tech-label";
 import { Wordmark } from "@/components/shared/wordmark";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +12,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 
 import { primaryNav } from "../config";
@@ -50,22 +48,12 @@ export function MobileMenu({ className }: { className?: string }) {
                   <span className="type-display-lg transition-colors group-hover:text-accent">
                     {t(`Nav.${item.labelKey}`)}
                   </span>
-                  <span aria-hidden="true" className="type-label text-muted-foreground">
-                    {item.index}
-                  </span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
         <div className="flex flex-wrap items-center justify-between gap-4 px-page py-6">
-          <TechLabel>
-            {t("Chapter.label", {
-              index: siteConfig.chapter.index,
-              title: t("Chapter.title"),
-            })}
-          </TechLabel>
-          <TechLabel tone="subtle">{t("Chapter.season")}</TechLabel>
           <LocaleSwitch onNavigate={() => setOpen(false)} />
         </div>
       </SheetContent>

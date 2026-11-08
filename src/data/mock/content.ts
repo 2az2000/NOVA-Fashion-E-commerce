@@ -1,29 +1,41 @@
+import { pexelsCredit } from "@/data/mock/catalog/builder";
 import type {
   BrandStoryDtoInput,
   CampaignDtoInput,
   HeroDtoInput,
 } from "@/data/schemas/content-dto";
 
-/** Editorial content in CMS-like DTO shape (bilingual). Imagery = NØVA concept renders. */
+/** Editorial content in CMS-like DTO shape (bilingual). Imagery: sample photography (ASSETS.md). */
 
 export const heroRecord: HeroDtoInput = {
-  kicker: { en: "Chapter 01 — Null Space", fa: "فصل ۰۱ — فضای تهی" },
+  kicker: { en: "The Autumn Collection", fa: "کالکشن پاییز" },
   headline: [
-    { en: "Beyond the", fa: "فراتر از" },
-    { en: "Ordinary.", fa: "معمول." },
+    { en: "NØVA — quiet clothes,", fa: "NØVA — لباس‌هایی آرام،" },
+    { en: "made to last.", fa: "برای ماندن." },
   ],
   support: {
-    en: "Oversized unisex garments, engineered in the space between body and signal. Built to be worn. Rendered to be seen.",
-    fa: "پوشاک اورسایز و بدون جنسیت، مهندسی‌شده در فاصله‌ی میان بدن و سیگنال. ساخته شده برای پوشیدن. رندر شده برای دیده‌شدن.",
+    en: "Considered coats, denim and leather, cut to be worn for years.",
+    fa: "پالتو، دنیم و چرم، با برشی سنجیده برای سال‌ها پوشیدن.",
   },
-  product_handle: "n01-void-shell-parka",
-  collection_handle: "null-space",
+  image: {
+    url: "/assets/images/hero/hero-trench-cut.webp",
+    alt: {
+      en: "A person in a long camel trench coat turning away mid-stride",
+      fa: "فردی با بارانی بلند شتری که در میانه‌ی حرکت رو برگردانده است",
+    },
+    ...pexelsCredit(7760027),
+    width: 1733,
+    height: 2520,
+  },
+  product_handle: "n01-drape-trench-coat",
+  collection_handle: "autumn-edit",
 };
 
 const L = "/assets/images/lookbook";
 
 function look(
   index: number,
+  pexelsId: number,
   title: { en: string; fa: string },
   caption: { en: string; fa: string },
   alt: { en: string; fa: string },
@@ -36,154 +48,164 @@ function look(
     title,
     caption,
     media: {
-      url: `${L}/ch01-look-${n}.jpg`,
+      url: `${L}/look-${n}.jpg`,
       alt,
-      source: "owned" as const,
-      is_concept: true,
+      ...pexelsCredit(pexelsId),
       width: 1200,
-      height: 1600,
+      height: index === 2 ? 1500 : 1600,
     },
     product_handles: handles,
   };
 }
 
 export const campaignRecord: CampaignDtoInput = {
-  title: { en: "Signal", fa: "سیگنال" },
-  kicker: { en: "Lookbook 01", fa: "لوک‌بوک ۰۱" },
+  title: { en: "Autumn, worn", fa: "پاییز، بر تن" },
+  kicker: { en: "Lookbook", fa: "لوک‌بوک" },
   statement: {
-    en: "Five looks, one instrument. Garments recorded in the hall before release.",
-    fa: "پنج استایل، یک ساز. پوشاکی که پیش از عرضه در سالن ثبت شدند.",
+    en: "Five looks for the season, and the pieces that make them.",
+    fa: "پنج استایل برای این فصل و قطعه‌هایی که آن‌ها را می‌سازند.",
   },
   looks: [
     look(
       1,
-      { en: "Total Void", fa: "تهیِ کامل" },
+      1684912,
+      { en: "The long trench", fa: "بارانی بلند" },
       {
-        en: "Shell parka over orbit trouser. Nothing reflects but the hardware.",
-        fa: "پارکای پوسته‌ای روی شلوار اوربیت. هیچ چیز جز یراق بازتاب ندارد.",
+        en: "A full-length coat does most of the work.",
+        fa: "یک پالتوی تمام‌قد بیشتر کار را انجام می‌دهد.",
       },
       {
-        en: "Concept render: N-01 parka and N-03 trouser in Void, floating as one look",
-        fa: "رندر مفهومی: پارکای N-01 و شلوار N-03 به رنگ سیاه تهی، معلق در یک استایل",
+        en: "A long camel trench coat, seen from behind before a tall blue door",
+        fa: "بارانی بلند شتری از پشت، در برابر دری بلند و آبی",
       },
-      ["n01-void-shell-parka", "n03-orbit-cargo-trouser"],
+      ["n01-drape-trench-coat", "n02-belted-cotton-trench"],
     ),
     look(
       2,
-      { en: "Graphite Study", fa: "مطالعه‌ی گرافیتی" },
+      5432169,
+      { en: "Grey and boots", fa: "طوسی و بوت" },
       {
-        en: "Monolith hoodie and orbit trouser in graphite, read as one slab.",
-        fa: "هودی مونولیت و شلوار اوربیت به رنگ گرافیتی، که مثل یک تخته‌سنگ خوانده می‌شوند.",
+        en: "Soft tailoring, grounded by a heavy sole.",
+        fa: "دوخت نرم، با زیره‌ای سنگین که به زمینش می‌آورد.",
       },
       {
-        en: "Concept render: N-02 hoodie and N-03 trouser in Graphite",
-        fa: "رندر مفهومی: هودی N-02 و شلوار N-03 به رنگ گرافیتی",
+        en: "A kneeling figure in an oversized grey jacket and black lace-up boots",
+        fa: "فردی زانوزده با کت طوسی اورسایز و بوت بنددار مشکی",
       },
-      ["n02-monolith-hoodie", "n03-orbit-cargo-trouser"],
+      ["n23-patent-lace-up-boot"],
     ),
     look(
       3,
-      { en: "Silver Baffle", fa: "کوک نقره‌ای" },
+      10153584,
+      { en: "Light on light", fa: "روشن روی روشن" },
       {
-        en: "Baffle gilet in silver over void trouser. Volume without weight.",
-        fa: "جلیقه‌ی کوک‌دار نقره‌ای روی شلوار سیاه تهی. حجم بدون وزن.",
+        en: "A pale coat and a dark, polished shoe.",
+        fa: "پالتویی روشن و کفشی تیره و براق.",
       },
       {
-        en: "Concept render: N-04 gilet in Silver with N-03 trouser in Void",
-        fa: "رندر مفهومی: جلیقه‌ی N-04 به رنگ نقره‌ای با شلوار N-03 به رنگ سیاه تهی",
+        en: "A cream coat over pale trousers and black loafers, cropped at the shoulders",
+        fa: "پالتوی کرم روی شلوار روشن و لوفر مشکی، از شانه به پایین",
       },
-      ["n04-signal-baffle-gilet", "n03-orbit-cargo-trouser"],
+      ["n05-cream-car-coat", "n22-penny-loafer"],
     ),
     look(
       4,
-      { en: "Liquid Shell", fa: "پوسته‌ی مایع" },
+      19456445,
+      { en: "Ivory, untucked", fa: "عاجی و رها" },
       {
-        en: "The parka in silver: a shell that behaves like poured metal.",
-        fa: "پارکا به رنگ نقره‌ای: پوسته‌ای که مثل فلز ریخته‌شده رفتار می‌کند.",
+        en: "A pleated trouser, made easy with white sneakers.",
+        fa: "شلوار پیلی‌داری که با کتانی سفید راحت می‌شود.",
       },
       {
-        en: "Concept render: N-01 parka in Silver, chrome-like, against the portal",
-        fa: "رندر مفهومی: پارکای N-01 به رنگ نقره‌ای، کرومی، در برابر دروازه",
+        en: "A black shirt, ivory pleated trousers and white sneakers, cropped at the shoulders, against a warm backdrop",
+        fa: "پیراهن مشکی، شلوار پیلی عاجی و کتانی سفید، از شانه به پایین، در برابر پس‌زمینه‌ای گرم",
       },
-      ["n01-void-shell-parka"],
+      ["n15-ivory-pleated-trouser", "n31-studio-sneaker"],
     ),
     look(
       5,
-      { en: "Hardware", fa: "یراق" },
+      9968414,
+      { en: "Walking weather", fa: "هوای قدم‌زدن" },
       {
-        en: "Two-way alloy zip, cord and aglet. The only things that shine.",
-        fa: "زیپ آلیاژی دوطرفه، بند و سربند. تنها چیزهایی که می‌درخشند.",
+        en: "Trench, tote and a long way home.",
+        fa: "بارانی، کیف دستی و راهی طولانی تا خانه.",
       },
       {
-        en: "Concept render: detail of the N-01 hood, zip pull and cord",
-        fa: "رندر مفهومی: جزئیات کلاه N-01، سر زیپ و بند",
+        en: "A person in a long coat walking away down an autumn street",
+        fa: "فردی با پالتوی بلند که در خیابانی پاییزی دور می‌شود",
       },
-      ["n01-void-shell-parka"],
+      ["n02-belted-cotton-trench", "n24-canvas-tote"],
     ),
   ],
-  film: {
-    title: { en: "Signal — The Hall", fa: "سیگنال — سالن" },
-    poster: {
-      url: "/assets/images/campaigns/ch01-signal_film-poster.jpg",
-      alt: {
-        en: "Concept render: wide view of the hall with three garments suspended in a row",
-        fa: "رندر مفهومی: نمای باز سالن با سه پوشاک معلق در یک ردیف",
-      },
-      source: "owned",
-      is_concept: true,
-      width: 2400,
-      height: 1350,
+  shop_the_look: {
+    kicker: { en: "Shop the look", fa: "خرید استایل" },
+    title: { en: "One outfit, laid out.", fa: "یک استایل، روی میز." },
+    body: {
+      en: "Select a number to go straight to the piece.",
+      fa: "روی هر شماره بزنید تا مستقیم به همان قطعه بروید.",
     },
-    src: null,
-    duration_label: "00:45",
+    image: {
+      url: "/assets/images/editorial/shop-the-look.jpg",
+      alt: {
+        en: "A flat lay of a soft wool coat, ribbed knit, light blue jeans and a quilted clutch on white marble",
+        fa: "چیدمانی از پالتوی پشمی نرم، بافت کبریتی، جین آبی روشن و کیف لایی‌دوزی‌شده روی مرمر سفید",
+      },
+      ...pexelsCredit(14577586),
+      width: 1740,
+      height: 2000,
+    },
+    pins: [
+      { product_handle: "n06-camel-wool-coat", x: 30, y: 34 },
+      { product_handle: "n19-slim-blue-jean", x: 73, y: 72 },
+      { product_handle: "n30-quilted-clutch", x: 16, y: 78 },
+    ],
   },
 };
 
 export const brandStoryRecord: BrandStoryDtoInput = {
   kicker: { en: "About NØVA", fa: "درباره‌ی NØVA" },
-  title: { en: "Garments as instruments.", fa: "پوشاک به‌مثابه‌ی ساز." },
+  title: { en: "Fewer pieces, better made.", fa: "قطعه‌های کمتر، با ساخت بهتر." },
   paragraphs: [
     {
-      en: "NØVA designs oversized, unisex garments the way an instrument is built: every panel, seam and piece of hardware has a measured reason to exist.",
-      fa: "NØVA پوشاک اورسایز و بدون جنسیت را همان‌گونه طراحی می‌کند که یک ساز ساخته می‌شود: هر پنل، درز و قطعه‌ی یراق دلیلی سنجیده برای بودن دارد.",
+      en: "NØVA makes unisex clothing for people who would rather buy once. Good cloth, patient construction and shapes that do not date.",
+      fa: "NØVA پوشاک بدون جنسیت می‌سازد برای کسانی که ترجیح می‌دهند یک بار بخرند. پارچه‌ی خوب، دوخت باحوصله و فرم‌هایی که کهنه نمی‌شوند.",
     },
     {
-      en: "We release in chapters. Each one starts in the hall — a digital studio where pieces are scanned and recorded before a single sample is cut.",
-      fa: "ما در قالب فصل‌ها عرضه می‌کنیم. هر فصل در سالن آغاز می‌شود — استودیویی دیجیتال که قطعه‌ها پیش از بریدن نخستین نمونه، در آن اسکن و ثبت می‌شوند.",
+      en: "Each collection is small, and the best pieces stay in the catalogue from one year to the next.",
+      fa: "هر کالکشن کوچک است و بهترین قطعه‌ها سال به سال در کاتالوگ می‌مانند.",
     },
   ],
   principles: [
     {
-      title: { en: "Unisex by construction", fa: "بدون جنسیت از پایه" },
+      title: { en: "Cut for everyone", fa: "برش برای همه" },
       body: {
-        en: "Patterns are drafted on one block, graded wide. Fit is a choice, not a category.",
-        fa: "الگوها روی یک پایه کشیده و گشاد درجه‌بندی می‌شوند. فرم یک انتخاب است، نه یک دسته.",
+        en: "One pattern, graded wide. Fit is a choice, not a category.",
+        fa: "یک الگو با درجه‌بندی گسترده. فرم یک انتخاب است، نه یک دسته.",
       },
     },
     {
-      title: { en: "Recycled technical textiles", fa: "منسوجات فنی بازیافتی" },
+      title: { en: "Natural cloth first", fa: "اول پارچه‌ی طبیعی" },
       body: {
-        en: "Shells, ripstops and fills come from recycled sources wherever performance allows.",
-        fa: "پوسته‌ها، ریپ‌استاپ‌ها و پرها هر جا که عملکرد اجازه دهد از منابع بازیافتی می‌آیند.",
+        en: "Cotton, wool, linen and leather wherever they do the job.",
+        fa: "پنبه، پشم، کتان و چرم، هر جا که از پس کار برآیند.",
       },
     },
     {
-      title: { en: "Nothing decorative", fa: "هیچ چیز تزئینی" },
+      title: { en: "No logos", fa: "بدون لوگو" },
       body: {
-        en: "No logos on the outside. Hardware and volume carry the identity.",
-        fa: "هیچ لوگویی روی بیرون نیست. یراق و حجم، هویت را حمل می‌کنند.",
+        en: "Nothing on the outside. The cut carries the name.",
+        fa: "هیچ چیز روی لباس نیست. برش، نام را حمل می‌کند.",
       },
     },
   ],
   image: {
-    url: "/assets/images/lookbook/ch01-look-05.jpg",
+    url: "/assets/images/editorial/atelier.jpg",
     alt: {
-      en: "Concept render: close detail of a hood aperture and alloy zip",
-      fa: "رندر مفهومی: جزئیات نزدیک دهانه‌ی کلاه و زیپ آلیاژی",
+      en: "A bright boutique with rails of neutral clothing and tall plants",
+      fa: "بوتیکی روشن با رگال‌های لباس در رنگ‌های خنثی و گیاهان بلند",
     },
-    source: "owned",
-    is_concept: true,
-    width: 1200,
-    height: 1600,
+    ...pexelsCredit(3965545),
+    width: 2000,
+    height: 1250,
   },
 };

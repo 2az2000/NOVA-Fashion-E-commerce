@@ -62,39 +62,38 @@ and never autoplays on `Save-Data` or reduced motion.
   modification rights from the source page at download time.
 - CC-BY assets require visible credit (footer credits page) — prefer CC0 / owned assets.
 - Stock photos of people: Unsplash/Pexels licences do not include model or property releases;
-  never present them as NØVA merchandise, never use identifiable people in ads without releases.
-- Concept renders produced by this repo are owned by NØVA and must still be labelled as concept
-  imagery (`isConcept: true` in data, “Concept render” label in UI) until real products exist.
+  see §7 for how sample photography is handled. Never use identifiable people in ads without releases.
 
 ## 6. Asset register
 
 Status legend: **owned** (produced in-repo) · **licensed** · **pending** (planned, not acquired).
 
-| Asset | Path | Source | Creator | Licence | Commercial | Modify | Format | Status | Optimisation |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Procedural hero garment (N-01 parka) | `src/features/garments/geometry/*` | Generated in code | NØVA | Owned | Yes | Yes | Runtime BufferGeometry | owned | 1 draw call, merged |
-| Chrome portal, architecture, particles | `src/features/hero/scene/*` | Generated in code | NØVA | Owned | Yes | Yes | Runtime | owned | Instanced where repeated |
-| Studio lighting environment | `src/features/garments/scene-environment.tsx` | Drei `Lightformer` (no HDRI download) | NØVA | Owned | Yes | Yes | Runtime cube map | owned | Rendered once |
-| Ripstop fabric normal | generated at runtime (`fabric-texture.ts`) | Canvas-generated | NØVA | Owned | Yes | Yes | DataTexture | owned | 256² tiling |
-| Product concept renders (N-01…N-04, used as `editorial` gallery images only) | `public/assets/images/products/*` | `/studio` route → `scripts/render-concepts.mjs` | NØVA | Owned (concept) | Yes | Yes | JPEG q92 | owned | via next/image |
-| Product placeholder art (tech-pack flats, all products) | `src/features/products/placeholder/*` | Generated in code (SVG) | NØVA | Owned (placeholder) | Yes | Yes | Inline SVG | owned | 0 bytes of image transfer |
-| Campaign / collection / lookbook renders | `public/assets/images/{campaigns,collections,lookbook}/*` | same | NØVA | Owned (concept) | Yes | Yes | JPEG q92 | owned | via next/image |
-| Hero posters | `public/assets/images/hero/*` | same | NØVA | Owned (concept) | Yes | Yes | JPEG q92 | owned | via next/image |
-| Fonts: Space Grotesk, Sora, JetBrains Mono, Vazirmatn | via `next/font/google` (self-hosted at build) | Google Fonts | Various | SIL OFL 1.1 | Yes | Yes | WOFF2 | licensed | Subset, variable |
-| Editorial photography (campaign people shots) | — | See `docs/ASSET_GUIDELINES.md` §3 | — | — | — | — | — | **pending** | — |
-| Realistic garment GLBs | — | Blender / CLO 3D production (see `docs/3D_PIPELINE.md`) | — | — | — | — | GLB | **pending** | — |
-| Campaign film | — | Commission | — | — | — | — | MP4 | **pending** | — |
+| Asset | Path | Source | Creator | Licence | Commercial | Modify | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Product photographs (crops) | `public/assets/images/products/*` | Pexels; the photo id for each file is in `scripts/import-photos.mjs` and on the image record (`attribution`) | Various Pexels photographers | Pexels License | Yes | Yes | **licensed (sample)** |
+| Hero cut-out | `public/assets/images/hero/hero-trench-cut.webp` | Pexels 7760027, backdrop removed by script | Pexels photographer | Pexels License | Yes | Yes | **licensed (sample)** |
+| Lookbook and editorial photographs | `public/assets/images/{lookbook,editorial}/*` | Pexels (ids in the script) | Various | Pexels License | Yes | Yes | **licensed (sample)** |
+| Fonts: Bodoni Moda, Jost, Vazirmatn, Noto Naskh Arabic | `next/font/google` (self-hosted at build) | Google Fonts | Various | SIL OFL 1.1 | Yes | Yes | licensed |
+| Real NØVA product photography | — | Commission | — | — | — | — | **pending** |
 
-Exact file-by-file listing of generated renders is maintained in `scripts/concept-shots.json`
-(each entry: shot id → output path) and regenerated with `node scripts/render-concepts.mjs`.
+Regenerate every file with `node scripts/import-photos.mjs`.
 
-## 7. Placeholder imagery policy (milestone 2, D-018)
+## 7. Sample photography policy (D-028)
 
-- No NØVA product photography exists. Every product image is `source: "placeholder"` with
-  `url: "placeholder:{shape}/{type}"` and is drawn by `MediaImage` as a tech-pack flat stamped
-  *Placeholder — photography pending*.
-- 3D concept renders are never presented as product photographs; they appear only as `editorial`
-  images (`source: "owned"`, labelled *Concept render*) and in campaigns.
-- Replacing a placeholder: add the file under `public/assets/images/products/`, set `url` and
-  `source: "owned" | "licensed"` (+ `license`, `attribution`), register it in §6.
+Decision by the owner, 2026-11-08: illustrated and 3D product imagery is gone, and the prototype
+uses real photographs from Pexels. Terms were read from https://www.pexels.com/license/ on that
+date: use and modification are free, attribution is not required.
+
+What that licence does **not** give, and how the prototype handles it:
+
+- **The clothes are not NØVA's.** The photographs show other people's garments. The footer, the
+  announcement line and every product gallery say the store is a prototype with sample photography.
+- **No implied endorsement.** Pexels forbids implying that people in a photo endorse your product,
+  and offers no model or property releases. Product crops avoid faces. Lookbook images show people
+  from behind, cropped or turned away.
+- **No third-party marks.** Photos with a visible logo (Nike, Zara, Longchamp and similar) were
+  rejected. Check any new image at full size.
+- **Do not launch on these images.** Before selling anything, replace them with NØVA's own
+  photography: add the file, update `url`, `source` and licence fields, and update §6.
+- A product only offers colours that were photographed. Never recolour a photograph to invent one.
 - Never scrape competitor imagery; never claim a licence without verification.
