@@ -3,7 +3,7 @@ import type { Collection, Coupon, Product, Review, SizeGuide } from "@/types/cat
 import type { BrandStory, Campaign, HeroContent, LookbookLook, ShopTheLook } from "@/types/content";
 
 /** Hero copy as stored in the CMS — references its product by slug. */
-export type HeroCopy = Omit<HeroContent, "product"> & { productSlug: string };
+export type HeroCopy = Omit<HeroContent, "product" | "pieceCount"> & { productSlug: string };
 
 /** Campaign as stored — looks reference products by slug; resolved by the homepage loader. */
 export type CampaignRecord = Omit<Campaign, "looks" | "shopTheLook"> & {

@@ -239,3 +239,13 @@ add a new one that supersedes it.
 - **Photography:** Pexels sample images, licence recorded per image; see `ASSETS.md` §7 for the
   limits. **They are not NØVA's products and must be replaced before any real launch.**
 - **Date:** 2026-11-08
+
+### D-029 — Hero: centred composition with a WebGL layer around the real photograph
+- **Owner's request (2026-11-08):** focus on the hero, match the reference layout, and add bold 3D
+  effects. This narrows D-028: products stay real photographs; 3D is allowed as an effect around
+  the hero photograph only.
+- **Approach:** raw WebGL2 instead of restoring Three.js (about 7 KB instead of hundreds), loaded
+  after first paint. The server-rendered hero stays the LCP and the no-WebGL experience.
+- **Photo:** Pexels 7760027 is cut by its right edge, so the import script extends the skirt into a
+  swept hem. This alters the sample photo and belongs to the same "replace before launch" rule.
+- **Date:** 2026-11-08

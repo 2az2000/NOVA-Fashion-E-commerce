@@ -200,8 +200,56 @@ for (const [id, out, crop, size = PORTRAIT] of shots) {
     `wall ${seen.reduce((a, v) => a + v, 0) / (W * H)}, mask bytes ${soft.length} of ${W * H}`,
   );
   for (let k = 0; k < W * H; k++) data[k * 4 + 3] = soft[k];
-  await sharp(data, { raw: { width: W, height: H, channels: 4 } })
+
+  // The coat is cut by the right edge of the source. Pull the skirt outwards into a swept hem so
+  // the figure can stand in the centre of the frame.
+  const OUT_W = 2400;
+  const out = Buffer.alloc(OUT_W * H * 4);
+  const X0 = Math.floor(W * 0.88);
+  const SPLIT = H * 0.74;
+  const smooth = (a, b, v) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const sample = (x, y, c) => {
+    const x0 = Math.min(W - 1, Math.max(0, Math.floor(x)));
+    const y0 = Math.min(H - 1, Math.max(0, Math.floor(y)));
+    const x1 = Math.min(W - 1, x0 + 1);
+    const y1 = Math.min(H - 1, y0 + 1);
+    const fx = x - x0;
+    const fy = y - y0;
+    const at = (px, py) => data[(py * W + px) * 4 + c];
+    return (
+      (at(x0, y0) * (1 - fx) + at(x1, y0) * fx) * (1 - fy) +
+      (at(x0, y1) * (1 - fx) + at(x1, y1) * fx) * fy
+    );
+  };
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < OUT_W; x++) {
+      let sx = x;
+      let sy = y;
+      let shape = 1;
+      if (y >= SPLIT && x >= X0) {
+        const t = (x - X0) / (OUT_W - X0);
+        sx = X0 + (W - 1 - X0) * Math.pow(t, 0.72);
+        sy = y + H * 0.05 * t * t;
+        const top =
+          H * (0.775 - 0.02 * Math.sin(Math.PI * Math.min(t * 1.6, 1)) + 0.245 * t ** 2.2);
+        shape = smooth(top, top + 5, y) * (1 - smooth(0.93, 1, t));
+      } else if (x >= W) {
+        shape = 0;
+      } else if (y < SPLIT) {
+        // Soften the cuff where the source frame cuts it.
+        shape = 1 - smooth(W - 26, W - 1, x);
+      }
+      const o = (y * OUT_W + x) * 4;
+      for (let c = 0; c < 3; c++) out[o + c] = sample(sx, Math.min(sy, H - 1), c);
+      out[o + 3] = shape === 0 ? 0 : sample(sx, Math.min(sy, H - 1), 3) * shape;
+    }
+  }
+  mkdirSync(join(IMG, "hero"), { recursive: true });
+  await sharp(out, { raw: { width: OUT_W, height: H, channels: 4 } })
     .webp({ quality: 86, alphaQuality: 90 })
-    .toFile(join(IMG, "hero/hero-trench-cut.webp"));
-  console.log(`hero cut-out ${W}×${H}`);
+    .toFile(join(IMG, "hero/hero-figure.webp"));
+  console.log(`hero figure ${OUT_W}×${H}`);
 }

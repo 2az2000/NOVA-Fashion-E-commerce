@@ -61,9 +61,8 @@ paper tone and 1px hairlines.
 
 ## 5. Signature ideas
 
-1. **Wordmark behind the figure.** The hero sets NØVA across the viewport, places the cut-out
-   photograph in front, then repeats the wordmark at low opacity on top so the last letter still
-   reads.
+1. **The figure stands inside the word.** NØ and VA are set edge to edge on either side of a
+   cut-out photograph, like a magazine cover you can walk into.
 2. **Shop the look.** A photograph with numbered pins, always mirrored by a plain list of the same
    links, so nobody has to aim at a picture.
 3. **Hover to the next photograph.** Cards cross-fade to the product's second image.
@@ -77,9 +76,11 @@ paper tone and 1px hairlines.
 inline start with navigation and tools at the inline end. Transparent over the hero, solid after
 scrolling, hides on scroll down and returns on scroll up.
 
-**Hero:** full-viewport, `hero` backdrop, cut-out figure at the inline end (mirrored in RTL), kicker
-centred, serif tagline and primary action at the bottom start, featured product and price at the
-bottom end. On phones the backdrop colour rises behind the copy.
+**Hero:** full-viewport studio gradient, figure in the centre, wordmark halves either side, kicker
+top centre, serif tagline under the word, Scroll cue bottom start, primary action bottom centre,
+index and featured product bottom end. On phones the backdrop colour rises behind the copy.
+With WebGL2, a lazy layer takes over the wordmark and figure (`MOTION.md`). The static markup is
+complete without it.
 
 **Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
 quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,

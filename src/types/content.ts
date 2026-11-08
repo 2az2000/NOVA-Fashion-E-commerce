@@ -13,6 +13,8 @@ export interface HeroContent {
   /** Cut-out figure on a transparent background, composed in front of the wordmark. */
   image: MediaImageData;
   product: Product;
+  /** Listed products in the catalogue, shown beside the hero piece. */
+  pieceCount: number;
   /** Collection the primary CTA opens. */
   collectionSlug: string;
 }

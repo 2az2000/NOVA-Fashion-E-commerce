@@ -60,9 +60,9 @@ export function SiteHeader() {
       ref={header}
       data-solid="false"
       data-hidden="false"
-      className="fixed inset-x-0 top-0 z-40 border-b border-transparent transition-[transform,background-color,border-color] duration-300 ease-out-soft data-[hidden=true]:-translate-y-full data-[solid=true]:border-border data-[solid=true]:bg-background"
+      className="group/header fixed inset-x-0 top-0 z-40 border-b border-transparent transition-[transform,background-color,border-color] duration-300 ease-out-soft data-[hidden=true]:-translate-y-full data-[solid=true]:border-border data-[solid=true]:bg-background"
     >
-      <p className="flex h-9 items-center justify-center gap-2 bg-foreground px-page text-center type-micro text-background">
+      <p className="flex h-9 items-center justify-center gap-2 bg-foreground px-page text-center type-micro text-background transition-colors duration-300 group-data-[solid=false]/header:bg-transparent group-data-[solid=false]/header:text-foreground">
         {t("Announcement.shipping", { amount: formatMoney(FREE_SHIPPING_THRESHOLD, intl) })}
         <span aria-hidden="true" className="hidden sm:inline">
           ·

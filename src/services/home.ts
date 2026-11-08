@@ -103,7 +103,7 @@ export async function getHomepageContent(locale: Locale): Promise<HomepageConten
   }
 
   return {
-    hero: { ...heroText, product: heroProduct },
+    hero: { ...heroText, product: heroProduct, pieceCount: listed.length },
     newArrivals: rails.newArrivals,
     featuredCollection: { collection, products: collectionProducts },
     bestSellers: rails.bestSellers,

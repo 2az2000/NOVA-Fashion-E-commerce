@@ -18,14 +18,14 @@ export const heroRecord: HeroDtoInput = {
     fa: "پالتو، دنیم و چرم، با برشی سنجیده برای سال‌ها پوشیدن.",
   },
   image: {
-    url: "/assets/images/hero/hero-trench-cut.webp",
+    url: "/assets/images/hero/hero-figure.webp",
     alt: {
       en: "A person in a long camel trench coat turning away mid-stride",
       fa: "فردی با بارانی بلند شتری که در میانه‌ی حرکت رو برگردانده است",
     },
     ...pexelsCredit(7760027),
-    width: 1733,
-    height: 2520,
+    width: 2400,
+    height: 2522,
   },
   product_handle: "n01-drape-trench-coat",
   collection_handle: "autumn-edit",

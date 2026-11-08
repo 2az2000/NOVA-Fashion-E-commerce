@@ -23,10 +23,23 @@ test.describe("homepage", () => {
     await expect(page.getByRole("contentinfo")).toContainText(/prototype store/i);
   });
 
-  test("the store is real photography, with no 3D canvas", async ({ page }) => {
+  test("the hero is a real photograph and is complete before any WebGL", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
     await page.goto("/en");
-    await expect(page.locator("canvas")).toHaveCount(0);
-    await expect(page.locator("main img:visible").first()).toBeVisible();
+    await page.waitForTimeout(1800);
+    await expect(page.locator("#main section").first()).not.toHaveAttribute("data-gl", "on");
+    await expect(page.getByRole("img", { name: /trench coat turning away/ })).toBeVisible();
+    await expect(page.locator("[data-hero-letter]")).toHaveCount(4);
+    await context.close();
+  });
+
+  test("the WebGL layer takes no input and never blocks the actions", async ({ page }) => {
+    await page.goto("/en");
+    await expect(page.locator("section canvas")).toHaveCSS("pointer-events", "none");
+    await page.waitForTimeout(1800);
+    await page.getByRole("link", { name: "Shop the collection" }).click();
+    await expect(page).toHaveURL(/autumn-edit/);
   });
 
   test("hero links into the collection and the featured product", async ({ page }) => {

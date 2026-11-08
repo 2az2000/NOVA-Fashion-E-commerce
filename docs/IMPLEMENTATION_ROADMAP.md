@@ -30,6 +30,8 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 Classic photographic redesign. Replaces the 3D hero, placeholder art and GSAP motion. Phases 6–8
 continue on the new design.
 
+Hero rebuilt on the reference layout with a lazy raw-WebGL2 layer around the real photograph (D-029).
+
 ## Known issues (live)
 
 | ID | Issue | Phase |
@@ -47,7 +49,7 @@ continue on the new design.
 | — | Search overlay (`/` key, flow F3) not built; `/search` page works | 8 |
 | — | `/about` (brand story CTA) not built yet | 7 |
 | — | Sample Pexels photography must be replaced by real NØVA photography before launch (`ASSETS.md` §7) | Launch |
-| D8 | Initial JS 261 KB gzip after removing 3D and GSAP (was 327 KB), still over the 200 KB budget | 8 |
+| D8 | Initial JS 262 KB gzip after removing 3D and GSAP (was 327 KB), still over the 200 KB budget | 8 |
 | D10 | ~~Prettier drift (46 files)~~ — fixed; `npm run check` green | ✅ |
 | — | ~~No git commits yet~~ — baseline commit `1a9aad5` (2026-11-07) | ✅ |
 
