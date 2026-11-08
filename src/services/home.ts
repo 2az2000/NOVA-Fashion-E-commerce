@@ -1,0 +1,109 @@
+import { cacheLife, cacheTag } from "next/cache";
+
+import type { Locale } from "@/config/i18n";
+import { DataSourceError, getRepositories } from "@/data/repositories";
+import type { CampaignRecord } from "@/data/repositories/types";
+import { isListed } from "@/features/catalog/lib/filter";
+import { type Product, productCategories } from "@/types/catalog";
+import type { Campaign, CategoryTile, HomepageContent } from "@/types/content";
+
+import { getAllProducts, getCollection, getHomeRails } from "./catalog";
+
+function resolveCampaign(record: CampaignRecord, bySlug: Map<string, Product>): Campaign {
+  return {
+    ...record,
+    looks: record.looks.map(({ productSlugs, ...look }) => ({
+      ...look,
+      products: productSlugs.flatMap((slug) => {
+        const product = bySlug.get(slug);
+        return product ? [{ slug: product.slug, code: product.code, name: product.name }] : [];
+      }),
+    })),
+  };
+}
+
+/** Lookbook page: the campaign plus the products its looks open in quick view. */
+export async function getLookbook(locale: Locale): Promise<{
+  campaign: Campaign;
+  products: Product[];
+}> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog", "content");
+  const [record, products] = await Promise.all([
+    getRepositories().content.getCampaign(locale),
+    getAllProducts(locale),
+  ]);
+  const bySlug = new Map(products.filter(isListed).map((product) => [product.slug, product]));
+  const campaign = resolveCampaign(record, bySlug);
+  const slugs = new Set(campaign.looks.flatMap((look) => look.products.map((ref) => ref.slug)));
+  return { campaign, products: [...bySlug.values()].filter((p) => slugs.has(p.slug)) };
+}
+
+/**
+ * Composes everything the homepage renders (10 sections, PRODUCT_REQUIREMENTS FR-1). Cached per
+ * locale so `/en` and `/fa` prerender at build time; freshness is tuned here (cacheLife/cacheTag).
+ */
+export async function getHomepageContent(locale: Locale): Promise<HomepageContent> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog", "content");
+
+  const { content } = getRepositories();
+  const [heroCopy, campaignRecord, story, products, rails] = await Promise.all([
+    content.getHero(locale),
+    content.getCampaign(locale),
+    content.getBrandStory(locale),
+    getAllProducts(locale),
+    getHomeRails(locale),
+  ]);
+
+  const listed = products.filter(isListed);
+  const bySlug = new Map(listed.map((product) => [product.slug, product]));
+  const heroProduct = bySlug.get(heroCopy.productSlug);
+  if (!heroProduct) {
+    throw new DataSourceError(`Hero product "${heroCopy.productSlug}" not found`, "homepage");
+  }
+  const collection = await getCollection(heroCopy.collectionSlug, locale);
+  if (!collection) {
+    throw new DataSourceError(`Collection "${heroCopy.collectionSlug}" not found`, "homepage");
+  }
+
+  const collectionProducts = collection.productIds
+    .flatMap((id) => listed.find((product) => product.id === id) ?? [])
+    .slice(0, 4);
+
+  const categories: CategoryTile[] = productCategories.flatMap((category) => {
+    const inCategory = listed
+      .filter((product) => product.category === category)
+      .sort((a, b) => b.popularity - a.popularity);
+    const [top] = inCategory;
+    return top ? [{ category, count: inCategory.length, product: top }] : [];
+  });
+
+  const { productSlug: _slug, ...heroText } = heroCopy;
+  const campaign = resolveCampaign(campaignRecord, bySlug);
+
+  // One quick-view dialog serves every product on the page.
+  const onPage = new Map<string, Product>();
+  for (const product of [
+    heroProduct,
+    ...rails.newArrivals,
+    ...collectionProducts,
+    ...rails.bestSellers,
+    ...campaign.looks.flatMap((look) => look.products.flatMap((ref) => bySlug.get(ref.slug) ?? [])),
+  ]) {
+    onPage.set(product.id, product);
+  }
+
+  return {
+    hero: { ...heroText, product: heroProduct },
+    newArrivals: rails.newArrivals,
+    featuredCollection: { collection, products: collectionProducts },
+    bestSellers: rails.bestSellers,
+    categories,
+    campaign,
+    story,
+    quickViewProducts: [...onPage.values()],
+  };
+}

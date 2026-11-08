@@ -1,4 +1,9 @@
-import type { MediaAsset, Product, ProductSpec } from "@/types/commerce";
+import type { Collection, Product, ProductCategory } from "@/types/catalog";
+import type { MediaImageData } from "@/types/media";
+
+/** Editorial content models (homepage). Strings already resolved to one locale. */
+
+export type ProductRef = Pick<Product, "slug" | "code" | "name">;
 
 export interface HeroContent {
   kicker: string;
@@ -6,18 +11,8 @@ export interface HeroContent {
   headline: [string, string];
   support: string;
   product: Product;
-}
-
-export interface Collection {
-  slug: string;
-  chapter: string;
-  title: string;
-  season: string;
-  statement: string;
-  description: string;
-  keyMedia: MediaAsset;
-  detailMedia: MediaAsset;
-  specs: ProductSpec[];
+  /** Collection the primary CTA opens. */
+  collectionSlug: string;
 }
 
 export interface LookbookLook {
@@ -25,13 +20,13 @@ export interface LookbookLook {
   index: number;
   title: string;
   caption: string;
-  media: MediaAsset;
-  products: Pick<Product, "slug" | "code" | "name">[];
+  media: MediaImageData;
+  products: ProductRef[];
 }
 
 export interface CampaignFilm {
   title: string;
-  poster: MediaAsset;
+  poster: MediaImageData;
   /** `null` until the film exists — UI shows the poster with an honest "in production" label. */
   src: string | null;
   durationLabel: string;
@@ -45,9 +40,29 @@ export interface Campaign {
   film: CampaignFilm;
 }
 
+export interface BrandStory {
+  kicker: string;
+  title: string;
+  paragraphs: string[];
+  principles: { title: string; body: string }[];
+  image: MediaImageData;
+}
+
+export interface CategoryTile {
+  category: ProductCategory;
+  count: number;
+  /** Representative product for the tile art (its placeholder silhouette / colour). */
+  product: Product;
+}
+
 export interface HomepageContent {
   hero: HeroContent;
-  collection: Collection;
-  featured: Product[];
+  newArrivals: Product[];
+  featuredCollection: { collection: Collection; products: Product[] };
+  bestSellers: Product[];
+  categories: CategoryTile[];
   campaign: Campaign;
+  story: BrandStory;
+  /** Every product rendered on the page — feeds the single quick-view dialog. */
+  quickViewProducts: Product[];
 }

@@ -26,13 +26,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     title: { default: title, template: `%s — ${siteConfig.name}` },
     description,
     applicationName: siteConfig.name,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        ...Object.fromEntries(routing.locales.map((code) => [code, `/${code}`])),
-        "x-default": `/${routing.defaultLocale}`,
-      },
-    },
     openGraph: {
       type: "website",
       siteName: siteConfig.name,

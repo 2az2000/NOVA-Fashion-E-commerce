@@ -22,6 +22,8 @@ export interface HeroSceneProps {
   settings: QualitySettings;
   model: GarmentModelId;
   colorway: ColorwayId;
+  /** RTL: garment stage on the left (docs/I18N.md §3). */
+  mirrored: boolean;
   interactive: boolean;
   hotspotRef?: RefObject<HTMLElement | null>;
   onHoverChange?: (hovered: boolean) => void;
@@ -60,6 +62,7 @@ export function HeroScene({
   settings,
   model,
   colorway,
+  mirrored,
   interactive,
   hotspotRef,
   onHoverChange,
@@ -68,7 +71,10 @@ export function HeroScene({
 }: HeroSceneProps) {
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  const layout = useMemo(() => computeStageLayout(width / height), [width, height]);
+  const layout = useMemo(
+    () => computeStageLayout(width / height, { mirrored }),
+    [width, height, mirrored],
+  );
 
   return (
     <>
@@ -76,7 +82,7 @@ export function HeroScene({
       <fog attach="fog" args={[scenePalette.void, 10, 32]} />
       <SceneEnvironment resolution={settings.envResolution} />
       <HeroLighting target={[layout.stageX, layout.stageY, 0]} />
-      <CameraRig parallax={settings.parallax} />
+      <CameraRig parallax={settings.parallax} mirrored={mirrored} />
       <Architecture count={settings.monoliths} stageX={layout.stageX} />
       <group position={[layout.stageX, layout.stageY, 0]}>
         <Portal />

@@ -20,8 +20,9 @@
   },
   "Nav": {
     "primary": "Primary",
-    "collection": "Collection",
+    "newIn": "New in",
     "shop": "Shop",
+    "collections": "Collections",
     "lookbook": "Lookbook"
   },
   "Menu": {
@@ -47,7 +48,17 @@
     "checkout": "Checkout",
     "checkoutNote": "Checkout is not part of this prototype — nothing will be charged.",
     "announceAdded": "Added {name}, {color}, size {size} to bag.",
-    "announceRemoved": "Item removed from bag."
+    "announceRemoved": "Item removed from bag.",
+    "oneSize": "One size",
+    "loading": "Updating bag…",
+    "quoteFailed": "Prices could not be loaded. Check your connection and reopen the bag.",
+    "onlyLeft": "{count, plural, one {Only # left} other {Only # left}} — quantity updated.",
+    "unavailable": "No longer available — remove it to continue.",
+    "freeShippingRemaining": "{amount} away from free standard shipping",
+    "freeShippingQualified": "Free standard shipping unlocked",
+    "discount": "Discount ({code})",
+    "announceAddedOneSize": "Added {name}, {color} to bag.",
+    "announceUnavailable": "{name} is not available in that option."
   },
   "Newsletter": {
     "email": "Email",
@@ -60,8 +71,6 @@
     }
   },
   "Footer": {
-    "signalList": "Signal list",
-    "pitch": "Be first in the hall when Chapter 02 opens.",
     "nav": "Footer",
     "index": "Index",
     "backToTop": "Back to top",
@@ -75,7 +84,9 @@
     "imageryValue": "Concept renders",
     "copyright": "© {year} NØVA. All garments shown are concept renders.",
     "signature": "فراتر از معمول",
-    "signatureTranslation": "(Persian: “Beyond the ordinary”)"
+    "signatureTranslation": "(Persian: “Beyond the ordinary”)",
+    "shop": "Shop",
+    "allProducts": "All products"
   },
   "Price": {
     "now": "Now",
@@ -99,5 +110,174 @@
     "label": "Signal lost",
     "title": "Nothing in this hall.",
     "cta": "Return to NØVA"
+  },
+  "Hero": {
+    "scan": "Scan — {code}",
+    "class": "Class — {category}",
+    "object": "Object — {index} / {total}",
+    "render": "Render — real-time",
+    "shopCollection": "Shop {collection}",
+    "inspect": "Inspect {code}",
+    "inspectLabel": "Inspect {code} {name}",
+    "inspectShort": "Inspect +",
+    "skipIntro": "Skip intro",
+    "calibrating": "Calibrating {value}",
+    "sceneDescription": "Scene: an empty black oversized shell parka floats inside a polished chrome ring in a dark concrete hall, rim-lit in cyan and violet, while a thin cyan line scans it from top to bottom."
+  },
+  "Home": {
+    "newArrivals": {
+      "kicker": "New in — Chapter 01",
+      "title": "New arrivals",
+      "cta": "Shop new arrivals"
+    },
+    "bestSellers": {
+      "kicker": "Most worn",
+      "title": "Best sellers",
+      "cta": "Shop best sellers"
+    },
+    "collection": {
+      "label": "Collection — Chapter {chapter}",
+      "cta": "Shop {collection}",
+      "detailCaption": "Detail — hood aperture / alloy zip",
+      "pieces": "{count, plural, one {# piece} other {# pieces}} in the collection"
+    },
+    "categories": {
+      "kicker": "Index",
+      "title": "Shop by category",
+      "count": "{count, plural, one {# style} other {# styles}}"
+    },
+    "story": {
+      "cta": "Read about NØVA"
+    },
+    "newsletter": {
+      "kicker": "Signal list",
+      "title": "Be first in the hall when Chapter 02 opens.",
+      "body": "One message per chapter: release dates, restocks and the occasional film. Nothing else."
+    }
+  },
+  "Categories": {
+    "jackets": "Jackets",
+    "hoodies": "Hoodies",
+    "tshirts": "T-shirts",
+    "pants": "Pants",
+    "shoes": "Shoes",
+    "accessories": "Accessories"
+  },
+  "Badges": {
+    "new": "New",
+    "sale": "−{percent}%",
+    "soldOut": "Sold out",
+    "lowStock": "Low stock"
+  },
+  "Product": {
+    "viewProduct": "View product: {name}",
+    "quickView": "Quick view",
+    "quickViewLabel": "Quick view: {name}",
+    "quickAdd": "Add",
+    "quickAddLabel": "Add {name}, {color} to bag",
+    "added": "Added",
+    "wishlistAdd": "Save {name} to wishlist",
+    "wishlistRemove": "Remove {name} from wishlist",
+    "colorsLabel": "{name} colours",
+    "colorLabel": "Colour: {color}",
+    "moreColors": "+{count}",
+    "moreColorsLabel": "{count, plural, one {# more colour} other {# more colours}}",
+    "colour": "Colour",
+    "size": "Size",
+    "sizeSoldOut": "{size} — sold out",
+    "selectSize": "Select a size",
+    "addToBag": "Add to bag",
+    "soldOut": "Sold out",
+    "viewBag": "View bag",
+    "addedToBag": "Added to bag",
+    "viewDetails": "View full details",
+    "views": "Views",
+    "closePreview": "Close product preview",
+    "lowStockNote": "{count, plural, one {Only # left} other {Only # left}} in this size"
+  },
+  "Lookbook": {
+    "frame": "Frame",
+    "lookLabel": "Look {index}: ",
+    "looksLabel": "{title} — {count, plural, one {# look} other {# looks}}",
+    "scrollHint": "Scroll to advance the strip",
+    "film": "Film",
+    "play": "Play",
+    "inProduction": "In production"
+  },
+  "Catalog": {
+    "shop": {
+      "title": "Shop",
+      "kicker": "Chapter 01 — All pieces",
+      "description": "The full NØVA catalogue: oversized unisex jackets, hoodies, T-shirts, pants, shoes and accessories."
+    },
+    "categoryKicker": "Category",
+    "categoryDescription": "{category} by NØVA — oversized, unisex, engineered in the space between body and signal.",
+    "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "sort": {
+      "label": "Sort by",
+      "relevance": "Relevance",
+      "popularity": "Popularity",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low"
+    },
+    "filters": {
+      "title": "Filters",
+      "open": "Filters",
+      "openCount": "Filters ({count})",
+      "close": "Close filters",
+      "description": "Narrow the product list. Results update as you choose.",
+      "show": "Show {results}",
+      "category": "Category",
+      "size": "Size",
+      "color": "Colour",
+      "price": "Price",
+      "collection": "Collection",
+      "availability": "Availability",
+      "inStock": "In stock only",
+      "priceUnder": "Under {amount}",
+      "priceRange": "{min} – {max}",
+      "priceOver": "{amount} and over",
+      "active": "Active filters",
+      "remove": "Remove filter: {label}",
+      "clear": "Clear all"
+    },
+    "empty": {
+      "title": "Nothing matches.",
+      "body": "Remove a filter or browse a category.",
+      "clear": "Clear filters"
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}"
+    },
+    "loading": "Loading products…"
+  },
+  "Collections": {
+    "title": "Collections",
+    "kicker": "Chapters and constants",
+    "description": "NØVA releases in chapters. Browse each collection and the pieces built for it.",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "chapter": "Chapter {chapter}",
+    "evergreen": "Year-round",
+    "view": "View {collection}",
+    "shopHeading": "Pieces in this collection"
+  },
+  "LookbookPage": {
+    "title": "Lookbook",
+    "description": "Signal: five looks recorded in the hall before release. Concept renders."
+  },
+  "Search": {
+    "title": "Search",
+    "description": "Search the NØVA catalogue by product, code, colour or category.",
+    "label": "Search products",
+    "placeholder": "Parka, N-02, graphite…",
+    "submit": "Search",
+    "prompt": "What are you looking for?",
+    "resultsFor": "Results for “{query}”",
+    "browse": "Browse a category",
+    "open": "Search"
   }
 }

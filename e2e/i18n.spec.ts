@@ -27,7 +27,7 @@ test.describe("locale routing", () => {
     await expect(html).toHaveAttribute("lang", "fa");
     await expect(html).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("link", { name: "پرش به محتوا" })).toBeAttached();
-    await expect(page.getByRole("contentinfo")).toContainText("فهرست سیگنال");
+    await expect(page.getByRole("contentinfo")).toContainText("همه‌ی محصولات");
     await expect(page.getByRole("button", { name: /^سبد، ۰ کالا$/ })).toBeVisible();
     await expect(page).toHaveTitle(/فراتر از معمول/);
   });

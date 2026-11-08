@@ -1,19 +1,32 @@
-import { AnchorLink } from "@/components/shared/anchor-link";
-import { ConceptImage } from "@/components/shared/concept-image";
+import { useTranslations } from "next-intl";
+
 import { FrameCorners } from "@/components/shared/frame-corners";
+import { MediaImage } from "@/components/shared/media-image";
 import { Reveal } from "@/components/shared/reveal";
 import { TechLabel } from "@/components/shared/tech-label";
 import { ButtonArrow, buttonVariants } from "@/components/ui/button";
-import type { Collection } from "@/types/content";
+import { ProductCard } from "@/features/products/components/product-card";
+import { StaggeredGrid } from "@/features/products/components/staggered-grid";
+import { Link } from "@/i18n/navigation";
+import type { Collection, Product } from "@/types/catalog";
 
 import { ParallaxMedia } from "./parallax-media";
 
 /**
  * Ø1 — Chapter 01 "Null Space": the editorial spread. Split oversized title overlapping the key
- * render, spec column, offset detail render (ART_DIRECTION.md, RESPONSIVE_STRATEGY.md).
+ * render, spec column, offset detail render, then the collection's lead pieces as cards
+ * (ART_DIRECTION.md, RESPONSIVE_STRATEGY.md).
  */
-export function CollectionShowcase({ collection }: { collection: Collection }) {
-  const [first = "", ...rest] = collection.title.split(" ");
+export function CollectionShowcase({
+  collection,
+  products,
+}: {
+  collection: Collection;
+  products: Product[];
+}) {
+  const t = useTranslations("Home.collection");
+  const [first = "", ...rest] = collection.name.split(" ");
+  const href = `/collections/${collection.slug}`;
   return (
     <section
       id="collection"
@@ -26,9 +39,10 @@ export function CollectionShowcase({ collection }: { collection: Collection }) {
           className="col-span-full flex flex-wrap items-baseline justify-between gap-4"
           data-reveal="fade"
         >
-          <TechLabel index="Ø1">Collection — Chapter {collection.chapter}</TechLabel>
+          <TechLabel index="Ø2">{t("label", { chapter: collection.chapter ?? "" })}</TechLabel>
           <TechLabel tone="subtle">
-            {collection.season} <span aria-hidden="true">/</span> {collection.specs[0]?.value}
+            {collection.season} <span aria-hidden="true">/</span>{" "}
+            {t("pieces", { count: collection.productIds.length })}
           </TechLabel>
         </div>
 
@@ -52,8 +66,8 @@ export function CollectionShowcase({ collection }: { collection: Collection }) {
             className="group/frame relative aspect-[4/5] overflow-hidden bg-surface"
             data-reveal="wipe"
           >
-            <ConceptImage
-              media={collection.keyMedia}
+            <MediaImage
+              image={collection.heroImage}
               sizes="(min-width: 1024px) 50vw, (min-width: 768px) 62vw, 100vw"
             />
             <FrameCorners className="m-4" />
@@ -82,9 +96,9 @@ export function CollectionShowcase({ collection }: { collection: Collection }) {
             ))}
           </dl>
           <div data-reveal="fade">
-            <AnchorLink href="#featured" className={buttonVariants({ variant: "signal" })}>
-              Shop Chapter {collection.chapter} <ButtonArrow direction="down" />
-            </AnchorLink>
+            <Link href={href} className={buttonVariants({ variant: "signal" })}>
+              {t("cta", { collection: collection.name })} <ButtonArrow />
+            </Link>
           </div>
         </div>
 
@@ -95,18 +109,24 @@ export function CollectionShowcase({ collection }: { collection: Collection }) {
             className="group/frame relative aspect-[4/5] overflow-hidden bg-surface"
             data-reveal="wipe"
           >
-            <ConceptImage
-              media={collection.detailMedia}
-              sizes="(min-width: 1024px) 24vw, 60vw"
-              labelPosition="bottom-start"
-            />
+            <MediaImage image={collection.detailImage} sizes="(min-width: 1024px) 24vw, 60vw" />
             <FrameCorners className="m-3" />
           </ParallaxMedia>
           <TechLabel tone="subtle" className="mt-3" as="p">
-            Detail — hood aperture / alloy zip
+            {t("detailCaption")}
           </TechLabel>
         </div>
       </Reveal>
+
+      {products.length > 0 ? (
+        <StaggeredGrid className="nv-grid gap-y-12 pt-section">
+          {products.map((product) => (
+            <li key={product.id} data-card className="col-span-2 md:col-span-4 lg:col-span-3">
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </StaggeredGrid>
+      ) : null}
     </section>
   );
 }

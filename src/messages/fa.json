@@ -20,8 +20,9 @@
   },
   "Nav": {
     "primary": "ناوبری اصلی",
-    "collection": "کالکشن",
+    "newIn": "تازه‌ها",
     "shop": "فروشگاه",
+    "collections": "کالکشن‌ها",
     "lookbook": "لوک‌بوک"
   },
   "Menu": {
@@ -47,7 +48,17 @@
     "checkout": "تسویه‌حساب",
     "checkoutNote": "تسویه‌حساب بخشی از این نسخه‌ی نمایشی نیست — هیچ مبلغی دریافت نمی‌شود.",
     "announceAdded": "{name}، {color}، سایز {size} به سبد اضافه شد.",
-    "announceRemoved": "کالا از سبد حذف شد."
+    "announceRemoved": "کالا از سبد حذف شد.",
+    "oneSize": "تک‌سایز",
+    "loading": "در حال به‌روزرسانی سبد…",
+    "quoteFailed": "قیمت‌ها بارگذاری نشد. اتصال را بررسی کنید و سبد را دوباره باز کنید.",
+    "onlyLeft": "فقط {count, number} عدد باقی مانده — تعداد به‌روز شد.",
+    "unavailable": "دیگر موجود نیست — برای ادامه حذفش کنید.",
+    "freeShippingRemaining": "{amount} تا ارسال رایگان عادی",
+    "freeShippingQualified": "ارسال عادی رایگان شد",
+    "discount": "تخفیف ({code})",
+    "announceAddedOneSize": "{name}، {color} به سبد اضافه شد.",
+    "announceUnavailable": "{name} در این گزینه موجود نیست."
   },
   "Newsletter": {
     "email": "ایمیل",
@@ -60,8 +71,6 @@
     }
   },
   "Footer": {
-    "signalList": "فهرست سیگنال",
-    "pitch": "وقتی فصل ۰۲ آغاز شد، اولین نفر در سالن باشید.",
     "nav": "پانویس",
     "index": "فهرست",
     "backToTop": "بازگشت به بالا",
@@ -75,7 +84,9 @@
     "imageryValue": "رندرهای مفهومی",
     "copyright": "© {year} NØVA. همه‌ی پوشاک نمایش‌داده‌شده رندر مفهومی هستند.",
     "signature": "Beyond the ordinary",
-    "signatureTranslation": "(انگلیسی: «فراتر از معمول»)"
+    "signatureTranslation": "(انگلیسی: «فراتر از معمول»)",
+    "shop": "فروشگاه",
+    "allProducts": "همه‌ی محصولات"
   },
   "Price": {
     "now": "قیمت فعلی",
@@ -99,5 +110,174 @@
     "label": "سیگنال قطع شد",
     "title": "در این سالن چیزی نیست.",
     "cta": "بازگشت به NØVA"
+  },
+  "Hero": {
+    "scan": "اسکن — {code}",
+    "class": "رده — {category}",
+    "object": "شیء — {index} / {total}",
+    "render": "رندر — بی‌درنگ",
+    "shopCollection": "خرید از {collection}",
+    "inspect": "بررسی {code}",
+    "inspectLabel": "بررسی {code} {name}",
+    "inspectShort": "بررسی +",
+    "skipIntro": "رد کردن مقدمه",
+    "calibrating": "در حال کالیبراسیون {value}",
+    "sceneDescription": "صحنه: پارکای پوسته‌ای اورسایز و سیاه و تهی، درون حلقه‌ای کرومی و صیقلی در سالنی بتنی و تاریک معلق است؛ با نور لبه‌ی فیروزه‌ای و بنفش، و خطی باریک و فیروزه‌ای که آن را از بالا به پایین اسکن می‌کند."
+  },
+  "Home": {
+    "newArrivals": {
+      "kicker": "تازه‌ها — فصل ۰۱",
+      "title": "تازه‌ترین‌ها",
+      "cta": "خرید تازه‌ترین‌ها"
+    },
+    "bestSellers": {
+      "kicker": "پرطرفدارترین",
+      "title": "پرفروش‌ها",
+      "cta": "خرید پرفروش‌ها"
+    },
+    "collection": {
+      "label": "کالکشن — فصل {chapter}",
+      "cta": "خرید از {collection}",
+      "detailCaption": "جزئیات — دهانه‌ی کلاه / زیپ آلیاژی",
+      "pieces": "{count, number} قطعه در این کالکشن"
+    },
+    "categories": {
+      "kicker": "فهرست",
+      "title": "خرید بر اساس دسته",
+      "count": "{count, number} مدل"
+    },
+    "story": {
+      "cta": "درباره‌ی NØVA بخوانید"
+    },
+    "newsletter": {
+      "kicker": "فهرست سیگنال",
+      "title": "وقتی فصل ۰۲ آغاز شد، اولین نفر در سالن باشید.",
+      "body": "در هر فصل یک پیام: تاریخ عرضه، موجودی دوباره و گاهی یک فیلم. نه چیزی بیشتر."
+    }
+  },
+  "Categories": {
+    "jackets": "کاپشن و کت",
+    "hoodies": "هودی",
+    "tshirts": "تی‌شرت",
+    "pants": "شلوار",
+    "shoes": "کفش",
+    "accessories": "اکسسوری"
+  },
+  "Badges": {
+    "new": "جدید",
+    "sale": "{percent, number}٪ تخفیف",
+    "soldOut": "ناموجود",
+    "lowStock": "موجودی محدود"
+  },
+  "Product": {
+    "viewProduct": "مشاهده‌ی محصول: {name}",
+    "quickView": "نمای سریع",
+    "quickViewLabel": "نمای سریع: {name}",
+    "quickAdd": "افزودن",
+    "quickAddLabel": "افزودن {name}، {color} به سبد",
+    "added": "اضافه شد",
+    "wishlistAdd": "ذخیره‌ی {name} در علاقه‌مندی‌ها",
+    "wishlistRemove": "حذف {name} از علاقه‌مندی‌ها",
+    "colorsLabel": "رنگ‌های {name}",
+    "colorLabel": "رنگ: {color}",
+    "moreColors": "+{count, number}",
+    "moreColorsLabel": "{count, number} رنگ دیگر",
+    "colour": "رنگ",
+    "size": "سایز",
+    "sizeSoldOut": "{size} — ناموجود",
+    "selectSize": "یک سایز انتخاب کنید",
+    "addToBag": "افزودن به سبد",
+    "soldOut": "ناموجود",
+    "viewBag": "مشاهده‌ی سبد",
+    "addedToBag": "به سبد اضافه شد",
+    "viewDetails": "مشاهده‌ی همه‌ی جزئیات",
+    "views": "نماها",
+    "closePreview": "بستن پیش‌نمایش محصول",
+    "lowStockNote": "فقط {count, number} عدد در این سایز باقی مانده"
+  },
+  "Lookbook": {
+    "frame": "قاب",
+    "lookLabel": "استایل {index}: ",
+    "looksLabel": "{title} — {count, number} استایل",
+    "scrollHint": "برای پیشروی نوار، اسکرول کنید",
+    "film": "فیلم",
+    "play": "پخش",
+    "inProduction": "در حال تولید"
+  },
+  "Catalog": {
+    "shop": {
+      "title": "فروشگاه",
+      "kicker": "فصل ۰۱ — همه‌ی قطعه‌ها",
+      "description": "کاتالوگ کامل NØVA: کاپشن، هودی، تی‌شرت، شلوار، کفش و اکسسوری اورسایز و بدون جنسیت."
+    },
+    "categoryKicker": "دسته",
+    "categoryDescription": "{category} از NØVA — اورسایز، بدون جنسیت، مهندسی‌شده در فاصله‌ی میان بدن و سیگنال.",
+    "results": "{count, plural, =0 {محصولی یافت نشد} other {# محصول}}",
+    "sort": {
+      "label": "مرتب‌سازی",
+      "relevance": "مرتبط‌ترین",
+      "popularity": "محبوب‌ترین",
+      "newest": "جدیدترین",
+      "price-asc": "قیمت: کم به زیاد",
+      "price-desc": "قیمت: زیاد به کم"
+    },
+    "filters": {
+      "title": "فیلترها",
+      "open": "فیلترها",
+      "openCount": "فیلترها ({count, number})",
+      "close": "بستن فیلترها",
+      "description": "فهرست محصولات را محدود کنید. نتایج با هر انتخاب به‌روز می‌شوند.",
+      "show": "نمایش {results}",
+      "category": "دسته",
+      "size": "سایز",
+      "color": "رنگ",
+      "price": "قیمت",
+      "collection": "کالکشن",
+      "availability": "موجودی",
+      "inStock": "فقط موجودها",
+      "priceUnder": "کمتر از {amount}",
+      "priceRange": "{min} تا {max}",
+      "priceOver": "{amount} و بیشتر",
+      "active": "فیلترهای فعال",
+      "remove": "حذف فیلتر: {label}",
+      "clear": "پاک کردن همه"
+    },
+    "empty": {
+      "title": "چیزی پیدا نشد.",
+      "body": "یک فیلتر را بردارید یا یک دسته را مرور کنید.",
+      "clear": "پاک کردن فیلترها"
+    },
+    "pagination": {
+      "label": "صفحه‌ها",
+      "previous": "صفحه‌ی قبل",
+      "next": "صفحه‌ی بعد",
+      "page": "صفحه‌ی {page}"
+    },
+    "loading": "در حال بارگذاری محصولات…"
+  },
+  "Collections": {
+    "title": "کالکشن‌ها",
+    "kicker": "فصل‌ها و همیشگی‌ها",
+    "description": "NØVA در قالب فصل‌ها عرضه می‌کند. هر کالکشن و قطعه‌هایی را که برایش ساخته شده مرور کنید.",
+    "pieces": "{count, number} قطعه",
+    "chapter": "فصل {chapter}",
+    "evergreen": "در تمام سال",
+    "view": "مشاهده‌ی {collection}",
+    "shopHeading": "قطعه‌های این کالکشن"
+  },
+  "LookbookPage": {
+    "title": "لوک‌بوک",
+    "description": "سیگنال: پنج استایل که پیش از عرضه در سالن ثبت شدند. رندرهای مفهومی."
+  },
+  "Search": {
+    "title": "جست‌وجو",
+    "description": "کاتالوگ NØVA را بر اساس محصول، کد، رنگ یا دسته جست‌وجو کنید.",
+    "label": "جست‌وجوی محصولات",
+    "placeholder": "پارکا، N-02، گرافیتی…",
+    "submit": "جست‌وجو",
+    "prompt": "دنبال چه چیزی هستید؟",
+    "resultsFor": "نتایج برای «{query}»",
+    "browse": "مرور دسته‌ها",
+    "open": "جست‌وجو"
   }
 }

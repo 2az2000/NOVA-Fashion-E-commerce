@@ -2,7 +2,7 @@ import type { Campaign } from "@/types/content";
 
 import { LookbookTrack } from "./lookbook-track";
 
-/** Ø3 — Lookbook "Signal": the film strip (ART_DIRECTION.md section treatments). */
+/** Ø5 — Lookbook "Signal": the film strip (ART_DIRECTION.md section treatments). */
 export function CampaignLookbook({ campaign }: { campaign: Campaign }) {
   return (
     <section

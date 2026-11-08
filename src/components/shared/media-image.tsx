@@ -12,6 +12,8 @@ export interface MediaImageProps {
   tint?: string;
   /** Thumbnail mode: no overlay labels (alt text still discloses placeholders). */
   compact?: boolean;
+  /** Set false when the caller positions its own "Concept render" label. */
+  showConceptLabel?: boolean;
   priority?: boolean;
   quality?: 80 | 90;
   className?: string;
@@ -29,6 +31,7 @@ export function MediaImage({
   sizes,
   tint,
   compact = false,
+  showConceptLabel = true,
   priority = false,
   quality = 80,
   className,
@@ -70,7 +73,7 @@ export function MediaImage({
       sizes={sizes}
       priority={priority}
       quality={quality}
-      showLabel={!compact}
+      showLabel={!compact && showConceptLabel}
       className={className}
       imageClassName={imageClassName}
     />

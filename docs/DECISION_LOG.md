@@ -202,3 +202,23 @@ add a new one that supersedes it.
   (`is_sample: true`, enforced by schema) and must be labelled in UI.
 - **Date:** 2026-11-07
 
+### D-026 — Soft 404 for params outside `generateStaticParams`
+- **Fact:** under Cache Components an unknown `/shop/[category]`, `/collections/[slug]` or
+  `/product/[slug]` serves the partial-prerender shell (HTTP 200), then `notFound()` renders the
+  localised 404 with `<meta name="robots" content="noindex">`. `dynamicParams = false` is not
+  available with Cache Components. Unknown paths without dynamic data (`/en/x`) return a real 404.
+- **Accepted for the prototype:** crawlers are told not to index and users see the correct page.
+  With a real API, validate slugs in `src/proxy.ts` if true status codes are required.
+- **Date:** 2026-11-08
+
+### D-027 — Cart foundation moved ahead of Phase 6; intro bootstrap is homepage-only
+- **Cart:** quick view and quick add need variant-aware lines, so the store (IDs + quantities,
+  `nova.cart.v2`), `buildQuote`, the `quoteCart` Server Action and the drawer shipped with the
+  homepage. `add()` re-checks availability, so the rule holds even if a disabled button is bypassed.
+  The milestone-1 bag (`nova.bag.v1`) is migrated once and removed.
+- **Intro:** the pre-paint script moved from the store layout to the homepage (it hid the header on
+  every other route until the failsafe). `IntroRouteGuard` clears `html[data-intro]` when leaving
+  the homepage mid-intro.
+- **Header:** reappears when an item is added, so the new bag count is seen from far down a page.
+- **Date:** 2026-11-08
+

@@ -1,14 +1,16 @@
 "use client";
 
+import { SearchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
-import { AnchorLink } from "@/components/shared/anchor-link";
 import { Wordmark } from "@/components/shared/wordmark";
-import { Bag } from "@/features/cart/components/bag";
+import { CartDrawer } from "@/features/cart/components/cart-drawer";
+import { useCartStore } from "@/features/cart/store/cart-store";
 import { LocaleSwitch } from "@/features/navigation/components/locale-switch";
 import { MobileMenu } from "@/features/navigation/components/mobile-menu";
 import { primaryNav } from "@/features/navigation/config";
+import { Link } from "@/i18n/navigation";
 import { ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 
 const SOLID_AFTER = 80;
@@ -39,6 +41,17 @@ export function SiteHeader() {
     return () => trigger.kill();
   });
 
+  // Adding from far down the page: bring the header back so the new count is visible.
+  useEffect(
+    () =>
+      useCartStore.subscribe((state, previous) => {
+        if (state.announcement !== previous.announcement && state.announcement?.kind === "added") {
+          if (header.current) header.current.dataset.hidden = "false";
+        }
+      }),
+    [],
+  );
+
   return (
     <header
       ref={header}
@@ -47,20 +60,20 @@ export function SiteHeader() {
       className="fixed inset-x-0 top-0 z-40 border-b border-transparent transition-[transform,background-color,border-color] duration-300 ease-out-soft data-[hidden=true]:-translate-y-full data-[solid=true]:border-border data-[solid=true]:bg-background/90"
     >
       <div className="flex h-16 items-center justify-between gap-6 px-page">
-        <AnchorLink
-          href="#top"
+        <Link
+          href="/"
           className="inline-flex h-11 items-center"
           aria-label={t("Common.brandHome")}
           data-intro-el="header"
         >
           <Wordmark className="text-xl" />
-        </AnchorLink>
+        </Link>
 
         <nav aria-label={t("Nav.primary")} className="hidden lg:block" data-intro-el="header">
           <ul className="flex items-center gap-10">
             {primaryNav.map((item) => (
               <li key={item.href}>
-                <AnchorLink
+                <Link
                   href={item.href}
                   className="group inline-flex h-11 items-center gap-2 type-label"
                 >
@@ -73,15 +86,22 @@ export function SiteHeader() {
                   <span className="relative after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 group-hover:after:scale-x-100 rtl:after:origin-right">
                     {t(`Nav.${item.labelKey}`)}
                   </span>
-                </AnchorLink>
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
 
         <div className="flex items-center gap-1" data-intro-el="header">
+          <Link
+            href="/search"
+            aria-label={t("Search.open")}
+            className="inline-flex size-11 items-center justify-center transition-colors hover:text-accent"
+          >
+            <SearchIcon aria-hidden="true" strokeWidth={1.5} className="size-4" />
+          </Link>
           <LocaleSwitch className="hidden px-3 lg:inline-flex" />
-          <Bag />
+          <CartDrawer />
           <MobileMenu className="lg:hidden" />
         </div>
       </div>

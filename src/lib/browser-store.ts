@@ -14,8 +14,12 @@ import type { StateStorage } from "zustand/middleware";
 export const storageKeys = {
   /** Intro seen flag → returning visitors get the quick intro (MOTION_SYSTEM.md §1). */
   intro: "nova.intro.v1",
-  /** Milestone 1 bag (zustand persist envelope). */
+  /** Legacy milestone-1 bag — read once, migrated into `cart`, then removed. */
   bag: "nova.bag.v1",
+  /** Cart: variant IDs + quantities + coupon code (zustand persist envelope). */
+  cart: "nova.cart.v2",
+  /** Wishlist: product IDs (+ colour) (zustand persist envelope). */
+  wishlist: "nova.wishlist.v1",
 } as const;
 
 export type StorageKey = (typeof storageKeys)[keyof typeof storageKeys];

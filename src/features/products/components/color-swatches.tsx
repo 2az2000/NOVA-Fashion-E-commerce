@@ -1,9 +1,16 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import type { ColorwayId, ProductColor } from "@/types/commerce";
+import { useFormatter, useTranslations } from "next-intl";
 
-/** Toggle-button swatches (24px targets, 16px chips). Selected = cyan outline + aria-pressed. */
+import { cn } from "@/lib/utils";
+import type { ProductColor } from "@/types/catalog";
+
+const MAX_VISIBLE = 5;
+
+/**
+ * Toggle-button swatches (28px targets, 16px chips), max five then "+N" (DESIGN.md §9).
+ * Selected = accent outline + aria-pressed. Swatch colours are catalogue data, not tokens.
+ */
 export function ColorSwatches({
   colors,
   selected,
@@ -12,42 +19,53 @@ export function ColorSwatches({
   className,
 }: {
   colors: ProductColor[];
-  selected: ColorwayId;
-  onSelect: (id: ColorwayId) => void;
+  selected: string;
+  onSelect: (id: string) => void;
   productName: string;
   className?: string;
 }) {
+  const t = useTranslations("Product");
+  const format = useFormatter();
+  const visible = colors.slice(0, MAX_VISIBLE);
+  const hidden = colors.length - visible.length;
+  if (colors.length < 2) return null;
+
   return (
     <ul
       className={cn("relative z-20 flex items-center gap-1", className)}
-      aria-label={`${productName} colours`}
+      aria-label={t("colorsLabel", { name: productName })}
     >
-      {colors.map((color) => {
+      {visible.map((color) => {
         const active = color.id === selected;
         return (
           <li key={color.id}>
             <button
               type="button"
               aria-pressed={active}
-              aria-label={`Colour: ${color.name}`}
+              aria-label={t("colorLabel", { color: color.name })}
               title={color.name}
               onClick={() => onSelect(color.id)}
               className="group/swatch inline-flex size-7 items-center justify-center"
             >
               <span
                 className={cn(
-                  "size-4 outline outline-1 outline-offset-2 transition-[outline-color] duration-150",
+                  "size-4 outline outline-offset-2 transition-[outline-color] duration-150",
                   active
                     ? "outline-accent"
                     : "outline-border-strong group-hover/swatch:outline-foreground",
                 )}
-                // Swatch colour is catalogue data, not a design token.
-                style={{ backgroundColor: color.swatchHex }}
+                style={{ backgroundColor: color.hex }}
               />
             </button>
           </li>
         );
       })}
+      {hidden > 0 ? (
+        <li className="type-micro text-muted-foreground">
+          <span aria-hidden="true">{t("moreColors", { count: format.number(hidden) })}</span>
+          <span className="sr-only">{t("moreColorsLabel", { count: hidden })}</span>
+        </li>
+      ) : null}
     </ul>
   );
 }

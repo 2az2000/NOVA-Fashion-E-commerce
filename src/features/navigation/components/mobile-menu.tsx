@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { AnchorLink } from "@/components/shared/anchor-link";
 import { TechLabel } from "@/components/shared/tech-label";
 import { Wordmark } from "@/components/shared/wordmark";
 import { Button } from "@/components/ui/button";
@@ -15,6 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { siteConfig } from "@/config/site";
+import { Link } from "@/i18n/navigation";
 
 import { primaryNav } from "../config";
 import { LocaleSwitch } from "./locale-switch";
@@ -42,9 +42,9 @@ export function MobileMenu({ className }: { className?: string }) {
           <ul className="space-y-2">
             {primaryNav.map((item) => (
               <li key={item.href} className="border-b border-border pb-2">
-                <AnchorLink
+                <Link
                   href={item.href}
-                  onNavigate={() => setOpen(false)}
+                  onClick={() => setOpen(false)}
                   className="group flex items-baseline justify-between gap-4 py-2"
                 >
                   <span className="type-display-lg transition-colors group-hover:text-accent">
@@ -53,7 +53,7 @@ export function MobileMenu({ className }: { className?: string }) {
                   <span aria-hidden="true" className="type-label text-muted-foreground">
                     {item.index}
                   </span>
-                </AnchorLink>
+                </Link>
               </li>
             ))}
           </ul>

@@ -22,6 +22,7 @@ export interface HeroCanvasProps {
   interactive: boolean;
   model: GarmentModelId;
   colorway: ColorwayId;
+  mirrored: boolean;
   hotspotRef?: RefObject<HTMLElement | null>;
   onHoverChange?: (hovered: boolean) => void;
   onSelect?: () => void;
@@ -42,6 +43,7 @@ export function HeroCanvas({
   interactive,
   model,
   colorway,
+  mirrored,
   hotspotRef,
   onHoverChange,
   onSelect,
@@ -86,6 +88,7 @@ export function HeroCanvas({
           settings={settings}
           model={model}
           colorway={colorway}
+          mirrored={mirrored}
           interactive={interactive}
           hotspotRef={hotspotRef}
           onHoverChange={onHoverChange}

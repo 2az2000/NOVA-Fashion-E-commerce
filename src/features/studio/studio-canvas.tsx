@@ -191,6 +191,7 @@ export function StudioCanvas({ shotId }: { shotId: string }) {
             settings={qualitySettings.high}
             model="parka"
             colorway="void"
+            mirrored={false}
             interactive={false}
           />
         ) : (

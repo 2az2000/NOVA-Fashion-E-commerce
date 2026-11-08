@@ -13,11 +13,14 @@ const INTRO_DISTANCE_FACTOR = 1.45;
 const SCROLL_DISTANCE_FACTOR = 0.46;
 
 /** Intro dolly, pointer parallax and scroll push-in (MOTION.md §8, MOTION_SYSTEM.md §1–2). */
-export function CameraRig({ parallax }: { parallax: boolean }) {
+export function CameraRig({ parallax, mirrored }: { parallax: boolean; mirrored: boolean }) {
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
-  const layout = useMemo(() => computeStageLayout(width / height), [width, height]);
+  const layout = useMemo(
+    () => computeStageLayout(width / height, { mirrored }),
+    [width, height, mirrored],
+  );
   const look = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {

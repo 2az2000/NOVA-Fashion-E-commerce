@@ -1,104 +1,152 @@
 "use client";
 
-import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { FrameCorners } from "@/components/shared/frame-corners";
-import { formatMoney } from "@/lib/format";
-import type { ColorwayId, Product } from "@/types/commerce";
+import { Badge } from "@/components/shared/badge";
+import { MediaImage } from "@/components/shared/media-image";
+import { Price } from "@/components/shared/price";
+import { Button } from "@/components/ui/button";
+import { useCartStore } from "@/features/cart/store/cart-store";
+import { defaultColorId, getQuickAddVariant } from "@/features/catalog/lib/availability";
+import { getProductBadges, type ProductBadge } from "@/features/catalog/lib/badges";
+import { cardImages } from "@/features/catalog/lib/gallery";
+import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
+import { Link } from "@/i18n/navigation";
+import type { Product } from "@/types/catalog";
 
 import { usePreviewStore } from "../store/preview-store";
-
 import { ColorSwatches } from "./color-swatches";
 
-const SIZES = "(min-width: 1024px) 22vw, (min-width: 768px) 45vw, 50vw";
+export const CARD_SIZES = "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 50vw";
 
 /**
- * Specimen card (DESIGN.md §6). The product name is a button stretched over the card
- * (one accessible trigger); swatches sit above it. Hover (pointer only) wipes in the back view
- * behind a scan line; touch users reach every view via swatches and the preview dialog.
+ * Commerce product card (DESIGN.md §9). The name is a link stretched over the card (one primary
+ * target → the product page); wishlist, swatches, quick view and quick add sit above it. Hover
+ * (pointer devices) wipes in the back view behind a scan line. Actions live below the image so
+ * the placeholder "photography pending" stamp is never covered.
  */
-export function ProductCard({ product }: { product: Product }) {
-  const open = usePreviewStore((state) => state.open);
-  const [colorId, setColorId] = useState<ColorwayId>(product.colors[0]?.id ?? "void");
-  const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
-  if (!color) return null;
+export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product; sizes?: string }) {
+  const t = useTranslations("Product");
+  const tCategory = useTranslations("Categories");
+  const openPreview = usePreviewStore((state) => state.open);
+  const add = useCartStore((state) => state.add);
+  const [colorId, setColorId] = useState(() => defaultColorId(product) ?? "");
+  const [added, setAdded] = useState(false);
 
-  const front = color.media.find((m) => m.view === "front") ?? color.media[0];
-  const back = color.media.find((m) => m.view === "back");
+  const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
+  const { primary, secondary } = cardImages(product, colorId);
+  const badges = getProductBadges(product);
+  const quickAdd = getQuickAddVariant(product, colorId);
+  const href = {
+    pathname: `/product/${product.slug}`,
+    query: colorId && colorId !== product.colors[0]?.id ? { color: colorId } : {},
+  };
 
   return (
-    <article className="group/frame relative flex flex-col gap-4">
-      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
-        {front ? (
-          <Image
-            src={front.src}
-            alt={front.alt}
-            fill
-            sizes={SIZES}
-            quality={80}
-            className="object-cover transition-transform duration-700 ease-out-expo group-hover/frame:scale-[1.03]"
+    <article className="group/card relative flex flex-col gap-3">
+      <div className="relative aspect-[4/5] overflow-hidden bg-panel">
+        {primary ? (
+          <MediaImage
+            image={primary}
+            tint={color?.hex}
+            sizes={sizes}
+            className="transition-transform duration-700 ease-out-expo group-hover/card:scale-[1.02]"
           />
         ) : null}
-        {back ? (
-          <>
-            <Image
-              src={back.src}
-              alt=""
-              fill
-              sizes={SIZES}
-              quality={80}
-              className="object-cover transition-[clip-path] duration-700 ease-out-expo [clip-path:inset(0_0_100%_0)] group-hover/frame:[clip-path:inset(0_0_0%_0)]"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-px bg-accent opacity-0 shadow-[0_0_12px_var(--nv-cyan)] transition-[top,opacity] duration-700 ease-out-expo group-hover/frame:top-full group-hover/frame:opacity-100"
-            />
-          </>
-        ) : null}
-        <FrameCorners className="m-3" />
-        <span aria-hidden="true" className="absolute start-4 top-4 z-10 type-label text-foreground">
-          {product.code}
-        </span>
-        {product.isConcept ? (
-          <span className="absolute end-3 bottom-3 z-10 type-micro text-muted-foreground md:end-4 md:top-4 md:bottom-auto">
-            Concept render
-          </span>
+        {secondary ? (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 transition-[clip-path] duration-700 ease-out-expo [clip-path:inset(0_0_100%_0)] [@media(hover:hover)]:group-hover/card:[clip-path:inset(0_0_0%_0)]"
+          >
+            <MediaImage image={secondary} tint={color?.hex} sizes={sizes} />
+          </div>
         ) : null}
         <span
           aria-hidden="true"
-          className="absolute start-4 bottom-4 z-10 translate-y-2 type-label text-foreground opacity-0 transition-[opacity,transform] duration-300 ease-out-soft group-focus-within/frame:translate-y-0 group-focus-within/frame:opacity-100 group-hover/frame:translate-y-0 group-hover/frame:opacity-100"
-        >
-          View product +
-        </span>
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-accent opacity-0 transition-[top,opacity] duration-700 ease-out-expo [@media(hover:hover)]:group-hover/card:top-full [@media(hover:hover)]:group-hover/card:opacity-100"
+        />
+        {badges.length > 0 ? (
+          <div className="absolute start-3 top-3 z-20 flex flex-wrap gap-1">
+            {badges.map((badge) => (
+              <ProductBadgeLabel key={badge.kind} badge={badge} />
+            ))}
+          </div>
+        ) : null}
+        <WishlistButton
+          productId={product.id}
+          productName={product.name}
+          colorId={colorId}
+          className="absolute end-1 top-1 z-30"
+        />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="type-product">
-            <button
-              type="button"
-              onClick={() => open(product.slug, colorId)}
-              className="text-start outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+            <Link
+              href={href}
+              className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
             >
-              <span className="sr-only">View product: </span>
               {product.name}
-            </button>
+            </Link>
           </h3>
-          <p className="shrink-0 type-label tabular-nums">{formatMoney(product.price)}</p>
+          <Price
+            price={product.price}
+            compareAt={product.compareAtPrice}
+            size="sm"
+            className="shrink-0 justify-end"
+          />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="type-label text-muted-foreground">
-            {product.category} <span aria-hidden="true">/</span> {color.name}
-          </p>
+        <p className="type-label text-muted-foreground">
+          {tCategory(product.category)} <span aria-hidden="true">/</span> {color?.name}
+        </p>
+        <div className="relative z-20 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
           <ColorSwatches
             colors={product.colors}
             selected={colorId}
-            onSelect={setColorId}
+            onSelect={(id) => {
+              setColorId(id);
+              setAdded(false);
+            }}
             productName={product.name}
           />
+          <div className="ms-auto flex items-center gap-1">
+            <Button
+              variant="link"
+              size="inline"
+              aria-label={t("quickViewLabel", { name: product.name })}
+              onClick={() => openPreview(product.slug, colorId)}
+            >
+              {t("quickView")}
+            </Button>
+            {quickAdd ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={t("quickAddLabel", { name: product.name, color: color?.name ?? "" })}
+                onClick={() => setAdded(add(product, quickAdd))}
+              >
+                {added ? t("added") : t("quickAdd")}
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
     </article>
   );
+}
+
+export function ProductBadgeLabel({ badge }: { badge: ProductBadge }) {
+  const t = useTranslations("Badges");
+  switch (badge.kind) {
+    case "sale":
+      return <Badge tone="sale">{t("sale", { percent: badge.percent })}</Badge>;
+    case "soldOut":
+      return <Badge tone="soldOut">{t("soldOut")}</Badge>;
+    case "new":
+      return <Badge tone="new">{t("new")}</Badge>;
+    case "lowStock":
+      return <Badge tone="lowStock">{t("lowStock")}</Badge>;
+  }
 }

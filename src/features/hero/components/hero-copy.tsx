@@ -1,6 +1,9 @@
-import { AnchorLink } from "@/components/shared/anchor-link";
+import { useTranslations } from "next-intl";
+
 import { TechLabel } from "@/components/shared/tech-label";
 import { ButtonArrow, buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import type { Collection } from "@/types/catalog";
 import type { HeroContent } from "@/types/content";
 
 import { InspectButton } from "./inspect-button";
@@ -10,8 +13,10 @@ import { InspectButton } from "./inspect-button";
  * choreographed by the intro; without JS or with reduced motion they are simply visible.
  * Layout: kicker + readouts top; headline bottom-start; support + CTAs bottom-end.
  */
-export function HeroCopy({ hero }: { hero: HeroContent }) {
+export function HeroCopy({ hero, collection }: { hero: HeroContent; collection: Collection }) {
   const { product } = hero;
+  const t = useTranslations("Hero");
+  const tCategory = useTranslations("Categories");
   return (
     <div className="pointer-events-none flex h-full flex-col justify-between px-page pt-[calc(var(--nv-header-h)+1.25rem)] pb-6 lg:pb-10">
       <div className="flex items-start justify-between gap-6">
@@ -21,17 +26,14 @@ export function HeroCopy({ hero }: { hero: HeroContent }) {
         <ul aria-hidden="true" className="hidden flex-col items-end gap-2 md:flex">
           <li data-intro-el="readout">
             <TechLabel dot tone="foreground">
-              Scan — {product.code}
+              {t("scan", { code: product.code })}
             </TechLabel>
           </li>
           <li data-intro-el="readout">
-            <TechLabel>Class — {product.category}</TechLabel>
+            <TechLabel>{t("class", { category: tCategory(product.category) })}</TechLabel>
           </li>
           <li data-intro-el="readout">
-            <TechLabel>Object — 001 / 004</TechLabel>
-          </li>
-          <li data-intro-el="readout">
-            <TechLabel tone="subtle">Render — real-time</TechLabel>
+            <TechLabel tone="subtle">{t("render")}</TechLabel>
           </li>
         </ul>
       </div>
@@ -60,10 +62,17 @@ export function HeroCopy({ hero }: { hero: HeroContent }) {
             {hero.support}
           </p>
           <div data-intro-el="lockup" className="flex flex-wrap gap-2">
-            <AnchorLink href="#collection" className={buttonVariants({ variant: "signal" })}>
-              Enter Chapter 01 <ButtonArrow direction="down" />
-            </AnchorLink>
-            <InspectButton slug={product.slug} code={product.code} />
+            <Link
+              href={`/collections/${collection.slug}`}
+              className={buttonVariants({ variant: "signal" })}
+            >
+              {t("shopCollection", { collection: collection.name })} <ButtonArrow />
+            </Link>
+            <InspectButton
+              slug={product.slug}
+              code={product.code}
+              colorId={product.colors[0]?.id ?? "void"}
+            />
           </div>
         </div>
       </div>

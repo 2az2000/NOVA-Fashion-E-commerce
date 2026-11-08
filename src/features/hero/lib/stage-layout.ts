@@ -2,7 +2,8 @@
  * Responsive framing of the hero stage (docs/RESPONSIVE_STRATEGY.md → hero composition).
  * Pure maths so it can be unit tested and shared by the camera rig, the stage and the studio.
  *
- * Landscape: garment centre-right (~64% across), ~60% of viewport height.
+ * Landscape: garment centre-right (~64% across), ~60% of viewport height — mirrored to centre-left
+ * in RTL so the headline keeps the start side (docs/I18N.md §3).
  * Portrait: garment centred in the upper part, sleeves may crop at the edges (editorial crop).
  */
 export const HERO_FOV = 30;
@@ -18,7 +19,10 @@ export interface StageLayout {
   portrait: boolean;
 }
 
-export function computeStageLayout(aspect: number, fovDeg = HERO_FOV): StageLayout {
+export function computeStageLayout(
+  aspect: number,
+  { fovDeg = HERO_FOV, mirrored = false }: { fovDeg?: number; mirrored?: boolean } = {},
+): StageLayout {
   const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 16 / 9;
   const tanHalf = Math.tan((fovDeg * Math.PI) / 360);
   const portrait = safeAspect < 0.9;
@@ -32,7 +36,7 @@ export function computeStageLayout(aspect: number, fovDeg = HERO_FOV): StageLayo
 
   return {
     distance,
-    stageX: portrait ? 0 : Math.min(halfWidth * 0.28, 1.6),
+    stageX: portrait ? 0 : Math.min(halfWidth * 0.28, 1.6) * (mirrored ? -1 : 1),
     stageY: portrait ? halfHeight * 0.2 : 0.05,
     halfWidth,
     halfHeight,

@@ -1,50 +1,51 @@
-import type { CampaignDto, CollectionDto, HeroDto } from "@/data/schemas/content-dto";
+import type { Locale } from "@/config/i18n";
 import type { CampaignRecord, HeroCopy } from "@/data/repositories/types";
-import type { Collection } from "@/types/content";
+import type { BrandStoryDto, CampaignDto, HeroDto } from "@/data/schemas/content-dto";
+import type { BrandStory } from "@/types/content";
 
-import { mapMedia } from "./product-mapper";
+import { mapImage, resolve } from "./catalog-mapper";
 
-export function mapHero(dto: HeroDto): HeroCopy {
+export function mapHero(dto: HeroDto, locale: Locale): HeroCopy {
   return {
-    kicker: dto.kicker,
-    headline: dto.headline,
-    support: dto.support,
+    kicker: resolve(dto.kicker, locale),
+    headline: [resolve(dto.headline[0], locale), resolve(dto.headline[1], locale)],
+    support: resolve(dto.support, locale),
     productSlug: dto.product_handle,
+    collectionSlug: dto.collection_handle,
   };
 }
 
-export function mapCollection(dto: CollectionDto): Collection {
+export function mapCampaign(dto: CampaignDto, locale: Locale): CampaignRecord {
   return {
-    slug: dto.handle,
-    chapter: dto.chapter,
-    title: dto.title,
-    season: dto.season,
-    statement: dto.statement,
-    description: dto.description,
-    keyMedia: mapMedia(dto.key_media),
-    detailMedia: mapMedia(dto.detail_media),
-    specs: dto.specs.map((spec) => ({ label: spec.key, value: spec.value })),
-  };
-}
-
-export function mapCampaign(dto: CampaignDto): CampaignRecord {
-  return {
-    title: dto.title,
-    kicker: dto.kicker,
-    statement: dto.statement,
+    title: resolve(dto.title, locale),
+    kicker: resolve(dto.kicker, locale),
+    statement: resolve(dto.statement, locale),
     looks: dto.looks.map((look) => ({
       id: look.id,
       index: look.index,
-      title: look.title,
-      caption: look.caption,
-      media: mapMedia(look.media),
+      title: resolve(look.title, locale),
+      caption: resolve(look.caption, locale),
+      media: mapImage(look.media, locale),
       productSlugs: look.product_handles,
     })),
     film: {
-      title: dto.film.title,
-      poster: mapMedia(dto.film.poster),
+      title: resolve(dto.film.title, locale),
+      poster: mapImage(dto.film.poster, locale),
       src: dto.film.src,
       durationLabel: dto.film.duration_label,
     },
+  };
+}
+
+export function mapBrandStory(dto: BrandStoryDto, locale: Locale): BrandStory {
+  return {
+    kicker: resolve(dto.kicker, locale),
+    title: resolve(dto.title, locale),
+    paragraphs: dto.paragraphs.map((paragraph) => resolve(paragraph, locale)),
+    principles: dto.principles.map((principle) => ({
+      title: resolve(principle.title, locale),
+      body: resolve(principle.body, locale),
+    })),
+    image: mapImage(dto.image, locale),
   };
 }

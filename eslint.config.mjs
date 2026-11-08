@@ -24,7 +24,7 @@ const NAVIGATION_RULES = [
 ];
 const MOCK_PATTERN = {
   group: ["@/data/mock", "@/data/mock/*"],
-  message: "UI must not import mock data. Use repositories via @/data/homepage.",
+  message: "UI must not import mock data. Use services (src/services) over repositories.",
 };
 const THREE_PATTERN = {
   group: ["three", "three/*", "@react-three/*"],

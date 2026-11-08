@@ -9,7 +9,15 @@ test.describe("homepage", () => {
   test("renders the hero lockup and every section", async ({ page }) => {
     await page.goto("/en?intro=0");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Beyond the\s*Ordinary\./i);
-    for (const name of ["Null Space", "Specimens", "Signal"]) {
+    for (const name of [
+      "New arrivals",
+      "Null Space",
+      "Best sellers",
+      "Shop by category",
+      "Signal",
+      "Garments as instruments.",
+      "Be first in the hall",
+    ]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
     }
     await expect(page.getByRole("contentinfo")).toBeAttached();
@@ -50,12 +58,15 @@ test.describe("homepage", () => {
 
   test("adding to bag updates the count and the bag sheet", async ({ page }) => {
     await page.goto("/en?intro=0");
-    await page.getByRole("button", { name: /View product: Monolith Hoodie/ }).click();
     const dialog = page.getByRole("dialog", { name: "Monolith Hoodie" });
-    const add = dialog.getByRole("button", { name: /add to bag/i });
-    await expect(add).toBeDisabled();
+    // The card is server-rendered: retry until hydration has attached the handler.
+    await expect(async () => {
+      await page.getByRole("button", { name: "Quick view: Monolith Hoodie" }).first().click();
+      await expect(dialog).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await expect(dialog.getByRole("button", { name: /select a size/i })).toBeDisabled();
     await dialog.getByText("M", { exact: true }).click();
-    await add.click();
+    await dialog.getByRole("button", { name: /add to bag/i }).click();
     await dialog.getByRole("button", { name: /view bag/i }).click();
     const bag = page.getByRole("dialog", { name: /bag/i });
     await expect(bag).toContainText("Monolith Hoodie");

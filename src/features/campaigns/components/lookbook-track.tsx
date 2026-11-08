@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FocusEvent, useRef } from "react";
 
 import { FrameCorners } from "@/components/shared/frame-corners";
+import { MediaImage } from "@/components/shared/media-image";
 import { TechLabel } from "@/components/shared/tech-label";
 import { usePreviewStore } from "@/features/products/store/preview-store";
-import { padIndex } from "@/lib/format";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 import { getLenis } from "@/lib/motion/scroll";
 import type { Campaign } from "@/types/content";
@@ -16,6 +16,7 @@ const DESKTOP_MOTION = "(min-width: 64rem) and (prefers-reduced-motion: no-prefe
 /**
  * Film-strip lookbook (MOTION_SYSTEM.md §3). Desktop + motion: sticky stage, vertical scroll
  * scrubs the strip horizontally. Otherwise: native horizontal scroll-snap (no scroll-jacking).
+ * RTL (audit D4): the strip overflows to the inline start (left), so it travels the other way.
  */
 export function LookbookTrack({ campaign }: { campaign: Campaign }) {
   const wrapper = useRef<HTMLDivElement>(null);
@@ -23,6 +24,10 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
   const ghost = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
   const openPreview = usePreviewStore((state) => state.open);
+  const t = useTranslations("Lookbook");
+  const tMedia = useTranslations("Media");
+  const format = useFormatter();
+  const pad = (value: number) => format.number(value, { minimumIntegerDigits: 2 });
   const total = campaign.looks.length;
 
   useGSAP(
@@ -33,6 +38,8 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
         const strip = track.current;
         if (!wrap || !strip) return;
         const distance = () => Math.max(0, strip.scrollWidth - window.innerWidth);
+        // +1 in LTR (travel left), -1 in RTL (travel right).
+        const sign = getComputedStyle(strip).direction === "rtl" ? -1 : 1;
         const setHeight = () => {
           wrap.style.height = `${distance() + window.innerHeight}px`;
         };
@@ -47,7 +54,7 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
           invalidateOnRefresh: true,
         };
         gsap.to(strip, {
-          x: () => -distance(),
+          x: () => -distance() * sign,
           ease: "none",
           scrollTrigger: {
             ...scrollTrigger,
@@ -57,12 +64,16 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
                 total,
                 Math.max(1, Math.round(self.progress * (total - 1)) + 1),
               );
-              counter.current.textContent = padIndex(index);
+              counter.current.textContent = pad(index);
             },
           },
         });
         if (ghost.current) {
-          gsap.to(ghost.current, { x: () => -distance() * 0.35, ease: "none", scrollTrigger });
+          gsap.to(ghost.current, {
+            x: () => -distance() * 0.35 * sign,
+            ease: "none",
+            scrollTrigger,
+          });
         }
 
         return () => {
@@ -80,8 +91,15 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
     if (!window.matchMedia(DESKTOP_MOTION).matches || !wrapper.current) return;
     const item = (event.target as HTMLElement).closest("li[data-frame]") as HTMLElement | null;
     if (!item) return;
-    const max = Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth);
-    const offset = Math.min(max, Math.max(0, item.offsetLeft - window.innerWidth * 0.1));
+    const strip = track.current;
+    if (!strip) return;
+    const max = Math.max(0, strip.scrollWidth - window.innerWidth);
+    // Distance of the frame from the inline start of the strip (left in LTR, right in RTL).
+    const fromStart =
+      getComputedStyle(strip).direction === "rtl"
+        ? strip.offsetWidth - (item.offsetLeft + item.offsetWidth)
+        : item.offsetLeft;
+    const offset = Math.min(max, Math.max(0, fromStart - window.innerWidth * 0.1));
     const top = wrapper.current.getBoundingClientRect().top + window.scrollY + offset;
     const lenis = getLenis();
     if (lenis) lenis.scrollTo(top, { immediate: true });
@@ -100,9 +118,9 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
         </div>
 
         <div className="relative z-10 flex items-baseline justify-between gap-6 px-page">
-          <TechLabel index="Ø3">{campaign.kicker}</TechLabel>
+          <TechLabel index="Ø5">{campaign.kicker}</TechLabel>
           <TechLabel tone="foreground" aria-hidden="true">
-            Frame <span ref={counter}>01</span> / {padIndex(total)}
+            {t("frame")} <span ref={counter}>{pad(1)}</span> / {pad(total)}
           </TechLabel>
         </div>
 
@@ -110,7 +128,7 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
           ref={track}
           onFocus={onFocus}
           className="relative z-10 flex snap-x snap-mandatory [scrollbar-width:thin] gap-[var(--nv-gutter)] overflow-x-auto px-page pb-4 lg:snap-none lg:overflow-visible lg:pb-0"
-          aria-label={`${campaign.title} — ${total} looks`}
+          aria-label={t("looksLabel", { title: campaign.title, count: total })}
         >
           <li className="flex w-[78vw] shrink-0 snap-start flex-col justify-end gap-6 sm:w-[48vw] lg:w-[30vw]">
             <h2 id="lookbook-title" className="type-display-xl">
@@ -120,7 +138,7 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
               {campaign.statement}
             </p>
             <TechLabel tone="subtle" className="hidden lg:inline-flex">
-              Scroll to advance the strip
+              {t("scrollHint")}
             </TechLabel>
           </li>
 
@@ -132,27 +150,24 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
             >
               <figure className="flex flex-col gap-4">
                 <div className="group/frame relative aspect-[3/4] overflow-hidden bg-surface">
-                  <Image
-                    src={look.media.src}
-                    alt={look.media.alt}
-                    fill
+                  <MediaImage
+                    image={look.media}
                     sizes="(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 78vw"
-                    quality={80}
-                    className="object-cover"
+                    showConceptLabel={false}
                   />
                   <FrameCorners className="m-3" />
                   <span aria-hidden="true" className="absolute start-4 top-4 z-10 type-label">
-                    {padIndex(look.index)} / {padIndex(total)}
+                    {pad(look.index)} / {pad(total)}
                   </span>
                   {look.media.isConcept ? (
                     <span className="absolute end-4 top-4 z-10 type-micro text-muted-foreground">
-                      Concept render
+                      {tMedia("concept")}
                     </span>
                   ) : null}
                 </div>
                 <figcaption className="flex flex-col gap-2">
                   <p className="type-product">
-                    <span className="sr-only">Look {look.index}: </span>
+                    <span className="sr-only">{t("lookLabel", { index: look.index })}</span>
                     {look.title}
                   </p>
                   <p className="text-muted-foreground">{look.caption}</p>
@@ -164,7 +179,7 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
                           onClick={() => openPreview(product.slug)}
                           className="inline-flex h-11 items-center gap-2 type-label text-foreground transition-colors hover:text-accent"
                         >
-                          <span aria-hidden="true" className="text-subtle-foreground">
+                          <span aria-hidden="true" dir="ltr" className="text-subtle-foreground">
                             {product.code}
                           </span>
                           {product.name} <span aria-hidden="true">+</span>
@@ -191,13 +206,15 @@ export function LookbookTrack({ campaign }: { campaign: Campaign }) {
 
 function FilmSlot({ campaign }: { campaign: Campaign }) {
   const { film } = campaign;
+  const t = useTranslations("Lookbook");
+  const tMedia = useTranslations("Media");
   return (
     <figure className="flex flex-col gap-4">
       <div className="group/frame relative aspect-video overflow-hidden bg-surface">
         {film.src ? (
           <video
             src={film.src}
-            poster={film.poster.src}
+            poster={film.poster.url}
             controls
             muted
             playsInline
@@ -205,28 +222,25 @@ function FilmSlot({ campaign }: { campaign: Campaign }) {
             className="size-full object-cover"
           />
         ) : (
-          <Image
-            src={film.poster.src}
-            alt={film.poster.alt}
-            fill
+          <MediaImage
+            image={film.poster}
             sizes="(min-width: 1024px) 56vw, 86vw"
-            quality={80}
-            className="object-cover"
+            showConceptLabel={false}
           />
         )}
         <FrameCorners className="m-4" />
         <span className="absolute start-5 top-5 z-10 inline-flex items-center gap-2 type-label">
-          <span aria-hidden="true" className="size-1.5 bg-accent" /> Film
+          <span aria-hidden="true" className="size-1.5 bg-accent" /> {t("film")}
         </span>
         <span className="absolute end-5 top-5 z-10 type-micro text-muted-foreground">
-          Concept render
+          {tMedia("concept")}
         </span>
       </div>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="type-product">{film.title}</span>
         <TechLabel>
           {film.durationLabel} <span aria-hidden="true">—</span>{" "}
-          {film.src ? "Play" : "In production"}
+          {film.src ? t("play") : t("inProduction")}
         </TechLabel>
       </figcaption>
     </figure>

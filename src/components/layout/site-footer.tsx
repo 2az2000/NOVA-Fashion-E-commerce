@@ -6,8 +6,8 @@ import { Reveal } from "@/components/shared/reveal";
 import { TechLabel } from "@/components/shared/tech-label";
 import { locales } from "@/config/i18n";
 import { siteConfig } from "@/config/site";
-import { NewsletterForm } from "@/features/newsletter/components/newsletter-form";
-import { primaryNav } from "@/features/navigation/config";
+import { categoryNav, primaryNav } from "@/features/navigation/config";
+import { Link } from "@/i18n/navigation";
 
 import { FooterWordmark } from "./footer-wordmark";
 
@@ -28,35 +28,46 @@ export async function SiteFooter() {
   ]);
   const tChapter = await getTranslations("Chapter");
   const tNav = await getTranslations("Nav");
+  const tCategory = await getTranslations("Categories");
   // The signature line is the tagline in the *other* language (a bilingual brand mark).
   const signatureLocale = locale === "fa" ? "en" : "fa";
   return (
     <footer className="relative overflow-clip border-t border-border bg-background pt-section">
       <Reveal className="nv-grid gap-y-16">
-        <div className="col-span-full flex flex-col gap-6 md:col-span-5 lg:col-span-5">
-          <TechLabel index="Ø4" data-reveal="fade">
-            {t("signalList")}
+        <nav aria-label={t("shop")} className="col-span-2 lg:col-span-3" data-reveal="fade">
+          <TechLabel as="p" tone="subtle" className="mb-4">
+            {t("shop")}
           </TechLabel>
-          <p className="max-w-statement type-heading" data-reveal="fade">
-            {t("pitch")}
-          </p>
-          <div data-reveal="fade">
-            <NewsletterForm />
-          </div>
-        </div>
+          <ul className="space-y-1">
+            <li>
+              <Link
+                href="/shop"
+                className="inline-flex h-9 items-center type-label hover:text-accent"
+              >
+                {t("allProducts")}
+              </Link>
+            </li>
+            {categoryNav.map((item) => (
+              <li key={item.category}>
+                <Link
+                  href={item.href}
+                  className="inline-flex h-9 items-center type-label hover:text-accent"
+                >
+                  {tCategory(item.category)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        <nav
-          aria-label={t("nav")}
-          className="col-span-2 md:col-span-1 md:col-start-7 lg:col-span-2 lg:col-start-8"
-          data-reveal="fade"
-        >
+        <nav aria-label={t("nav")} className="col-span-2 lg:col-span-3" data-reveal="fade">
           <TechLabel as="p" tone="subtle" className="mb-4">
             {t("index")}
           </TechLabel>
           <ul className="space-y-1">
             {primaryNav.map((item) => (
               <li key={item.href}>
-                <AnchorLink
+                <Link
                   href={item.href}
                   className="inline-flex h-9 items-center gap-2 type-label hover:text-accent"
                 >
@@ -64,12 +75,12 @@ export async function SiteFooter() {
                     {item.index}
                   </span>
                   {tNav(item.labelKey)}
-                </AnchorLink>
+                </Link>
               </li>
             ))}
             <li>
               <AnchorLink
-                href="#top"
+                href="#main"
                 className="inline-flex h-9 items-center gap-2 type-label hover:text-accent"
               >
                 <span aria-hidden="true" className="text-subtle-foreground">
@@ -81,7 +92,7 @@ export async function SiteFooter() {
           </ul>
         </nav>
 
-        <div className="col-span-2 md:col-span-2 lg:col-span-2" data-reveal="fade">
+        <div className="col-span-2 lg:col-span-2" data-reveal="fade">
           <TechLabel as="p" tone="subtle" className="mb-4">
             {t("social")}
           </TechLabel>

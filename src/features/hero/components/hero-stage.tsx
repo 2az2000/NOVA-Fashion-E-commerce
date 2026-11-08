@@ -1,10 +1,12 @@
 "use client";
 
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { ErrorBoundary } from "@/components/shared/error-boundary";
 import { FrameCorners } from "@/components/shared/frame-corners";
+import { getDirection } from "@/config/i18n";
 import { motion, type IntroMode } from "@/config/motion";
 import { type QualityTier, resolveQualityTier, stepDownTier } from "@/config/quality";
 import { usePreviewStore } from "@/features/products/store/preview-store";
@@ -28,7 +30,7 @@ const TIERS: QualityTier[] = ["high", "medium", "low", "static"];
 const isTier = (value: string | null): value is QualityTier => TIERS.includes(value as QualityTier);
 
 export interface HeroStageProps {
-  product: { slug: string; code: string; name: string; model: GarmentModelId };
+  product: { slug: string; code: string; name: string; model: GarmentModelId; colorId: string };
   poster: ReactNode;
   children: ReactNode;
 }
@@ -62,6 +64,11 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
   const [tierFallback, setTierFallback] = useState<QualityTier | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const openPreview = usePreviewStore((state) => state.open);
+  const t = useTranslations("Hero");
+  const format = useFormatter();
+  const calibrating = (value: number) =>
+    t("calibrating", { value: format.number(value, { minimumIntegerDigits: 2 }) });
+  const mirrored = getDirection(useLocale()) === "rtl";
 
   // 1 — Resolve intro mode + quality tier once, client-side.
   useEffect(() => {
@@ -136,7 +143,7 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
               ease: "none",
               onUpdate: () => {
                 if (loader.current)
-                  loader.current.textContent = `Calibrating ${String(Math.round(progress.value)).padStart(2, "0")}`;
+                  loader.current.textContent = calibrating(Math.round(progress.value));
               },
             })
           : null;
@@ -230,7 +237,7 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [introDone, config]);
 
-  const inspect = () => openPreview(product.slug, "void");
+  const inspect = () => openPreview(product.slug, product.colorId);
   const showSkip = config !== null && config.mode !== "static" && !introDone;
 
   return (
@@ -256,6 +263,7 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
               interactive={introDone}
               model={product.model}
               colorway="void"
+              mirrored={mirrored}
               hotspotRef={hotspot}
               onHoverChange={setHovered}
               onSelect={inspect}
@@ -266,11 +274,7 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
         ) : null}
 
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 hero-scrim" />
-        <p className="sr-only">
-          Scene: an empty black oversized shell parka floats inside a polished chrome ring in a dark
-          concrete hall, rim-lit in cyan and violet, while a thin cyan line scans it from top to
-          bottom.
-        </p>
+        <p className="sr-only">{t("sceneDescription")}</p>
 
         <div ref={copy} className="relative z-10 h-full">
           {children}
@@ -280,14 +284,14 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
           ref={hotspot}
           data-intro-el="hotspot"
           // The 44px frame (not the whole button) is centred on the projected chest point.
-          className="absolute top-[var(--hotspot-y,34%)] left-[var(--hotspot-x,50%)] z-10 w-max -translate-x-[1.375rem] -translate-y-1/2 lg:top-[var(--hotspot-y,42%)] lg:left-[var(--hotspot-x,64%)]"
+          className="absolute top-[var(--hotspot-y,34%)] left-[var(--hotspot-x,50%)] z-10 w-max -translate-x-[1.375rem] -translate-y-1/2 lg:top-[var(--hotspot-y,42%)] lg:left-[var(--hotspot-x,64%)] rtl:lg:left-[var(--hotspot-x,36%)]"
         >
           <button
             type="button"
             onClick={inspect}
             data-active={hovered}
             className="group/hot flex items-center gap-1 text-foreground"
-            aria-label={`Inspect ${product.code} ${product.name}`}
+            aria-label={t("inspectLabel", { code: product.code, name: product.name })}
           >
             <span className="group/frame relative grid size-11 place-items-center">
               <FrameCorners tone="accent" />
@@ -306,8 +310,9 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
               )}
             >
               <span className="min-w-0 py-2 whitespace-nowrap">
-                {product.code} <span className="max-lg:hidden">— {product.name}</span>{" "}
-                <span className="text-accent">Inspect +</span>
+                <span dir="ltr">{product.code}</span>{" "}
+                <span className="max-lg:hidden">— {product.name}</span>{" "}
+                <span className="text-accent">{t("inspectShort")}</span>
               </span>
             </span>
           </button>
@@ -326,7 +331,7 @@ export function HeroStage({ product, poster, children }: HeroStageProps) {
             onClick={skip}
             className="absolute top-[calc(var(--nv-header-h)+1rem)] left-1/2 z-30 inline-flex h-11 -translate-x-1/2 items-center gap-3 border border-border-strong bg-background/60 px-4 type-label text-foreground transition-colors hover:border-foreground"
           >
-            Skip intro <kbd className="type-micro text-muted-foreground">Esc</kbd>
+            {t("skipIntro")} <kbd className="type-micro text-muted-foreground">Esc</kbd>
           </button>
         ) : null}
 

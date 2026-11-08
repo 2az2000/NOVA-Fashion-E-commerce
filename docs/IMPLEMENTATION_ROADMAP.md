@@ -18,10 +18,10 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | 0 Audit | ✅ | Inspect, baseline, classify, snapshot | `EXISTING_PROJECT_AUDIT.md` |
 | 1 Planning & docs | ✅ | PRD, routes/flows, data model, i18n, architecture, decisions D-016…D-022, roadmap, design-system inventory, CLAUDE.md, skills | Docs coherent |
 | 2 Foundation | ✅ | Format pass; fix D1–D3; next-intl + `[locale]` + proxy; studio root layout; tokens (charcoal, forms, badges, fa typography); `browser-store`; `MediaImage` + placeholder art | Home works at `/en` + `/fa`; existing e2e green |
-| 3 Homepage | ⬜ | 10 sections, real CTAs, localised hero, RTL hero composition | Visual review en/fa × 1440/390 |
+| 3 Homepage | ✅ | 10 sections, real CTAs, localised hero, RTL hero composition | Visual review en/fa × 1440/390 |
 | 4 Catalog | 🟡 | Domain model, 30 bilingual products, services, `/shop`, categories, filters/sort/search via URL, collections, search page + overlay | Filters + sort + search combine; unit tests |
 | 5 PDP | ⬜ | Gallery + zoom, variant matrix, stock rules, size guide, related, recently viewed, JSON-LD | Unavailable variants can't be added |
-| 6 Shopping | ⬜ | Cart drawer + page, quotes, coupons, wishlist, checkout, mock orders, success | Persist after refresh; orders created |
+| 6 Shopping | 🟡 | Cart drawer + page, quotes, coupons, wishlist, checkout, mock orders, success | Persist after refresh; orders created |
 | 7 Account & info | ⬜ | Simulated auth, profile, addresses, orders, info pages, error/loading/empty/offline states | All routes resolve in both locales |
 | 8 Quality | ⬜ | Responsive + RTL review, a11y, SEO (sitemap, robots, hreflang), performance budgets, full e2e, build | Acceptance criteria in `PRODUCT_REQUIREMENTS.md` §4 |
 
@@ -35,8 +35,13 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | D11 | ~~Intro restarted when PerformanceMonitor stepped the tier down (mobile)~~ — fixed (tier fallback state separate from intro config) | ✅ |
 | D12 | ~~Skip during the scene wait replayed the intro (headline re-hidden, focus lost)~~ — fixed (D-024) | ✅ |
 | D9 | ~~Footer year hard-coded~~ — fixed (cached `getCurrentYear`) | ✅ |
-| D4 | Lookbook horizontal maths LTR-only | 3 |
-| D6 | Homepage section copy (hero, collection, specimens, lookbook, quick view) still English on `/fa`; chrome is localised | 3 |
+| D4 | ~~Lookbook horizontal maths LTR-only~~ — fixed (scrub and focus maths follow direction) | ✅ |
+| D6 | ~~Homepage copy English on `/fa`~~ — fixed (bilingual content DTOs, all strings in messages) | ✅ |
+| D5 | ~~Nav anchors only work on the homepage~~ — fixed (real routes) | ✅ |
+| D-026 | Unknown `[category]` / `[slug]` return HTTP 200 + `noindex` + localised 404 (PPR) | Accepted |
+| — | Search overlay (`/` key, flow F3) not built; `/search` page works | 8 |
+| — | Product pages (`/product/[slug]`) not built yet: card links 404 until Phase 5 | 5 |
+| — | `/about` (brand story CTA) not built yet | 7 |
 | — | e2e: quick-intro test can time out under heavy parallel WebGL load (passes 10/10 isolated); 4 s failsafe falls back to static by design | 8 |
 | D8 | Zod classic in the client bundle; initial JS 309 KB > 200 KB budget | 2 / 8 |
 | D10 | ~~Prettier drift (46 files)~~ — fixed; `npm run check` green | ✅ |
@@ -48,6 +53,7 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | --- | --- | --- | --- | --- | --- |
 | 2026-11-07 | milestone 1 | 309 KB | 282 KB | 11 KB | `next build`; gzip of chunks referenced by `/` HTML |
 | 2026-11-07 | phase 2b (next-intl) | 317 KB | — | — | same method on `/en` |
+| 2026-11-08 | phase 3/4 (home + shop) | 327 KB | — | — | same method on `/en` |
 
 ## Phase log
 
@@ -59,3 +65,4 @@ Playwright suite. Known issues carried into milestone 2: D1–D10 in the audit.
 | 2026-11-07 | 2 (part 2) | next-intl 4.14.9, `[locale]` root layout + `(store)`, proxy, studio root layout, global 404, browser-store (+6 tests, +1 newsletter), chrome strings in en/fa, language switch, ESLint guardrails, D9 + D12 fixed. check ✓ (50 unit), build ✓, e2e **28 ✓ / 0 ✗** (1 skipped by design) |
 | 2026-11-07 | 2 (part 3) | MediaImage + PlaceholderArt (9 shapes × 6 views, visually reviewed), Price, Badge, form controls, Accordion; `Media`/`Price` messages en/fa. Phase 2 ✅ |
 | 2026-11-07 | 4 (data) | Catalogue domain model, 30 bilingual products / 3 collections / 6 size guides / sample reviews / coupons, validated mock repository, availability/badge/gallery/query/search/filter rules, catalog service, `gilet` placeholder. 81 unit tests. Order change: data before homepage (D-025) |
+| 2026-11-08 | 3 + 4 (UI) + 6 (cart base) | Homepage on the catalogue (10 sections, bilingual, RTL hero + lookbook); `/shop`, `/shop/[category]`, `/collections`, `/collections/[slug]`, `/lookbook`, `/search` with URL filters; variant cart + `quoteCart` + drawer + legacy bag migration; wishlist store; milestone-1 product layer removed. check ✓ (85 unit), build ✓, e2e **53 ✓ / 0 ✗** (2 skipped by design) |

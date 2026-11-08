@@ -29,19 +29,25 @@ changes a component.
 | FrameCorners | `components/shared/frame-corners.tsx` | ✅ | |
 | SectionHeader | `components/shared/section-header.tsx` | ✅ | |
 | Reveal | `components/shared/reveal.tsx` | 🟡 | opacity-only (D1) |
-| AnchorLink | `components/shared/anchor-link.tsx` | 🟡 | home-only anchors until Phase 3 routes (D5) |
+| AnchorLink | `components/shared/anchor-link.tsx` | ✅ | in-page only (footer back-to-top); navigation uses `Link` |
+| PageHeader | `components/shared/page-header.tsx` | ✅ | inner-page h1, clears the fixed header |
 | LocaleSwitch | `features/navigation/components/locale-switch.tsx` | ✅ | real link + query preservation |
 | MediaImage (+ ConceptImage) | `components/shared/media-image.tsx` | ✅ | `placeholder:` URLs → PlaceholderArt; files → next/image with localised "Concept render" label |
 | PlaceholderArt | `components/shared/placeholder-art/*` | ✅ | 9 shapes × 6 views, title-block stamp, tint per variant; review sheet `/studio/placeholders` (dev). Moved from `features/products` so shared UI never imports a feature |
 | Wordmark, ErrorBoundary, InlineScript, SkipLink | `components/shared`, `components/layout` | ✅ | |
 | SiteHeader / MobileMenu | `components/layout`, `features/navigation` | 🟡 | routes, search, wishlist, account, locale switch, full-screen menu |
 | SiteFooter / FooterWordmark | `components/layout` | 🟡 | real link columns, localised |
-| ProductCard | `features/products/components/product-card.tsx` | 🟡 | badges, wishlist, quick add |
-| Quick view | `features/products/components/product-preview-dialog.tsx` | 🟡 | variant model, focus return (D2) |
-| ProductGallery / VariantPicker / SizeGuide | `features/products/components/*` | ⬜ | PDP |
-| Filter rail / sort / active chips | `features/catalog/components/*` | ⬜ | |
-| Category explorer | `features/catalog/components/category-explorer.tsx` | ⬜ | home |
-| Cart drawer / cart page | `features/cart/components/*` | 🟡 | from `Bag` |
+| ProductCard | `features/products/components/product-card.tsx` | ✅ | badges, wishlist, quick view, quick add; actions below the image so the placeholder stamp stays visible |
+| ProductRail | `features/products/components/product-rail.tsx` | ✅ | homepage rails |
+| VariantPicker | `features/products/components/variant-picker.tsx` | ✅ | native radios; sold-out stays focusable |
+| WishlistButton | `features/wishlist/components/wishlist-button.tsx` | ✅ | 44px, `aria-pressed` |
+| Quick view | `features/products/components/product-preview-dialog.tsx` | ✅ | variant model, focus return (D2) |
+| ProductGallery / SizeGuide | `features/products/components/*` | ⬜ | PDP |
+| CatalogView / FilterPanel / FilterSheet / SortSelect | `features/catalog/components/*` | ✅ | facets are real links; results stream |
+| Category explorer | `features/catalog/components/category-explorer.tsx` | ✅ | home |
+| BrandStory / NewsletterSection | `features/content`, `features/newsletter` | ✅ | home |
+| Cart drawer / QuantityStepper | `features/cart/components/*` | ✅ | live server quote, stock clamp, free-shipping progress |
+| Cart page | `features/cart/components/*` | ⬜ | Phase 6 |
 | Checkout steps / order summary | `features/checkout/components/*` | ⬜ | |
-| Hero (stage, copy, poster) | `features/hero/components/*` | ✅ | localisation + RTL composition planned |
-| CollectionShowcase, LookbookTrack | `features/collections`, `features/campaigns` | ✅ | RTL maths for lookbook (D4) |
+| Hero (stage, copy, poster) | `features/hero/components/*` | ✅ | localised; garment mirrors in RTL (`computeStageLayout({ mirrored })`) |
+| CollectionShowcase, LookbookTrack | `features/collections`, `features/campaigns` | ✅ | catalogue data; lookbook RTL (D4) |

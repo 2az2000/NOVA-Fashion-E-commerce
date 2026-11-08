@@ -1,7 +1,7 @@
 import { env } from "@/config/env";
 
 import { createMockCatalogRepository } from "./mock-catalog-repository";
-import { createMockContentRepository, createMockProductRepository } from "./mock-repositories";
+import { createMockContentRepository } from "./mock-repositories";
 import type { Repositories } from "./types";
 
 let instance: Repositories | null = null;
@@ -16,7 +16,6 @@ export function getRepositories(): Repositories {
   switch (env.NOVA_DATA_SOURCE) {
     case "mock":
       instance = {
-        products: createMockProductRepository(),
         content: createMockContentRepository(),
         catalog: createMockCatalogRepository(),
       };

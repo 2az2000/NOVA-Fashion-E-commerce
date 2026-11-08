@@ -1,13 +1,6 @@
 import type { Locale } from "@/config/i18n";
-import type {
-  Collection as CatalogCollection,
-  Coupon,
-  Product as CatalogProduct,
-  Review,
-  SizeGuide,
-} from "@/types/catalog";
-import type { Product } from "@/types/commerce";
-import type { Campaign, Collection, HeroContent, LookbookLook } from "@/types/content";
+import type { Collection, Coupon, Product, Review, SizeGuide } from "@/types/catalog";
+import type { BrandStory, Campaign, HeroContent, LookbookLook } from "@/types/content";
 
 /** Hero copy as stored in the CMS — references its product by slug. */
 export type HeroCopy = Omit<HeroContent, "product"> & { productSlug: string };
@@ -17,16 +10,11 @@ export type CampaignRecord = Omit<Campaign, "looks"> & {
   looks: (Omit<LookbookLook, "products"> & { productSlugs: string[] })[];
 };
 
-export interface ProductRepository {
-  listFeatured(): Promise<Product[]>;
-  getBySlug(slug: string): Promise<Product | null>;
-  listBySlugs(slugs: string[]): Promise<Product[]>;
-}
-
+/** Editorial content (CMS). Every read takes the locale explicitly. */
 export interface ContentRepository {
-  getHero(): Promise<HeroCopy>;
-  getActiveCollection(): Promise<Collection>;
-  getCampaign(): Promise<CampaignRecord>;
+  getHero(locale: Locale): Promise<HeroCopy>;
+  getCampaign(locale: Locale): Promise<CampaignRecord>;
+  getBrandStory(locale: Locale): Promise<BrandStory>;
 }
 
 /**
@@ -36,19 +24,17 @@ export interface ContentRepository {
  */
 export interface CatalogRepository {
   /** All products, including sold-out and non-active ones (services decide visibility). */
-  listProducts(locale: Locale): Promise<CatalogProduct[]>;
-  getProductBySlug(slug: string, locale: Locale): Promise<CatalogProduct | null>;
-  getProductsByIds(ids: string[], locale: Locale): Promise<CatalogProduct[]>;
-  listCollections(locale: Locale): Promise<CatalogCollection[]>;
-  getCollectionBySlug(slug: string, locale: Locale): Promise<CatalogCollection | null>;
+  listProducts(locale: Locale): Promise<Product[]>;
+  getProductBySlug(slug: string, locale: Locale): Promise<Product | null>;
+  getProductsByIds(ids: string[], locale: Locale): Promise<Product[]>;
+  listCollections(locale: Locale): Promise<Collection[]>;
+  getCollectionBySlug(slug: string, locale: Locale): Promise<Collection | null>;
   getSizeGuide(id: string, locale: Locale): Promise<SizeGuide | null>;
   listReviews(productId: string, locale: Locale): Promise<Review[]>;
   getCoupon(code: string): Promise<Coupon | null>;
 }
 
 export interface Repositories {
-  /** Milestone-1 homepage products — retired when the homepage moves to `catalog` (Phase 3). */
-  products: ProductRepository;
   content: ContentRepository;
   catalog: CatalogRepository;
 }

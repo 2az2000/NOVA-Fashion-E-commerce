@@ -12,6 +12,14 @@ describe("computeStageLayout", () => {
     expect(screenX).toBeLessThan(0.72);
   });
 
+  it("mirrors the garment to centre-left in RTL (portrait stays centred)", () => {
+    const ltr = computeStageLayout(1440 / 900);
+    const rtl = computeStageLayout(1440 / 900, { mirrored: true });
+    expect(rtl.stageX).toBeCloseTo(-ltr.stageX);
+    expect(rtl.distance).toBe(ltr.distance);
+    expect(computeStageLayout(390 / 844, { mirrored: true }).stageX).toBe(0);
+  });
+
   it("centres the garment high on portrait screens", () => {
     const layout = computeStageLayout(390 / 844);
     expect(layout.portrait).toBe(true);
