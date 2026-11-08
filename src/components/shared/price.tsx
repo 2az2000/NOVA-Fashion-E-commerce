@@ -30,7 +30,9 @@ export function Price({ price, compareAt, size = "md", className }: PriceProps) 
   return (
     <p
       className={cn(
-        "inline-flex flex-wrap items-baseline gap-x-2 tabular-nums",
+        "inline-flex flex-wrap items-baseline gap-x-2",
+        // Tabular digits align columns; at display sizes they just space Persian numerals apart.
+        size !== "lg" && "tabular-nums",
         SIZE[size],
         className,
       )}

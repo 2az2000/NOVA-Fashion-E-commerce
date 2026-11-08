@@ -27,7 +27,7 @@ class instances, no functions).
 
 ```ts
 // app/page.tsx
-import { getHomepageContent } from "@/data/homepage";
+import { getHomepageContent } from "@/services/home";
 export default async function HomePage() {
   const content = await getHomepageContent(); // "use cache" inside
   return <Hero feature={content.heroProduct} />;

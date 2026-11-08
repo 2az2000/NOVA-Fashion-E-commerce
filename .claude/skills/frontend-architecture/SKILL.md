@@ -22,7 +22,7 @@ future backend integration. Not visual design (→ `creative-art-direction`) or 
 3. **Data.** Need new data? (a) add/extend the domain type in `src/types`, (b) add DTO fields to the
    Zod schema in `src/data/schemas`, (c) map in `src/data/mappers`, (d) expose via a repository
    method in `src/data/repositories/types.ts` + mock implementation, (e) load in the route or in
-   `src/data/homepage.ts` (`"use cache"`). Components never import `src/data/mock`.
+   `src/services/*` (`"use cache"`). Components never import `src/data/mock`.
 4. **State.** Local first. Zustand store only if ≥ 2 distant components need it — file
    `features/<name>/store/<name>-store.ts`, hook `use<Name>Store`, selectors at call sites.
 5. **Types.** Discriminated unions for modes; `unknown` + Zod at boundaries; explicit return types on

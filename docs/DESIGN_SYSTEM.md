@@ -42,7 +42,7 @@ changes a component.
 | VariantPicker | `features/products/components/variant-picker.tsx` | ✅ | native radios; sold-out stays focusable |
 | WishlistButton | `features/wishlist/components/wishlist-button.tsx` | ✅ | 44px, `aria-pressed` |
 | Quick view | `features/products/components/product-preview-dialog.tsx` | ✅ | variant model, focus return (D2) |
-| ProductGallery / SizeGuide | `features/products/components/*` | ⬜ | PDP |
+| ProductGallery / SizeGuideDialog / ProductView / RecentlyViewed | `features/products/components/*` | ✅ | PDP |
 | CatalogView / FilterPanel / FilterSheet / SortSelect | `features/catalog/components/*` | ✅ | facets are real links; results stream |
 | Category explorer | `features/catalog/components/category-explorer.tsx` | ✅ | home |
 | BrandStory / NewsletterSection | `features/content`, `features/newsletter` | ✅ | home |

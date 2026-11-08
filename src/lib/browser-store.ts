@@ -20,6 +20,8 @@ export const storageKeys = {
   cart: "nova.cart.v2",
   /** Wishlist: product IDs (+ colour) (zustand persist envelope). */
   wishlist: "nova.wishlist.v1",
+  /** Recently viewed product IDs, newest first (JSON array). */
+  recent: "nova.recent.v1",
 } as const;
 
 export type StorageKey = (typeof storageKeys)[keyof typeof storageKeys];
