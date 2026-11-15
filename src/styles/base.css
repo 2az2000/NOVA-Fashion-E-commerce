@@ -499,6 +499,12 @@
   text-align: center;
   transform: translateX(calc(var(--tx, 0) * -2rem)) translateZ(-12rem) translateY(-50%);
 
+  /* Desktop: the header sits beside the stage, so the word drops below it instead of
+     crossing its text. */
+  @media (width >= 64rem) {
+    top: calc(var(--print-top) + var(--print-h) * 0.82);
+  }
+
   &:where([data-flow="fold"] *) {
     opacity: 0;
     transform: translateX(calc(3rem * var(--sign))) translateZ(-18rem) translateY(-50%);
