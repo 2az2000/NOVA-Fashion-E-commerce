@@ -34,6 +34,28 @@ Rules:
 - It pauses off-screen and on hidden tabs, and falls back to the static hero if the context is lost.
 - It adds no content and takes no input (`pointer-events: none`).
 
+## The Edit (D-031)
+
+Two restrained effects around the lead photograph; the section is a server component and is
+complete without them. One small client wrapper (`edit-motion.tsx`), maths in
+`features/products/lib/edit-motion.ts` (unit-tested), CSS utilities `edit-*` in `base.css`.
+
+| Effect | How |
+| --- | --- |
+| Staged arrival | When 25% of the photograph is first seen (observer on the fixed-size plate): the photograph settles (opacity 0 → 1, scale 1.02 → 1, 1.2 s, `--ease-out-expo`), then the four cards rise one by one (opacity, 1.5 rem rise, 4° of rotateX, 0.8 s each, 90 ms stagger, starting 0.5 s in). Done after 1.9 s |
+| Depth tilt | A mouse tilts the photograph up to 3.5° (perspective on its wrapper) with a faint light that follows the pointer; damped, written as CSS variables by a rAF loop that sleeps once settled. Touch and pen never tilt; nothing else on the photograph reacts to hover |
+
+Rules:
+
+- CSS transitions toggled by `data-flow` on the section root: `fold` is set before paint, `opening`
+  when seen, then removed with `data-ready="true"`. The markup without JS is the final state.
+- The arrival waits (at most 1.2 s) for the lazy photograph to load, so it never settles in blank.
+- A section already on screen at hydration, reduced motion, or no IntersectionObserver: no arrival;
+  `data-ready` is set at once and nothing is hidden or transformed. Reduced motion also disables
+  the tilt.
+- Nothing loops or moves by itself after the arrival. No parallax. Cards stay flat (no
+  preserve-3d), so clicks are never blocked.
+
 ## Category carousel (D-030)
 
 CSS 3D transforms driven by one small rAF loop in `category-carousel.tsx` (no library, no WebGL).

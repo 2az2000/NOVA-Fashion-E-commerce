@@ -1,6 +1,6 @@
 import type { Locale } from "@/config/i18n";
-import type { CampaignRecord, HeroCopy } from "@/data/repositories/types";
-import type { BrandStoryDto, CampaignDto, HeroDto } from "@/data/schemas/content-dto";
+import type { CampaignRecord, EditRecord, HeroCopy } from "@/data/repositories/types";
+import type { BrandStoryDto, CampaignDto, EditDto, HeroDto } from "@/data/schemas/content-dto";
 import type { BrandStory } from "@/types/content";
 
 import { mapImage, resolve } from "./catalog-mapper";
@@ -40,6 +40,14 @@ export function mapCampaign(dto: CampaignDto, locale: Locale): CampaignRecord {
         y: pin.y,
       })),
     },
+  };
+}
+
+export function mapEdit(dto: EditDto, locale: Locale): EditRecord {
+  return {
+    lookId: dto.look_id,
+    statement: resolve(dto.statement, locale),
+    pieces: dto.pieces.map((piece) => ({ productSlug: piece.product_handle, role: piece.role })),
   };
 }
 

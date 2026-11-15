@@ -261,3 +261,20 @@ add a new one that supersedes it.
 - **Boundary:** the effect frames real product photographs. This extends the scripted-visual
   exception in CLAUDE.md rule 6 from the hero to this section only.
 - **Date:** 2026-11-15
+
+### D-031 — New arrivals becomes "The Edit"
+- **Pipeline:** a marketing review chose the concept (a styled edit instead of a product row); a
+  senior designer specified it (one worn photograph, four pieces on the rails, symmetrical and
+  flat); the owner approved it and asked for one change: restrained 3D / motion. An earlier idea,
+  a swinging clothes rail, was rejected as "not clean at all"; the result is a depth tilt of the
+  lead photograph and a staged arrival, nothing else (`MOTION.md`).
+- **Data, not components:** the edit (look, pieces, roles, the line that introduces them) is
+  `editRecord` with a Zod DTO, mapper and `getEdit`; `services/home.ts` resolves it with the pure
+  rules in `features/products/lib/edit.ts`. It leads with look-04 (look-03 already sits in the
+  lookbook teaser), shows only the ivory trouser as worn, and avoids the Soft Wool Coat (visible
+  brand label).
+- **Dates:** the date line is computed from the pieces with `Intl.DateTimeFormat.formatRange` in
+  UTC and the locale's own calendar (`en-US` reads "October 15 – 22, 2026").
+- **Fallback:** fewer than two qualifying pieces renders the old `ProductRail`. `ProductCard` and
+  `SectionHeader` are untouched. No new dependency.
+- **Date:** 2026-11-15

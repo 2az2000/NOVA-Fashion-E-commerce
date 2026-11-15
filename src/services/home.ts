@@ -4,6 +4,7 @@ import type { Locale } from "@/config/i18n";
 import { DataSourceError, getRepositories } from "@/data/repositories";
 import type { CampaignRecord } from "@/data/repositories/types";
 import { isListed } from "@/features/catalog/lib/filter";
+import { buildEdit } from "@/features/products/lib/edit";
 import { type Product, productCategories } from "@/types/catalog";
 import type { Campaign, CategoryTile, HomepageContent } from "@/types/content";
 
@@ -57,9 +58,10 @@ export async function getHomepageContent(locale: Locale): Promise<HomepageConten
   cacheTag("catalog", "content");
 
   const { content } = getRepositories();
-  const [heroCopy, campaignRecord, story, products, rails] = await Promise.all([
+  const [heroCopy, campaignRecord, editRecord, story, products, rails] = await Promise.all([
     content.getHero(locale),
     content.getCampaign(locale),
+    content.getEdit(locale),
     content.getBrandStory(locale),
     getAllProducts(locale),
     getHomeRails(locale),
@@ -91,11 +93,18 @@ export async function getHomepageContent(locale: Locale): Promise<HomepageConten
   const { productSlug: _slug, ...heroText } = heroCopy;
   const campaign = resolveCampaign(campaignRecord, bySlug);
 
+  const edit = buildEdit({
+    specs: editRecord.pieces,
+    statement: editRecord.statement,
+    products: listed,
+    look: campaignRecord.looks.find((look) => look.id === editRecord.lookId)?.media,
+  });
+
   // One quick-view dialog serves every product on the page.
   const onPage = new Map<string, Product>();
   for (const product of [
     heroProduct,
-    ...rails.newArrivals,
+    ...(edit ? edit.pieces.map((piece) => piece.product) : rails.newArrivals),
     ...collectionProducts,
     ...rails.bestSellers,
   ]) {
@@ -104,6 +113,7 @@ export async function getHomepageContent(locale: Locale): Promise<HomepageConten
 
   return {
     hero: { ...heroText, product: heroProduct, pieceCount: listed.length },
+    edit,
     newArrivals: rails.newArrivals,
     featuredCollection: { collection, products: collectionProducts },
     bestSellers: rails.bestSellers,

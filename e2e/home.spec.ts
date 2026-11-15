@@ -11,7 +11,7 @@ test.describe("homepage", () => {
     await expect(page.getByRole("img", { name: /trench coat turning away/ })).toBeVisible();
     for (const name of [
       "Shop by category",
-      "New arrivals",
+      "The Edit",
       "The Autumn Edit",
       "Best sellers",
       "One outfit, laid out.",

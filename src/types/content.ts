@@ -60,8 +60,37 @@ export interface CategoryTile {
   product: Product;
 }
 
+/** Role of a piece in The Edit; the label above its card follows it. */
+export type EditRole = "piece" | "styled" | "complete";
+
+/** Where a card sits beside the lead photograph on desktop (the rails either side of the plate). */
+export type EditPlacement =
+  "start-top" | "start-bottom" | "start-both" | "end-top" | "end-bottom" | "end-both";
+
+export interface EditPiece {
+  product: Product;
+  role: EditRole;
+  placement: EditPlacement;
+}
+
+/** "The Edit": one lead photograph and the pieces around it, chosen by the editor (data). */
+export interface TheEdit {
+  statement: string;
+  lead: {
+    image: MediaImageData;
+    /** The piece worn in the photograph; absent when the lead is only a product photograph. */
+    subject?: string;
+  };
+  /** In reading order. */
+  pieces: EditPiece[];
+  /** ISO dates of the oldest and newest piece shown. */
+  dateRange: { from: string; to: string };
+}
+
 export interface HomepageContent {
   hero: HeroContent;
+  /** The editor's picks; `null` falls back to the plain new-arrivals rail. */
+  edit: TheEdit | null;
   newArrivals: Product[];
   featuredCollection: { collection: Collection; products: Product[] };
   bestSellers: Product[];

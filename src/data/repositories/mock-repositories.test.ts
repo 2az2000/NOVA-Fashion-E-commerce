@@ -31,6 +31,24 @@ describe("mock content repository", () => {
     expect((await repo.getBrandStory("en")).principles.length).toBeGreaterThan(0);
   });
 
+  it("resolves The Edit: a real look, real products, a statement per locale", async () => {
+    const edit = await repo.getEdit("en");
+    const campaign = await repo.getCampaign("en");
+    const products = await createMockCatalogRepository().listProducts("en");
+    expect(campaign.looks.map((look) => look.id)).toContain(edit.lookId);
+    expect(edit.pieces.map((piece) => piece.role)).toEqual([
+      "piece",
+      "styled",
+      "styled",
+      "complete",
+    ]);
+    for (const piece of edit.pieces) {
+      expect(products.map((product) => product.slug)).toContain(piece.productSlug);
+    }
+    expect(edit.statement).toMatch(/ivory trouser/);
+    expect((await repo.getEdit("fa")).statement).toMatch(/شلوار عاجی/);
+  });
+
   it("rejects invalid records with the failing path", async () => {
     const bad = createMockContentRepository({ hero: { kicker: { en: "x" } } });
     await expect(bad.getHero("en")).rejects.toBeInstanceOf(DataSourceError);

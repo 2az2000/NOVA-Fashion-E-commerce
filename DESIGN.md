@@ -93,6 +93,17 @@ is nothing to pause. The cards are decorative: the real controls are the name li
 next buttons. The section opens with a gradient that continues the hero's backdrop. RTL mirrors
 the row so "next" always arrives from the inline end.
 
+**The Edit** (homepage, replaces the New arrivals rail): one printed page. A centred masthead
+(kicker, title, a line about these pieces, a computed date range), one large 3:4 worn photograph on
+the central axis, and four product cards on the rails either side like captions around a plate: the
+piece it shows, two to style with, one to complete the look. Symmetrical, flat, no overlap, a
+hairline above. The pieces and the line are editor's-choice data (`editRecord`), filtered by rules
+in `features/products/lib/edit.ts` (photographed, in stock, a stand-in from the same collection,
+never more than four). Cards are the unchanged `ProductCard`; the photograph is not a link and has
+no pins; only the lead piece is claimed as worn. Tablet and phone stack: masthead, photograph,
+cards 2 × 2, one outline button. With fewer than two pieces the section falls back to the plain
+new-arrivals rail. RTL mirrors the rails. Arrival and tilt: `MOTION.md`.
+
 **Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
 quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,
 price, and swatches when there is more than one colour.

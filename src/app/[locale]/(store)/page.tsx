@@ -12,6 +12,7 @@ import { Hero } from "@/features/hero/components/hero";
 import { NewsletterSection } from "@/features/newsletter/components/newsletter-section";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
 import { ProductRail } from "@/features/products/components/product-rail";
+import { TheEdit } from "@/features/products/components/the-edit";
 import { localizedAlternates } from "@/lib/seo";
 import { getHomepageContent } from "@/services/home";
 
@@ -34,13 +35,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     <>
       <Hero hero={content.hero} />
       <CategoryExplorer tiles={content.categories} />
-      <ProductRail
-        id="new-arrivals"
-        kicker={t("newArrivals.kicker")}
-        title={t("newArrivals.title")}
-        products={content.newArrivals}
-        cta={{ href: "/shop?sort=newest", label: t("newArrivals.cta") }}
-      />
+      {content.edit ? (
+        <TheEdit edit={content.edit} locale={locale} />
+      ) : (
+        <ProductRail
+          id="new-arrivals"
+          kicker={t("newArrivals.kicker")}
+          title={t("newArrivals.title")}
+          products={content.newArrivals}
+          cta={{ href: "/shop?sort=newest", label: t("newArrivals.cta") }}
+        />
+      )}
       <CollectionShowcase collection={collection} products={products} />
       <ProductRail
         id="best-sellers"

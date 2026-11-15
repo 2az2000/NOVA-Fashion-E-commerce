@@ -1,6 +1,13 @@
 import type { Locale } from "@/config/i18n";
 import type { Collection, Coupon, Product, Review, SizeGuide } from "@/types/catalog";
-import type { BrandStory, Campaign, HeroContent, LookbookLook, ShopTheLook } from "@/types/content";
+import type {
+  BrandStory,
+  Campaign,
+  EditRole,
+  HeroContent,
+  LookbookLook,
+  ShopTheLook,
+} from "@/types/content";
 
 /** Hero copy as stored in the CMS — references its product by slug. */
 export type HeroCopy = Omit<HeroContent, "product" | "pieceCount"> & { productSlug: string };
@@ -13,10 +20,18 @@ export type CampaignRecord = Omit<Campaign, "looks" | "shopTheLook"> & {
   };
 };
 
+/** The Edit as stored: a look (by id) and its pieces by slug; resolved by the homepage loader. */
+export interface EditRecord {
+  lookId: string;
+  statement: string;
+  pieces: { productSlug: string; role: EditRole }[];
+}
+
 /** Editorial content (CMS). Every read takes the locale explicitly. */
 export interface ContentRepository {
   getHero(locale: Locale): Promise<HeroCopy>;
   getCampaign(locale: Locale): Promise<CampaignRecord>;
+  getEdit(locale: Locale): Promise<EditRecord>;
   getBrandStory(locale: Locale): Promise<BrandStory>;
 }
 

@@ -297,6 +297,56 @@
   );
 }
 
+/*
+ * The Edit (DESIGN.md, MOTION.md). Two quiet effects around a real photograph. JS only sets
+ * data-flow on the section (fold before paint, opening when seen, removed when done), so the
+ * resting styles are the fully visible final state; no JS means no hidden state. Tilt is a few
+ * degrees toward the pointer, written by JS as unitless -1..1 numbers (--tx, --ty) and a soft
+ * light position (--lx, --ly in percent, --lit 0..1).
+ */
+@utility edit-plate {
+  perspective: 60rem;
+
+  &:where([data-flow="fold"] *) {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+
+  &:where([data-flow="opening"] *) {
+    transition:
+      opacity 1.2s var(--ease-out-expo),
+      transform 1.2s var(--ease-out-expo);
+  }
+}
+
+@utility edit-tilt {
+  transform: rotateX(calc(var(--ty, 0) * -3.5deg)) rotateY(calc(var(--tx, 0) * 3.5deg));
+}
+
+@utility edit-sheen {
+  opacity: var(--lit, 0);
+  background-image: radial-gradient(
+    circle 26rem at calc(var(--lx, 50) * 1%) calc(var(--ly, 50) * 1%),
+    color-mix(in srgb, var(--nv-paper) 20%, transparent),
+    transparent
+  );
+}
+
+/* Cards rise in one by one, after the photograph has started to settle (--i = place in the list). */
+@utility edit-rise {
+  &:where([data-flow="fold"] *) {
+    opacity: 0;
+    transform: perspective(48rem) translateY(1.5rem) rotateX(-4deg);
+    transform-origin: 50% 0;
+  }
+
+  &:where([data-flow="opening"] *) {
+    transition:
+      opacity 0.8s var(--ease-out-expo) calc(0.5s + var(--i, 0) * 90ms),
+      transform 0.8s var(--ease-out-expo) calc(0.5s + var(--i, 0) * 90ms);
+  }
+}
+
 /* Hero stage: warm studio falloff, and the shared measures its layers are positioned from. */
 @utility hero-stage {
   --hero-wm: 27vw;

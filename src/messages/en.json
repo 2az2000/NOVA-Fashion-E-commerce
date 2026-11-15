@@ -104,6 +104,17 @@
     "scroll": "Scroll"
   },
   "Home": {
+    "edit": {
+      "kicker": "Just in",
+      "title": "The Edit",
+      "dateLine": "Added {range}",
+      "rolePiece": "The piece",
+      "roleStyled": "Styled with",
+      "roleComplete": "Complete the look",
+      "caption": "On the figure: {name}. Everything else here is our styling suggestion.",
+      "cta": "Shop all new arrivals",
+      "listLabel": "The pieces in this edit"
+    },
     "newArrivals": {
       "kicker": "Just in",
       "title": "New arrivals",

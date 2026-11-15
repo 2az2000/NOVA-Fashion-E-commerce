@@ -56,9 +56,27 @@ export const brandStoryDtoSchema = z.object({
   image: imageDtoSchema,
 });
 
+/** The editor's choice for the homepage "The Edit": a look photograph and the pieces around it. */
+export const editDtoSchema = z.object({
+  look_id: z.string().min(1),
+  /** Tied to these pieces: change the pieces and the statement together. */
+  statement: localizedSchema,
+  pieces: z
+    .array(
+      z.object({
+        product_handle: handleSchema,
+        role: z.enum(["piece", "styled", "complete"]),
+      }),
+    )
+    .min(2)
+    .max(8),
+});
+
 export type HeroDto = z.infer<typeof heroDtoSchema>;
 export type HeroDtoInput = z.input<typeof heroDtoSchema>;
 export type CampaignDto = z.infer<typeof campaignDtoSchema>;
 export type CampaignDtoInput = z.input<typeof campaignDtoSchema>;
+export type EditDto = z.infer<typeof editDtoSchema>;
+export type EditDtoInput = z.input<typeof editDtoSchema>;
 export type BrandStoryDto = z.infer<typeof brandStoryDtoSchema>;
 export type BrandStoryDtoInput = z.input<typeof brandStoryDtoSchema>;

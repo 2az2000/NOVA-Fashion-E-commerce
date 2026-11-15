@@ -2,6 +2,7 @@ import { pexelsCredit } from "@/data/mock/catalog/builder";
 import type {
   BrandStoryDtoInput,
   CampaignDtoInput,
+  EditDtoInput,
   HeroDtoInput,
 } from "@/data/schemas/content-dto";
 
@@ -160,6 +161,26 @@ export const campaignRecord: CampaignDtoInput = {
       { product_handle: "n30-quilted-clutch", x: 16, y: 78 },
     ],
   },
+};
+
+/**
+ * The Edit (homepage): editor's choice, encoded as data. The lead is look-04, which truthfully shows
+ * the ivory trouser; the coat, loafer and clutch are styling suggestions, never claimed as worn.
+ * Not look-03 (already in the lookbook teaser) and not the Soft Wool Coat (visible brand label).
+ * The statement names these pieces: change both together.
+ */
+export const editRecord: EditDtoInput = {
+  look_id: "look-04",
+  statement: {
+    en: "Start with the ivory trouser. Add the lightest coat, a polished loafer and a small quilted bag.",
+    fa: "از شلوار عاجی شروع کنید. پالتوی روشن، لوفر براق و یک کیف کوچک لایی‌دوزی‌شده را به آن اضافه کنید.",
+  },
+  pieces: [
+    { product_handle: "n15-ivory-pleated-trouser", role: "piece" },
+    { product_handle: "n05-cream-car-coat", role: "styled" },
+    { product_handle: "n22-penny-loafer", role: "styled" },
+    { product_handle: "n30-quilted-clutch", role: "complete" },
+  ],
 };
 
 export const brandStoryRecord: BrandStoryDtoInput = {
