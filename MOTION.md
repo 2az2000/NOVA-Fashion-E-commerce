@@ -33,3 +33,19 @@ Rules:
 - No WebGL layer under reduced motion, Save-Data, fewer than 4 cores or without WebGL2.
 - It pauses off-screen and on hidden tabs, and falls back to the static hero if the context is lost.
 - It adds no content and takes no input (`pointer-events: none`).
+
+## Category carousel (D-030)
+
+CSS 3D transforms driven by one small rAF loop in `category-carousel.tsx` (no library, no WebGL).
+The loop only runs while something is moving and the section is on screen, and it writes CSS
+variables, never layout properties. Maths lives in `features/catalog/lib/carousel.ts` and is
+unit-tested.
+
+| Behaviour | Rule |
+| --- | --- |
+| Nothing moves by itself | No auto-advance, so no pause control is needed (WCAG 2.2.2); the only idle motion is a 5 px CSS breathing loop |
+| Scroll lean | Scrolling tips the whole row up to 6° (back as it rises into view, forward as it leaves); it never changes the selected card |
+| Drag / trackpad | Horizontal, with inertia and a small rubber band at the ends; capture starts only after 8 px so plain clicks still navigate; `touch-action: pan-y` keeps vertical page scroll |
+| Click | A side card first comes to the front; the front card follows its link |
+| Entrance | Stacked in the middle, then fans out with a 70 ms stagger when 25% visible |
+| Reduced motion | No loop, no entrance; controls still move the row (instantly); the breathing loop collapses |

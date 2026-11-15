@@ -1,52 +1,60 @@
 import { useTranslations } from "next-intl";
 
-import { MediaImage } from "@/components/shared/media-image";
+import { SectionHeader } from "@/components/shared/section-header";
+import { ButtonArrow, buttonVariants } from "@/components/ui/button";
 import { defaultColorId } from "@/features/catalog/lib/availability";
 import { cardImages } from "@/features/catalog/lib/gallery";
 import { Link } from "@/i18n/navigation";
 import type { CategoryTile } from "@/types/content";
 
-/** Six photographic tiles into `/shop/[category]`, right after the hero: commerce first. */
+import { CategoryCarousel, type CarouselItem } from "./category-carousel";
+
+/**
+ * Shop by category, directly under the hero: a 3D carousel of arched photographs (CategoryCarousel).
+ * The top of the section picks up where the hero's backdrop ends, so the page reads as one scene.
+ */
 export function CategoryExplorer({ tiles }: { tiles: CategoryTile[] }) {
   const t = useTranslations("Home.categories");
   const tCategory = useTranslations("Categories");
+
+  const items = tiles.flatMap((tile): CarouselItem[] => {
+    const image = cardImages(tile.product, defaultColorId(tile.product)).primary;
+    if (!image) return [];
+    return [
+      {
+        category: tile.category,
+        href: `/shop/${tile.category}`,
+        label: tCategory(tile.category),
+        countLabel: t("count", { count: tile.count }),
+        image,
+      },
+    ];
+  });
+
   return (
     <section
       id="categories"
       tabIndex={-1}
-      aria-label={t("title")}
-      className="relative pt-8 pb-section outline-none lg:pt-10"
+      aria-labelledby="categories-title"
+      className="relative pt-section pb-section outline-none"
     >
-      <ul className="nv-grid gap-y-6" role="list">
-        {tiles.map((tile) => {
-          const { primary } = cardImages(tile.product, defaultColorId(tile.product));
-          return (
-            <li key={tile.category} className="col-span-2 md:col-span-2 lg:col-span-2">
-              <Link href={`/shop/${tile.category}`} className="group flex flex-col gap-3">
-                <span className="relative block aspect-[4/5] overflow-hidden bg-panel">
-                  {primary ? (
-                    <span aria-hidden="true">
-                      <MediaImage
-                        image={{ ...primary, alt: "" }}
-                        sizes="(min-width: 1024px) 16vw, (min-width: 768px) 25vw, 50vw"
-                        className="transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
-                      />
-                    </span>
-                  ) : null}
-                </span>
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="type-product underline-offset-4 group-hover:underline">
-                    {tCategory(tile.category)}
-                  </span>
-                  <span className="type-micro text-muted-foreground">
-                    {t("count", { count: tile.count })}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-56 bg-linear-to-b from-hero-deep to-background"
+      />
+      <div className="relative">
+        <SectionHeader
+          id="categories-title"
+          kicker={t("kicker")}
+          title={t("title")}
+          meta={
+            <Link href="/shop" className={buttonVariants({ variant: "link", size: "inline" })}>
+              {t("shopAll")} <ButtonArrow />
+            </Link>
+          }
+        />
+        <CategoryCarousel items={items} />
+      </div>
     </section>
   );
 }

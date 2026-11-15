@@ -249,3 +249,15 @@ add a new one that supersedes it.
 - **Photo:** Pexels 7760027 is cut by its right edge, so the import script extends the skirt into a
   swept hem. This alters the sample photo and belongs to the same "replace before launch" rule.
 - **Date:** 2026-11-08
+
+### D-030 — Category section under the hero: a 3D carousel of arched photographs
+- **Owner's request (2026-11-15):** redesign the section below the hero with the same inventive
+  eye, using 3D and animation. A door that opens on hover was rejected as a poor fit.
+- **Iteration:** a first version was a closed 3D ring. The owner liked the sliding 3D feel but
+  expected more categories later and did not want a circular layout, so it became a straight
+  Cover Flow row. Auto-advance and the pause button were removed at the owner's request.
+- **Approach:** CSS 3D transforms plus a tiny rAF loop; no new dependency. Every 3D behaviour has
+  a DOM equivalent (name links, prev / next), and reduced motion keeps a still row.
+- **Boundary:** the effect frames real product photographs. This extends the scripted-visual
+  exception in CLAUDE.md rule 6 from the hero to this section only.
+- **Date:** 2026-11-15

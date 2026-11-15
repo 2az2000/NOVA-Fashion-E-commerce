@@ -198,6 +198,105 @@
   overflow-clip-margin: 0.08em;
 }
 
+/*
+ * Category carousel (DESIGN.md). A straight row of cards in 3D. JS writes, per card, how far it is
+ * from the front as unitless numbers (--x and --z in card widths, --r in degrees, --fog, --sheen,
+ * --alpha); CSS turns them into a transform. `--sign` mirrors the row in RTL so "next" always
+ * arrives from the inline end.
+ */
+@utility arch-top {
+  border-radius: 999px 999px 0 0;
+}
+
+@utility flow-stage {
+  --card-w: clamp(11rem, 54vw, 15rem);
+  position: relative;
+  height: calc(var(--card-w) * 1.25 + 6.5rem);
+  perspective: 70rem;
+
+  @media (width >= 48rem) {
+    --card-w: clamp(14rem, 25vw, 23rem);
+    perspective: 95rem;
+  }
+}
+
+@utility flow-tilt {
+  height: 100%;
+  /* These layers are flat planes at z = 0, in front of every card; let hits pass through. */
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ty, 0) * -2.5deg + var(--sy, 0) * 6deg))
+    rotateY(calc(var(--tx, 0) * 4deg));
+}
+
+@utility flow-track {
+  --sign: 1;
+  position: relative;
+  height: 100%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+
+  &:dir(rtl) {
+    --sign: -1;
+  }
+}
+
+@utility flow-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) * -0.5);
+  transform: translateX(calc(var(--x, 0) * var(--card-w) * var(--sign)))
+    translateZ(calc(var(--z, 0) * var(--card-w))) rotateY(calc(var(--r, 0) * 1deg * var(--sign)));
+  opacity: var(--alpha, 1);
+  pointer-events: auto;
+  backface-visibility: hidden;
+
+  /* Entrance: JS stacks the cards in the middle, then fans them out when the section is seen. */
+  &:where([data-flow="fold"] *) {
+    transform: translateZ(calc(var(--card-w) * -1.4)) scale(0.7);
+    opacity: 0;
+  }
+
+  &:where([data-flow="opening"] *) {
+    transition:
+      transform 1.3s var(--ease-out-expo) calc(var(--i) * 70ms),
+      opacity 0.9s ease calc(var(--i) * 70ms);
+  }
+}
+
+/* Atmospheric depth: cards away from the front fade towards the page colour. */
+@utility flow-fog {
+  opacity: calc(1 - var(--fog, 0) * 0.6);
+}
+
+/* A light streak that sweeps across a card as it arrives at the front; off-card when at rest. */
+@utility flow-sheen {
+  background-image: linear-gradient(
+    105deg,
+    transparent 42%,
+    color-mix(in srgb, var(--nv-paper) 30%, transparent) 50%,
+    transparent 58%
+  );
+  background-size: 300% 100%;
+  background-position: calc(86% - var(--sheen, 0) * 50%) 0;
+}
+
+/* Idle life: each card breathes a few pixels, out of phase. Collapsed by reduced motion. */
+@utility flow-float {
+  animation: nv-float 5.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * -1.1s);
+}
+
+@utility flow-floor {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--nv-ink) 26%, transparent),
+    transparent
+  );
+}
+
 /* Hero stage: warm studio falloff, and the shared measures its layers are positioned from. */
 @utility hero-stage {
   --hero-wm: 27vw;

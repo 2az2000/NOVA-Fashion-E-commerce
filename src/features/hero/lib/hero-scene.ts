@@ -65,7 +65,4 @@ export function letterOffset(
   };
 }
 
-/** Frame-rate independent smoothing towards a target. */
-export function damp(current: number, target: number, rate: number, dt: number): number {
-  return target + (current - target) * Math.exp(-rate * dt);
-}
+export { damp } from "@/lib/math";

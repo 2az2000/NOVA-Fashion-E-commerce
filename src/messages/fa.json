@@ -121,7 +121,12 @@
     "categories": {
       "kicker": "مرور",
       "title": "خرید بر اساس دسته",
-      "count": "{count, number} مدل"
+      "count": "{count, number} مدل",
+      "shopAll": "همه‌ی محصولات",
+      "navLabel": "دسته‌ها",
+      "prev": "دسته‌ی قبلی",
+      "next": "دسته‌ی بعدی",
+      "position": "{name}، {current} از {total}"
     },
     "story": {
       "cta": "درباره‌ی NØVA بخوانید"

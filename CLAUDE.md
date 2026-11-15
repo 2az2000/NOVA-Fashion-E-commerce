@@ -48,7 +48,8 @@ URLs: `/en/...`, `/fa/...`.
 5. **Real photographs only.** Product imagery is never illustrated, 3D or AI-generated. No visible
    third-party logos; a product offers only colours that were photographed (`ASSETS.md` §7). The
    hero's WebGL layer is an effect around a real photograph, never a stand-in for one (D-029).
-6. **Motion is CSS-only and quiet, except the hero's WebGL layer** (`MOTION.md`); opacity and transform, never `visibility`;
+6. **Motion is CSS-first and quiet, except the hero's WebGL layer and the category carousel**
+   (`MOTION.md`); opacity and transform, never `visibility`;
    respect `prefers-reduced-motion`.
 7. **Server Components by default**; `"use client"` at interactive leaves; Server Actions take
    `locale` explicitly.

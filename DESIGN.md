@@ -82,6 +82,17 @@ index and featured product bottom end. On phones the backdrop colour rises behin
 With WebGL2, a lazy layer takes over the wordmark and figure (`MOTION.md`). The static markup is
 complete without it.
 
+**Category carousel** (directly under the hero): arched photographs in a straight 3D row, Cover Flow
+style. The front card faces you; its neighbours swing round to about 58° and sit behind it, fading
+towards the page colour; only the few nearest cards show, so the row works for six categories or
+sixty. A light streak sweeps each card as it passes the front, cards breathe a few pixels out of
+phase, a soft floor shadow sits underneath, and the row tilts toward the pointer and leans with the
+scroll position. Drag and trackpad swipes carry inertia; a click on a side card brings it forward before
+it navigates. On first sight the cards fan out from the middle. Nothing moves on its own, so there
+is nothing to pause. The cards are decorative: the real controls are the name links and prev /
+next buttons. The section opens with a gradient that continues the hero's backdrop. RTL mirrors
+the row so "next" always arrives from the inline end.
+
 **Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
 quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,
 price, and swatches when there is more than one colour.

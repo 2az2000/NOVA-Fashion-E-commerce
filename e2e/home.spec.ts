@@ -10,6 +10,7 @@ test.describe("homepage", () => {
     );
     await expect(page.getByRole("img", { name: /trench coat turning away/ })).toBeVisible();
     for (const name of [
+      "Shop by category",
       "New arrivals",
       "The Autumn Edit",
       "Best sellers",
@@ -40,6 +41,148 @@ test.describe("homepage", () => {
     await page.waitForTimeout(1800);
     await page.getByRole("link", { name: "Shop the collection" }).click();
     await expect(page).toHaveURL(/autumn-edit/);
+  });
+
+  test("the category arches link to all six categories", async ({ page }) => {
+    await page.goto("/en");
+    const arches = page.locator("#categories");
+    for (const [name, slug] of [
+      ["Jackets", "jackets"],
+      ["Hoodies", "hoodies"],
+      ["T-shirts", "tshirts"],
+      ["Pants", "pants"],
+      ["Shoes", "shoes"],
+      ["Accessories", "accessories"],
+    ]) {
+      await expect(arches.getByRole("link", { name: new RegExp("^" + name) })).toHaveAttribute(
+        "href",
+        new RegExp("/en/shop/" + slug + "$"),
+      );
+    }
+  });
+
+  test("hovering a category name brings its card to the front", async ({ page, isMobile }) => {
+    test.skip(isMobile, "hover is a pointer effect; touch drags the row");
+    await page.goto("/en");
+    const section = page.locator("#categories");
+    await section.scrollIntoViewIfNeeded();
+    const shoes = section.getByRole("link", { name: "Shoes" });
+    // The carousel attaches its handlers on hydration: retry the hover until they are there.
+    await expect(async () => {
+      await page.mouse.move(0, 0);
+      await shoes.hover();
+      await expect(shoes).toHaveAttribute("aria-current", "true", { timeout: 1000 });
+    }).toPass();
+    // Shoes is card 5 of 6: once it is at the front its offset from the centre is zero.
+    await expect
+      .poll(async () => {
+        const raw = await section
+          .locator('li[data-index="4"]')
+          .evaluate((el) => el.style.getPropertyValue("--x"));
+        return Math.abs(Number.parseFloat(raw));
+      })
+      .toBeLessThan(0.01);
+  });
+
+  test("the carousel can be driven without a pointer", async ({ page }) => {
+    await page.goto("/en");
+    const section = page.locator("#categories");
+    await section.scrollIntoViewIfNeeded();
+    const prev = section.getByRole("button", { name: "Previous category" });
+    const next = section.getByRole("button", { name: "Next category" });
+    await expect(prev).toBeDisabled();
+    await expect(async () => {
+      await next.click();
+      await expect(section.getByRole("link", { name: "Hoodies" })).toHaveAttribute(
+        "aria-current",
+        "true",
+        { timeout: 1000 },
+      );
+    }).toPass();
+    await expect(section.getByText("Hoodies, 2 of 6")).toBeAttached();
+    await prev.click();
+    await expect(section.getByRole("link", { name: "Jackets" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  test("a card that is not at the front comes forward before it navigates", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "pointer behaviour");
+    await page.goto("/en");
+    const section = page.locator("#categories");
+    await section.scrollIntoViewIfNeeded();
+    await section.locator(".flow-stage").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    // Wait for the entrance to finish: aiming at cards that are still flying in would miss.
+    await expect(section.locator("[data-ready=true]")).toBeAttached();
+    await expect(section.getByRole("link", { name: "Jackets" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    // Rotated cards overlap, so aim at a point that really lands on the second card.
+    const aimAtSecondCard = () =>
+      page.evaluate(() => {
+        const card = document.querySelector('#categories li[data-index="1"]');
+        if (!card) return null;
+        const r = card.getBoundingClientRect();
+        for (let fx = 0.2; fx < 1; fx += 0.1) {
+          for (let fy = 0.15; fy < 0.7; fy += 0.1) {
+            const x = r.left + r.width * fx;
+            const y = r.top + r.height * fy;
+            if (document.elementFromPoint(x, y)?.closest("[data-index]") === card) return { x, y };
+          }
+        }
+        return null;
+      });
+    await expect(async () => {
+      const point = await aimAtSecondCard();
+      expect(point, "second card is hit-testable").not.toBeNull();
+      await page.mouse.click(point!.x, point!.y);
+      await expect(section.getByRole("link", { name: "Hoodies" })).toHaveAttribute(
+        "aria-current",
+        "true",
+        { timeout: 1500 },
+      );
+    }).toPass();
+    // The first click only brought the card forward; it did not navigate.
+    await expect(page).toHaveURL(/\/en$/);
+  });
+
+  test("clicking the front card opens its category", async ({ page, isMobile }) => {
+    test.skip(isMobile, "pointer behaviour");
+    await page.goto("/en");
+    const section = page.locator("#categories");
+    await section.scrollIntoViewIfNeeded();
+    // The cards live in 3D behind flat layers: this guards against those layers eating clicks.
+    await expect(section.locator("[data-ready=true]")).toBeAttached();
+    const stage = section.locator(".flow-stage");
+    await expect(stage).toBeVisible();
+    await expect(async () => {
+      const box = await section.locator('li[data-index="0"]').boundingBox();
+      expect(box, "front card has a box").not.toBeNull();
+      await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height * 0.4);
+      await expect(page).toHaveURL(/shop\/jackets/, { timeout: 1500 });
+    }).toPass();
+  });
+
+  test("reduced motion keeps a still, complete row", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/en");
+    const section = page.locator("#categories");
+    await expect(section.locator("ul.flow-track")).not.toHaveAttribute("data-flow", /.+/);
+    await expect(async () => {
+      await section.getByRole("button", { name: "Next category" }).click();
+      await expect(section.getByRole("link", { name: "Hoodies" })).toHaveAttribute(
+        "aria-current",
+        "true",
+        { timeout: 1000 },
+      );
+    }).toPass();
+    await context.close();
   });
 
   test("hero links into the collection and the featured product", async ({ page }) => {

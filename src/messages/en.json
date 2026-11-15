@@ -121,7 +121,12 @@
     "categories": {
       "kicker": "Browse",
       "title": "Shop by category",
-      "count": "{count, plural, one {# style} other {# styles}}"
+      "count": "{count, plural, one {# style} other {# styles}}",
+      "shopAll": "Shop everything",
+      "navLabel": "Categories",
+      "prev": "Previous category",
+      "next": "Next category",
+      "position": "{name}, {current} of {total}"
     },
     "story": {
       "cta": "Read about NØVA"

@@ -56,6 +56,7 @@
   --color-surface: var(--nv-paper);
   --color-surface-raised: var(--nv-sand);
   --color-hero: var(--nv-backdrop);
+  --color-hero-deep: var(--nv-backdrop-deep);
   --color-foreground: var(--nv-ink);
   --color-muted-foreground: var(--nv-ink-2);
   --color-subtle-foreground: var(--nv-ink-3);
@@ -109,6 +110,15 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  @keyframes nv-float {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 -0.5rem;
     }
   }
 
