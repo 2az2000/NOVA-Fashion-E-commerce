@@ -71,3 +71,24 @@ unit-tested.
 | Click | A side card first comes to the front; the front card follows its link |
 | Entrance | Stacked in the middle, then fans out with a 70 ms stagger when 25% visible |
 | Reduced motion | No loop, no entrance; controls still move the row (instantly); the breathing loop collapses |
+
+## The Turntable Stage (D-032)
+
+CSS 3D plus one rAF loop (`best-sellers-stage.tsx`); no WebGL, no library. Maths in
+`features/products/lib/stage.ts` (unit-tested), CSS utilities `stage-*` in `base.css`. The loop
+writes CSS variables (`--angle`, `--tx`, `--ty`, `--lx`, `--ly`, `--gain`, `--shn`, `--shx`); the root
+carries `data-flow` (entrance) and `data-phase` (product switch). Everything real (buttons, links,
+swatches, the card, the strip) sits outside the 3D rig; the drag surface is a flat plane above it.
+
+| Part | How |
+| --- | --- |
+| Rig | stage (perspective) → tilt (mouse lean ≤4° Y / ≤2.5° X) → arrive (entrance / switch pose) → turn (`rotateY(angle)`, axis one apothem behind the front face) → faces (`rotateY(k·360/N) translateZ(apothem)`, `backface-visibility: hidden`). Apothem 0.289 plate widths for 3 faces, 0.2 rem for 2, 0 for 1. `--sign` (-1 in RTL) mirrors every rotation, so "next" arrives from the inline end. The reflection is the same photograph mirrored under each face |
+| Entrance | At 25% visible, once, about 2 s: light pool fades in, disc spins up, print swings in (−100° → 0, from −16 rem), ghost word drifts, header rises, card settles, strip tiles rise. Waits ≤1.2 s for the lead photograph; a section already on screen at hydration skips it |
+| Product switch | Latest click wins, about 1 s: disc turns 140° (direction from the strip index, mirrored in RTL); old print leaves (−75°, −18 rem, 360 ms), faces swap while invisible (waits ≤600 ms for the lead photograph, which is warmed on hover / focus / pointerdown), ghost word and card text cross over, new print swings in; a brass ripple on the rim and a +15% light pulse land at 700 ms |
+| Colour | A swatch turns the object to that colour's first photograph by the shortest way (≤180°, ≤120° on a prism), damped by the loop. A colour without a photograph is never offered; the colour shown follows the face on front |
+| Drag | `rot += dx / plate width × 150°`; capture after 8 px; `touch-action: pan-y`; release carries a short inertia then snaps to the nearest face; a slab can spin round; a single print only rubber-bands ±6° |
+| Pointer light | Mouse only: tilt, a lagging spotlight, a paper-coloured sheen strongest mid-turn, the ghost word as a deeper parallax layer |
+| Idle | Nothing moves. No breathing, no autoplay. The loop sleeps when settled, off screen and on hidden tabs; `will-change` is set only while it runs |
+| Budget | Four animated layers while the loop runs (light, ghost word, disc, print group); only the entrance also moves the card and strip |
+| Reduced motion | No entrance, no transitions, no tilt, light or parallax; product and colour switches cut instantly; drag still works directly and snaps on release |
+| No JS | The server markup is the final state: flat first photograph, static disc and ghost word, label card with the link, strip as links |

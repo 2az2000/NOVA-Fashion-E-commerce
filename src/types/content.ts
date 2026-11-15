@@ -93,7 +93,10 @@ export interface HomepageContent {
   edit: TheEdit | null;
   newArrivals: Product[];
   featuredCollection: { collection: Collection; products: Product[] };
+  /** Best-seller rail, shown only when the stage has too few products. */
   bestSellers: Product[];
+  /** The Turntable Stage's products in sample popularity order; `null` falls back to the rail. */
+  stage: Product[] | null;
   categories: CategoryTile[];
   campaign: Campaign;
   story: BrandStory;

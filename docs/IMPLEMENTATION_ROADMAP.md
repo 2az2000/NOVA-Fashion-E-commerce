@@ -33,7 +33,9 @@ continue on the new design.
 Hero rebuilt on the reference layout with a lazy raw-WebGL2 layer around the real photograph (D-029).
 
 Homepage "New arrivals" became "The Edit": editor's-choice data, selection rules, a worn photograph
-with four pieces, a quiet arrival and tilt (D-031). check ✓ (96 unit), build ✓, e2e **101 ✓ / 0 ✗** (9 skipped by design).
+with four pieces, a quiet arrival and tilt (D-031).
+
+Homepage "Best sellers" became "The Turntable Stage": a dark full-bleed band where a product's own photographs are the faces of one turnable 3D object, with a plinth, a label card and a product strip (D-032). check ✓ (96 unit), build ✓, e2e **101 ✓ / 0 ✗** (9 skipped by design).
 
 ## Known issues (live)
 

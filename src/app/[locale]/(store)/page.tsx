@@ -10,6 +10,7 @@ import { CollectionShowcase } from "@/features/collections/components/collection
 import { BrandStory } from "@/features/content/components/brand-story";
 import { Hero } from "@/features/hero/components/hero";
 import { NewsletterSection } from "@/features/newsletter/components/newsletter-section";
+import { BestSellersStage } from "@/features/products/components/best-sellers-stage";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
 import { ProductRail } from "@/features/products/components/product-rail";
 import { TheEdit } from "@/features/products/components/the-edit";
@@ -47,13 +48,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         />
       )}
       <CollectionShowcase collection={collection} products={products} />
-      <ProductRail
-        id="best-sellers"
-        kicker={t("bestSellers.kicker")}
-        title={t("bestSellers.title")}
-        products={content.bestSellers}
-        cta={{ href: "/shop?sort=popularity", label: t("bestSellers.cta") }}
-      />
+      {content.stage ? (
+        <BestSellersStage products={content.stage} />
+      ) : (
+        <ProductRail
+          id="best-sellers"
+          kicker={t("bestSellers.railKicker")}
+          title={t("bestSellers.title")}
+          products={content.bestSellers}
+          cta={{ href: "/shop?sort=popularity", label: t("bestSellers.seeAll") }}
+        />
+      )}
       <ShopTheLook look={content.campaign.shopTheLook} />
       <CampaignLookbook campaign={content.campaign} limit={3} />
       <BrandStory story={content.story} />

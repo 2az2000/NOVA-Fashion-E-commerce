@@ -29,7 +29,9 @@ Source of truth for values: `src/styles/tokens.css`. Change values there and her
 ### Semantic tokens (use these, exposed as Tailwind colours)
 
 `background` / `background-alt` · `panel` · `surface` / `surface-raised` · `hero` · `foreground` ·
-`muted-foreground` · `subtle-foreground` · `border` / `border-strong` · `accent` · `destructive`.
+`muted-foreground` · `subtle-foreground` · `border` / `border-strong` · `accent` · `stage-accent` ·
+`destructive`. `stage-accent` (brass mixed 55% with ivory, a lit brass) exists only for the dark
+Turntable Stage band, where plain `accent` reaches ~3:1 on ink; nothing else uses it.
 
 Colour comes from the photographs. The accent stays small: a focus ring, a selected outline, a link
 on hover. It is never a section background.
@@ -103,6 +105,23 @@ never more than four). Cards are the unchanged `ProductCard`; the photograph is 
 no pins; only the lead piece is claimed as worn. Tablet and phone stack: masthead, photograph,
 cards 2 × 2, one outline button. With fewer than two pieces the section falls back to the plain
 new-arrivals rail. RTL mirrors the rails. Arrival and tilt: `MOTION.md`.
+
+**The Turntable Stage** (homepage, replaces the Best sellers rail): the one dark moment in the
+ivory page, a full-bleed ink band (`bg-foreground text-background`, hard top and bottom edges; the
+owner chose it over an ivory section). One matted print of a real photograph stands on a round
+plinth seen in perspective, with a faint mirrored reflection of the same photograph. Honest idea:
+the product's own photographs are the faces of a real 3D object (1 photo = a print, 2 = a slab,
+3 = a triangular prism); turning it shows the next real photograph, and each colour is a face you
+can turn to. Around it: the header (kicker, title, line, a permanent "Sample ranking" note and the
+"See all" link) in columns 1-3, a huge Bodoni ghost word of the category behind the print, an
+ivory label card (category, name, price, swatches, one quick-add action, wishlist, "Open product")
+in columns 9-12 overlapping the stage by one column, and a flat strip of the products plus a
+"See all" tile below. The order is the mock popularity score, an invented order, never sales: no
+numbers, ranks, "#1" or urgency anywhere. Ivory matte and card, brass hairlines, square corners,
+no shadows. The server markup is the complete no-JS state; the strip, turn buttons, swatches,
+quick add and wishlist come alive after hydration. Tablet: label card below the stage; phone: one
+column, a snap strip. Fewer than two qualifying best sellers falls back to the plain rail. RTL
+mirrors layout and every rotation. Motion: `MOTION.md`.
 
 **Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
 quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,

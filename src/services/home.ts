@@ -5,6 +5,7 @@ import { DataSourceError, getRepositories } from "@/data/repositories";
 import type { CampaignRecord } from "@/data/repositories/types";
 import { isListed } from "@/features/catalog/lib/filter";
 import { buildEdit } from "@/features/products/lib/edit";
+import { MIN_STAGE_PRODUCTS, selectStageProducts } from "@/features/products/lib/stage";
 import { type Product, productCategories } from "@/types/catalog";
 import type { Campaign, CategoryTile, HomepageContent } from "@/types/content";
 
@@ -100,13 +101,17 @@ export async function getHomepageContent(locale: Locale): Promise<HomepageConten
     look: campaignRecord.looks.find((look) => look.id === editRecord.lookId)?.media,
   });
 
+  // The stage's own list is the sample popularity order of every photographed best seller.
+  const stageProducts = selectStageProducts(listed);
+  const stage = stageProducts.length >= MIN_STAGE_PRODUCTS ? stageProducts : null;
+
   // One quick-view dialog serves every product on the page.
   const onPage = new Map<string, Product>();
   for (const product of [
     heroProduct,
     ...(edit ? edit.pieces.map((piece) => piece.product) : rails.newArrivals),
     ...collectionProducts,
-    ...rails.bestSellers,
+    ...(stage ?? rails.bestSellers),
   ]) {
     onPage.set(product.id, product);
   }
@@ -117,6 +122,7 @@ export async function getHomepageContent(locale: Locale): Promise<HomepageConten
     newArrivals: rails.newArrivals,
     featuredCollection: { collection, products: collectionProducts },
     bestSellers: rails.bestSellers,
+    stage,
     categories,
     campaign,
     story,

@@ -278,3 +278,26 @@ add a new one that supersedes it.
 - **Fallback:** fewer than two qualifying pieces renders the old `ProductRail`. `ProductCard` and
   `SectionHeader` are untouched. No new dependency.
 - **Date:** 2026-11-15
+
+### D-032 — Best sellers becomes "The Turntable Stage"
+- **Pipeline:** a marketing review chose the concept, a senior designer specified it, this change
+  implements it. The owner asked for an innovative, animated, 3D-forward section, rejected a
+  swinging clothes rail ("not clean at all") and a hover door, loved the Cover Flow and approved The
+  Edit's calm layout with a gentle tilt. The owner chose the designer's **full-bleed dark ink band**:
+  the first dark section of the page, a hard "lights down" after the ivory ones.
+- **Honest idea, not a fake 360:** the product's own 1-3 photographs are the faces of one real 3D
+  object (print, slab, prism). Turning it swings the next real photograph round; each colour is a
+  face. No view is invented, stretched or recoloured; the reflection is the same photograph
+  mirrored. Colour switching exists only where colours were photographed (Hoodie, Bag).
+- **Honesty rules:** the order is the mock popularity score and the UI says so permanently ("Sample
+  ranking", "An invented order for this prototype, not real sales"). No numbers, ranks, "#1", "sold"
+  or urgency. The sample-photography caption stays under the stage.
+- **Data and rules:** `selectStageProducts` (best sellers with a photograph, popularity order, at
+  most 12), face building, turn maths and the quick-add decision are pure and unit-tested in
+  `features/products/lib/stage.ts`; `services/home.ts` composes `stage` (null with fewer than two
+  products, then the plain `ProductRail` shows). The page's single quick-view dialog receives the
+  stage products. `ProductCard` and `MediaImage` are untouched.
+- **Motion:** CSS 3D and one rAF loop, no WebGL, no library (`MOTION.md`). Extends the scripted-
+  visual exception in CLAUDE.md rule 6 to this section.
+- **Tokens:** one new colour, `stage-accent`, a lit brass for dark grounds (plain `accent` is ~3:1 on ink).
+- **Date:** 2026-11-15

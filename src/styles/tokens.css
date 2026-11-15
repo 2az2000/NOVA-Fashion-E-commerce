@@ -67,6 +67,8 @@
   --color-metal: var(--nv-ink-2);
   --color-destructive: var(--nv-danger);
   --color-ring: var(--nv-brass);
+  /* A lit brass for dark grounds (the Turntable Stage); plain accent is only ~3:1 on ink. */
+  --color-stage-accent: color-mix(in srgb, var(--nv-brass) 55%, var(--nv-ivory));
   /* shadcn names used by restyled primitives */
   --color-popover: var(--nv-paper);
   --color-popover-foreground: var(--nv-ink);

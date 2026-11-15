@@ -209,9 +209,11 @@ test.describe("homepage", () => {
     test.skip(isMobile, "quick view is a pointer shortcut; touch goes to the product page");
     await page.goto("/en");
     const dialog = page.getByRole("dialog", { name: "Garment-Dyed Hoodie" });
-    // The card is server-rendered: retry until hydration has attached the handler.
+    // The Hoodie is on the Best sellers stage; the strip and "Choose size" come alive on hydration.
+    const stage = page.locator("#best-sellers");
+    await stage.getByRole("button", { name: "Show Garment-Dyed Hoodie on the stage" }).click();
     await expect(async () => {
-      await page.getByRole("button", { name: "Quick view: Garment-Dyed Hoodie" }).first().click();
+      await stage.getByRole("button", { name: "Choose size" }).click();
       await expect(dialog).toBeVisible({ timeout: 1000 });
     }).toPass();
     await expect(dialog.getByRole("button", { name: /select a size/i })).toBeDisabled();
