@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { railGarments, railHangers } from "@/types/catalog";
 import { productImageTypes } from "@/types/media";
 
 /**
@@ -53,6 +54,15 @@ export const productImageDtoSchema = z.intersection(
   }),
 );
 
+export const railDtoSchema = z.object({
+  front: imageUrlSchema,
+  back: imageUrlSchema.optional(),
+  side: imageUrlSchema.optional(),
+  garment: z.enum(railGarments),
+  hanger: z.enum(railHangers),
+  source_image_id: z.string().min(1),
+});
+
 export const variantDtoSchema = z.object({
   id: z.string().startsWith("var_"),
   sku: z.string().regex(/^N\d{2}-[A-Z]{3}-[A-Z0-9]+$/),
@@ -95,6 +105,7 @@ export const productDtoSchema = z
     variants: z.array(variantDtoSchema).min(1),
     images: z.array(productImageDtoSchema).min(1),
     size_guide_id: z.string().startsWith("sg_").optional(),
+    rail: railDtoSchema.optional(),
     tags: z.array(z.string().min(1)),
     keywords: z.object({ en: z.array(z.string()), fa: z.array(z.string()) }).optional(),
     created_at: z.iso.datetime(),
@@ -149,6 +160,16 @@ export const productDtoSchema = z
         });
       }
     });
+    if (
+      product.rail &&
+      !product.images.some((image) => image.id === product.rail?.source_image_id)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["rail", "source_image_id"],
+        message: "rail source must be one of the product's images",
+      });
+    }
     if (product.images.filter((image) => image.is_primary).length !== 1) {
       ctx.addIssue({ code: "custom", path: ["images"], message: "exactly one primary image" });
     }

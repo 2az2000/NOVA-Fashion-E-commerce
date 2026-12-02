@@ -81,6 +81,16 @@ export function mapProduct(dto: ProductDto, locale: Locale): Product {
     })),
     sizeGuideId: dto.size_guide_id,
     tags: dto.tags,
+    rail: dto.rail
+      ? {
+          front: dto.rail.front,
+          back: dto.rail.back,
+          side: dto.rail.side,
+          garment: dto.rail.garment,
+          hanger: dto.rail.hanger,
+          sourceImageId: dto.rail.source_image_id,
+        }
+      : undefined,
     seo: {
       title: subtitle ? `${dto.title} — ${subtitle}` : dto.title,
       description,

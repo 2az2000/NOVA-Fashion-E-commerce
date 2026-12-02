@@ -1,0 +1,200 @@
+{
+  "_comment": "Landmarks and masking options for scripts/make-rail-cutouts.mjs. Coordinates are pixels of the WORKING image: the Pexels photograph cropped to `crop` (fractions of the original) and resized to `width`. apex = top centre of the back neck; left / right = outer ends of the shoulder seams. `cuts` remove branches, hooks, hooks, branches and anything behind a hem (optional `where` colour conditions). See ASSETS.md section 8. With `hanger: true` the photographed wooden hanger is kept and `apex` is where its hook enters the wood; otherwise `apex` is the top of the back neck and the component draws a hanger behind the garment.",
+  "pieces": {
+    "n03-denim-chore-jacket": {
+      "pexels": 16428589,
+      "crop": [0.1, 0.0467, 0.9, 0.7133],
+      "width": 1200,
+      "garment": "jacket",
+      "apex": [555, 322],
+      "left": [262, 498],
+      "right": [852, 500],
+      "mask": {
+        "tolerance": 12
+      }
+    },
+    "n12-black-crew-tee": {
+      "pexels": 8532616,
+      "crop": [0, 0, 1, 1],
+      "width": 1200,
+      "garment": "tee",
+      "apex": [600, 128],
+      "left": [400, 167],
+      "right": [792, 160],
+      "mask": {
+        "mode": "dark",
+        "maxL": 22
+      }
+    },
+    "n11-white-crew-tee": {
+      "pexels": 12039633,
+      "crop": [0, 0, 1, 1],
+      "width": 1200,
+      "garment": "tee",
+      "apex": [592, 103],
+      "left": [420, 148],
+      "right": [775, 140],
+      "mask": {
+        "tolerance": 1.6,
+        "leak": 4
+      },
+      "cuts": [
+        {
+          "polygon": [
+            [789, 372],
+            [900, 372],
+            [900, 730],
+            [789, 730]
+          ]
+        }
+      ]
+    },
+    "n32-linen-short-sleeve-shirt": {
+      "pexels": 22441317,
+      "crop": [0, 0.0329, 1, 0.8669],
+      "width": 1200,
+      "garment": "shirt",
+      "apex": [593, 337],
+      "left": [355, 492],
+      "right": [830, 493],
+      "mask": {
+        "tolerance": 9
+      },
+      "cuts": [
+        {
+          "polygon": [
+            [0, 0],
+            [1200, 0],
+            [1200, 333],
+            [0, 333]
+          ]
+        }
+      ],
+      "hanger": true
+    },
+    "n33-linen-overshirt": {
+      "pexels": 22441291,
+      "crop": [0, 0.0329, 1, 0.8669],
+      "width": 1200,
+      "garment": "shirt",
+      "apex": [567, 453],
+      "left": [390, 590],
+      "right": [770, 588],
+      "mask": {
+        "tolerance": 5,
+        "leak": 5
+      },
+      "cuts": [
+        {
+          "polygon": [
+            [0, 0],
+            [1200, 0],
+            [1200, 449],
+            [0, 449]
+          ]
+        },
+        {
+          "polygon": [
+            [0, 1260],
+            [1200, 1260],
+            [1200, 1500],
+            [0, 1500]
+          ]
+        }
+      ],
+      "hanger": true
+    },
+    "n34-linen-button-vest": {
+      "pexels": 22441276,
+      "crop": [0, 0.0329, 1, 0.8669],
+      "width": 1200,
+      "garment": "shirt",
+      "apex": [557, 377],
+      "left": [350, 503],
+      "right": [787, 503],
+      "mask": {
+        "tolerance": 9
+      },
+      "cuts": [
+        {
+          "polygon": [
+            [0, 0],
+            [1200, 0],
+            [1200, 373],
+            [0, 373]
+          ]
+        },
+        {
+          "polygon": [
+            [0, 1300],
+            [1200, 1300],
+            [1200, 1500],
+            [0, 1500]
+          ]
+        }
+      ],
+      "hanger": true
+    },
+    "n35-linen-collarless-shirt": {
+      "pexels": 22441278,
+      "crop": [0, 0.0329, 1, 0.8669],
+      "width": 1200,
+      "garment": "shirt",
+      "apex": [607, 487],
+      "left": [422, 600],
+      "right": [792, 600],
+      "mask": {
+        "tolerance": 4,
+        "brighter": 12,
+        "leak": 10,
+        "smooth": 4,
+        "open": 6,
+        "enclosedMin": 200
+      },
+      "cuts": [
+        {
+          "polygon": [
+            [0, 0],
+            [1200, 0],
+            [1200, 483],
+            [0, 483]
+          ]
+        },
+        {
+          "polygon": [
+            [0, 1300],
+            [1200, 1300],
+            [1200, 1500],
+            [0, 1500]
+          ]
+        },
+        {
+          "polygon": [
+            [800, 560],
+            [1200, 560],
+            [1200, 1300],
+            [940, 1300],
+            [930, 1180],
+            [790, 640]
+          ],
+          "where": {
+            "maxLight": 212
+          }
+        },
+        {
+          "polygon": [
+            [0, 720],
+            [365, 720],
+            [275, 1180],
+            [265, 1300],
+            [0, 1300]
+          ],
+          "where": {
+            "maxLight": 212
+          }
+        }
+      ],
+      "hanger": true
+    }
+  }
+}

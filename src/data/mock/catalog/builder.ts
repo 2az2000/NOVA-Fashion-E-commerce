@@ -1,4 +1,5 @@
 import type { LocalizedDto, ProductDtoInput } from "@/data/schemas/catalog-dto";
+import type { RailGarment, RailHanger } from "@/types/catalog";
 import type { ProductImageType } from "@/types/media";
 
 /**
@@ -52,6 +53,10 @@ export const care = {
     { en: "Wash inside out, 30 °C", fa: "پشت‌ورو و در ۳۰ درجه بشویید" },
     { en: "Dry flat", fa: "به‌صورت خوابیده خشک کنید" },
     { en: "Do not bleach", fa: "از سفیدکننده استفاده نکنید" },
+  ],
+  linen: [
+    { en: "Wash at 30 °C", fa: "در ۳۰ درجه بشویید" },
+    { en: "Line dry, iron damp", fa: "روی بند خشک کنید و نیمه‌مرطوب اتو کنید" },
   ],
   denim: [
     { en: "Wash cold, inside out", fa: "پشت‌ورو و با آب سرد بشویید" },
@@ -119,6 +124,16 @@ export interface ProductDef {
   stock?: Partial<Record<ColorKey, number[]>>;
   /** First entry is the primary image; files come from `scripts/import-photos.mjs`. */
   photos: [PhotoDef, ...PhotoDef[]];
+  /**
+   * Set when `scripts/make-rail-cutouts.mjs` produced a clean cut-out of one of the photos above:
+   * the garment shape, the photo it was cut from (colour and view) and whether that photo kept its
+   * own wooden hanger (otherwise the rail draws one behind the garment).
+   */
+  rail?: {
+    garment: RailGarment;
+    source: [color: ColorKey | null, view: ProductImageType];
+    hanger?: RailHanger;
+  };
   status?: ProductDtoInput["status"];
 }
 
@@ -204,6 +219,14 @@ export function buildProduct(def: ProductDef): ProductDtoInput {
     variants,
     images,
     size_guide_id: def.sizeGuide ?? `sg_${def.category}`,
+    rail: def.rail
+      ? {
+          front: `/assets/images/rail/${def.slug}_front.webp`,
+          garment: def.rail.garment,
+          hanger: def.rail.hanger ?? "drawn",
+          source_image_id: `img_${skuCode.toLowerCase()}_${def.rail.source[0] ?? "all"}_${def.rail.source[1]}`,
+        }
+      : undefined,
     tags: def.tags,
     created_at: `${def.created}T09:00:00.000Z`,
     updated_at: "2026-11-01T09:00:00.000Z",

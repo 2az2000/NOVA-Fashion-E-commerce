@@ -50,6 +50,31 @@ export interface ProductImage extends MediaImageData {
   isPrimary: boolean;
 }
 
+/** Garment shapes the clothes rail knows how to hang (hanger width and shoulder drop depend on it). */
+export const railGarments = ["tee", "knit", "hoodie", "shirt", "jacket", "coat"] as const;
+export type RailGarment = (typeof railGarments)[number];
+
+/**
+ * `photographed`: the cut-out keeps the real wooden hanger it was photographed on and the rail only
+ * adds a hook. `drawn`: the garment was photographed without one and the rail draws a hanger behind it.
+ */
+export const railHangers = ["photographed", "drawn"] as const;
+export type RailHanger = (typeof railHangers)[number];
+
+/**
+ * A real photograph of the product cut out and normalised for the product-page clothes rail
+ * (ASSETS.md §8). Every view is a real photograph: `back` and `side` exist only when photographed,
+ * and the rail never invents them. `sourceImageId` is the product image the cut-out comes from.
+ */
+export interface ProductRail {
+  front: string;
+  back?: string;
+  side?: string;
+  garment: RailGarment;
+  hanger: RailHanger;
+  sourceImageId: string;
+}
+
 export interface ProductSEO {
   title: string;
   description: string;
@@ -87,6 +112,8 @@ export interface Product {
   variants: ProductVariant[];
   sizeGuideId?: string;
   tags: string[];
+  /** Present only when a clean cut-out of the product's own photograph exists. */
+  rail?: ProductRail;
   seo: ProductSEO;
   createdAt: string;
   updatedAt: string;

@@ -24,7 +24,14 @@ test.describe("product page", () => {
       page.getByRole("heading", { level: 1, name: "Garment-Dyed Hoodie" }),
     ).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Hoodies");
-    await expect(page.getByRole("heading", { name: "You may also like" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "More from the rail" })).toBeVisible();
+    await expect(page.getByText("Sample photography, cut out and hung for display.")).toBeVisible();
+  });
+
+  test("the rail heading is Persian on /fa", async ({ page }) => {
+    await page.goto("/fa/product/n07-garment-dyed-hoodie");
+    await expect(page.getByRole("heading", { name: "از جالباسی بیشتر ببینید" })).toBeVisible();
+    await expect(page.getByText("عکس‌های نمونه، بریده‌شده و برای نمایش آویزان‌شده.")).toBeVisible();
   });
 
   test("requires a size, then adds the variant and opens the bag", async ({ page }) => {
@@ -90,19 +97,21 @@ test.describe("product page", () => {
 
   test("sample photography is disclosed and no illustration remains", async ({ page }) => {
     await page.goto("/en/product/n11-white-crew-tee");
-    await expect(page.getByText(/Sample photography/)).toBeVisible();
+    await expect(
+      page.getByText("Sample photography (Pexels), shown for this prototype."),
+    ).toBeVisible();
     await expect(page.locator("[data-placeholder]")).toHaveCount(0);
     await expect(page.locator("main img:visible").first()).toBeVisible();
   });
 
   test("recently viewed lists the previous product", async ({ page }) => {
-    await page.goto("/en/product/n11-white-crew-tee");
+    await page.goto("/en/product/n01-drape-trench-coat");
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem("nova.recent.v1")))
-      .toContain("prd_n11");
+      .toContain("prd_n01");
     await page.goto("/en/product/n24-canvas-tote");
     await expect(page.getByRole("heading", { name: "Recently viewed" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "White Crew Tee", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Drape Trench Coat", exact: true })).toBeVisible();
   });
 
   test("Persian product page is translated and right-to-left", async ({ page }) => {

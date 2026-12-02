@@ -325,6 +325,26 @@
     "related": "You may also like",
     "recentlyViewed": "Recently viewed"
   },
+  "Rail": {
+    "kicker": "Hung to go with this",
+    "title": "More from the rail",
+    "caption": "Brush along the rail, lift a piece for a closer look.",
+    "captionTouch": "Swipe along the rail, tap a piece to look closer.",
+    "note": "Sample photography, cut out and hung for display.",
+    "browse": "Browse the shop",
+    "open": "Open product",
+    "frontOnly": "Photographed from the front only",
+    "listLabel": "Pieces on this rail",
+    "pieceLabel": "{name}, {price}. Opens details.",
+    "roleDescription": "clothes rail",
+    "stageLabel": "Clothes rail",
+    "close": "Close piece details",
+    "previous": "Previous piece",
+    "next": "Next piece",
+    "lookCloser": "Look closer",
+    "dragHint": "Drag to turn it a little",
+    "detailsLabel": "Material and fit"
+  },
   "Announcement": {
     "shipping": "Free standard shipping over {amount}",
     "prototype": "Prototype store — no payment is taken"

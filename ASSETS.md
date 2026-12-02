@@ -75,6 +75,7 @@ Status legend: **owned** (produced in-repo) · **licensed** · **pending** (plan
 | Lookbook and editorial photographs | `public/assets/images/{lookbook,editorial}/*` | Pexels (ids in the script) | Various | Pexels License | Yes | Yes | **licensed (sample)** |
 | Fonts: Bodoni Moda, Jost, Vazirmatn, Noto Naskh Arabic | `next/font/google` (self-hosted at build) | Google Fonts | Various | SIL OFL 1.1 | Yes | Yes | licensed |
 | Real NØVA product photography | — | Commission | — | — | — | — | **pending** |
+| Rail cut-outs | `public/assets/images/rail/*_front.webp` | Cut from that product's own Pexels photograph by `scripts/make-rail-cutouts.mjs` | Various Pexels photographers | Pexels License | Yes | Yes | **licensed (sample)** |
 
 Regenerate every file with `node scripts/import-photos.mjs`.
 
@@ -97,3 +98,20 @@ What that licence does **not** give, and how the prototype handles it:
   photography: add the file, update `url`, `source` and licence fields, and update §6.
 - A product only offers colours that were photographed. Never recolour a photograph to invent one.
 - Never scrape competitor imagery; never claim a licence without verification.
+
+## 8. Rail cut-outs (D-033)
+
+`scripts/make-rail-cutouts.mjs` writes `public/assets/images/rail/{slug}_front.webp`: 800×1240 (the
+component's 200×310 viewBox at 4×, sharp at 2× device pixels), alpha, at most 150 KB, the hook's
+entry point at (100, 34). Landmarks and cuts per piece live in `scripts/rail-landmarks.json`. Only a
+photograph of the garment alone, with no logo, is cut. Where the photograph has its own wooden
+hanger the cut-out keeps it (`hanger: true`, data `rail.hanger: "photographed"`): cutting it out tore
+the collar. The branch and the metal hook above it are cut, and the component draws a hook from the
+bar. Garments photographed without one get `hanger: "drawn"`. A piece with a fringe, a stray pixel
+or a broken hem leaves the pool (the n02 trench did). Back and side files are added only when a real
+photograph of that view exists. QA: `--qa <dir>` writes a contact sheet on ivory, ink and mid grey.
+The sample-photography note on the rail stays until these are replaced with NØVA's own pictures.
+
+Pool today: n03 denim chore jacket, n11 white tee (flat lay), n12 black tee, and four linen pieces
+from one plain-wall shoot (n32 navy short-sleeve shirt, n33 ecru overshirt, n34 black button vest,
+n35 white collarless shirt).

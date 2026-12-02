@@ -301,3 +301,28 @@ add a new one that supersedes it.
   visual exception in CLAUDE.md rule 6 to this section.
 - **Tokens:** one new colour, `stage-accent`, a lit brass for dark grounds (plain `accent` is ~3:1 on ink).
 - **Date:** 2026-11-15
+
+### D-033 — Product page: a clothes rail of real cut-outs, a rack you flip through
+- **Pipeline:** a marketing review offered four product-page ideas; the owner chose a clothes rail
+  of real photographs for "you may also like", and a dossier turntable for the buy column. The
+  designer specified both. A first implementation (pieces turned −55° and spaced along the bar) was
+  rejected on review: the hangers floated, the photographs were soft, the row looked like narrow
+  cards. The owner chose the "Flip through the rack" direction for the rebuild. The dossier page
+  stays unbuilt in this change.
+- **Photographs, not drawings.** Each piece is a cut-out of that product's own sample photograph
+  (`public/assets/images/rail`, 800×1240, made by `scripts/make-rail-cutouts.mjs`). Real wooden hangers
+  are kept where photographed. No illustration, no invented back or side.
+- **Rack:** pieces overlap and lean 38° on their hooks; the one under the hand parts the rack and
+  faces you; sideways travel swings the others like pendulums. No `filter` or shadow on moving layers
+  (the earlier blur came from a filter on a 3D layer). The old "faint garment cast shadow" idea is
+  dropped, so the no-shadow rule has no exception here.
+- **Catalogue:** products n34 (black linen button vest) and n35 (white linen collarless shirt) join
+  n32 and n33 from the same shoot; n02 leaves the pool (broken hem). `rail.hanger` records whether the
+  photograph kept its hanger.
+- **Rules:** `selectRailProducts` in `features/products/lib/rail.ts` — has a cut-out, not the current
+  product, not sold out, a different category first, then a shared collection, then popularity, at
+  most eight; `hangCentreOut` puts the best match in the middle. Fewer than three and the page keeps
+  the related cards. `getRailProducts` composes it.
+- **Motion:** CSS 3D and one rAF loop, no library (`MOTION.md`). Extends the scripted-visual
+  exception in CLAUDE.md rule 6 to this section. No autoplay.
+- **Date:** 2026-12-02

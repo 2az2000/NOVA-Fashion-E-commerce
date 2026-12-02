@@ -10,6 +10,7 @@ import {
   sortProducts,
 } from "@/features/catalog/lib/filter";
 import type { CatalogQuery } from "@/features/catalog/lib/query";
+import { type RailProduct, selectRailProducts } from "@/features/products/lib/rail";
 import type { Collection, Product, ProductCategory, Review, SizeGuide } from "@/types/catalog";
 
 /**
@@ -88,6 +89,16 @@ export async function getRelatedProducts(
     .filter((p) => score(p) > 0)
     .sort((a, b) => score(b) - score(a) || b.popularity - a.popularity)
     .slice(0, limit);
+}
+
+/**
+ * The clothes rail under a product page: real cut-out photographs of other pieces, a different
+ * category first, never the product itself or a sold-out one (`features/products/lib/rail.ts`).
+ * Empty when fewer than three qualify, so the page keeps its plain related cards.
+ */
+export async function getRailProducts(product: Product, locale: Locale): Promise<RailProduct[]> {
+  const products = (await getAllProducts(locale)).filter(isListed);
+  return selectRailProducts(product, products);
 }
 
 /** Homepage rails (Phase 3): new arrivals by date, best sellers and featured by popularity. */

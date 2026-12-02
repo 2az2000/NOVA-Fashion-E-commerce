@@ -59,6 +59,16 @@ const shots = [
   [9558898, p("n13-oversized-black-tee", "black", "side"), { cx: 0.55, cy: 0.65, w: 0.373 }],
   [6347888, p("n14-pigment-dyed-tee", "all", "lifestyle"), { cx: 0.3, cy: 0.5, w: 0.533 }],
 
+  // Linen pieces (rail garments: plain studio wall, nothing else in frame)
+  [22441317, p("n32-linen-short-sleeve-shirt", "navy", "front"), { cx: 0.5, cy: 0.45, w: 1 }],
+  [22441317, p("n32-linen-short-sleeve-shirt", "navy", "detail"), { cx: 0.5, cy: 0.4, w: 0.45 }],
+  [22441291, p("n33-linen-overshirt", "ecru", "front"), { cx: 0.5, cy: 0.45, w: 1 }],
+  [22441291, p("n33-linen-overshirt", "ecru", "detail"), { cx: 0.5, cy: 0.37, w: 0.42 }],
+  [22441276, p("n34-linen-button-vest", "black", "front"), { cx: 0.5, cy: 0.45, w: 1 }],
+  [22441276, p("n34-linen-button-vest", "black", "detail"), { cx: 0.5, cy: 0.42, w: 0.42 }],
+  [22441278, p("n35-linen-collarless-shirt", "white", "front"), { cx: 0.5, cy: 0.45, w: 1 }],
+  [22441278, p("n35-linen-collarless-shirt", "white", "detail"), { cx: 0.5, cy: 0.42, w: 0.42 }],
+
   // Pants
   [19456445, p("n15-ivory-pleated-trouser", "ivory", "front"), { cx: 0.5, cy: 0.71, w: 0.636 }],
   [18173600, p("n16-wide-leg-trouser", "beige", "front"), { cx: 0.5, cy: 0.75, w: 0.548 }],
@@ -106,7 +116,11 @@ function download(id) {
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
+// ONLY=<text> re-imports just the shots whose output path contains the text (and skips the hero).
+const only = process.env.ONLY;
+
 for (const [id, out, crop, size = PORTRAIT] of shots) {
+  if (only && !out.includes(only)) continue;
   const source = download(id);
   const target = join(IMG, out);
   mkdirSync(dirname(target), { recursive: true });
@@ -144,7 +158,7 @@ for (const [id, out, crop, size = PORTRAIT] of shots) {
  * Hero cut-out: the source has a plain studio wall, so a flood fill from the frame edges through
  * pale, low-saturation pixels isolates the figure without any ML. Output is a transparent WebP.
  */
-{
+if (!only) {
   const source = download(7760027);
   const base = sharp(source).resize({ width: 2600, height: 2600, fit: "inside" });
   const { width: W0, height: H0 } = await base

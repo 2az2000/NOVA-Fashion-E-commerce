@@ -12,7 +12,7 @@ const repo = createMockCatalogRepository();
 describe("mock catalogue dataset", () => {
   it("validates and covers every category", async () => {
     const products = await repo.listProducts("en");
-    expect(products).toHaveLength(31);
+    expect(products).toHaveLength(35);
     for (const category of productCategories) {
       expect(products.filter((p) => p.category === category).length).toBeGreaterThanOrEqual(4);
     }

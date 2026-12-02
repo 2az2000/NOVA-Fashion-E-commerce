@@ -37,6 +37,8 @@ with four pieces, a quiet arrival and tilt (D-031).
 
 Homepage "Best sellers" became "The Turntable Stage": a dark full-bleed band where a product's own photographs are the faces of one turnable 3D object, with a plinth, a label card and a product strip (D-032). check ✓ (96 unit), build ✓, e2e **101 ✓ / 0 ✗** (9 skipped by design).
 
+Product pages hang other pieces on a rack of real cut-out photographs you flip through when at least three qualify, in place of the related cards (D-033). The dossier turntable for the buy column is specified and not built.
+
 ## Known issues (live)
 
 | ID | Issue | Phase |
@@ -78,3 +80,5 @@ Homepage "Best sellers" became "The Turntable Stage": a dark full-bleed band whe
 | 2026-11-07 | 4 (data) | Catalogue domain model, 30 bilingual products / 3 collections / 6 size guides / sample reviews / coupons, validated mock repository, availability/badge/gallery/query/search/filter rules, catalog service, `gilet` placeholder. 81 unit tests. Order change: data before homepage (D-025) |
 | 2026-11-08 | 3 + 4 (UI) + 6 (cart base) | Homepage on the catalogue (10 sections, bilingual, RTL hero + lookbook); `/shop`, `/shop/[category]`, `/collections`, `/collections/[slug]`, `/lookbook`, `/search` with URL filters; variant cart + `quoteCart` + drawer + legacy bag migration; wishlist store; milestone-1 product layer removed. check ✓ (85 unit), build ✓, e2e **53 ✓ / 0 ✗** (2 skipped by design) |
 | 2026-11-08 | 5 | Product page: gallery (views, pointer zoom, full-screen dialog, mobile swipe), variant buy box, size guide table, details, labelled sample reviews, related, recently viewed, JSON-LD without ratings/placeholder images. check ✓ (87 unit), build ✓, e2e **75 ✓ / 0 ✗** (2 skipped by design) |
+| 2026-11-24 | 5 (rail) | Clothes rail of real cut-outs replaces related cards when three or more pieces qualify (D-033). check ✓ (148 unit). Product e2e desktop ✓. Dossier page not started |
+| 2026-12-02 | 5 (rail) | Rail rebuilt as a rack you flip through (D-033): real hangers kept, 7 cut-outs at 4x, n34/n35 added. check ✓ (145 unit). Rail, product and shop e2e ✓ (60 passed, desktop and mobile). Dossier page not started |

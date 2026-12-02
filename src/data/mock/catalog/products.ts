@@ -3,7 +3,7 @@ import type { ProductDtoInput } from "@/data/schemas/catalog-dto";
 import { buildProduct, care, type ProductDef } from "./builder";
 
 /**
- * Mock catalogue: 30 products named after what the sample photography shows, so name, colour and
+ * Mock catalogue: 35 products named after what the sample photography shows, so name, colour and
  * image always agree (docs/DATA_MODEL.md §4). Product names are Latin; every other string is
  * bilingual. Stock is deliberately mixed (a sold-out size on N-01, N-04 low stock, N-29 fully
  * sold out) so availability rules are exercised.
@@ -31,6 +31,7 @@ const LOOPBACK = {
   fa: "لوپ‌بک پنبه‌ای برس‌خورده، ۴۲۰ گرم",
 };
 const DENIM = { en: "100% cotton denim, 13 oz", fa: "دنیم ۱۰۰٪ پنبه، ۱۳ اونس" };
+const LINEN = { en: "100% washed linen", fa: "کتان ۱۰۰٪ شسته" };
 const CALF = { en: "Full-grain calf leather", fa: "چرم گوساله‌ی تمام‌دانه" };
 
 const definitions: ProductDef[] = [
@@ -113,6 +114,7 @@ const definitions: ProductDef[] = [
       ["indigo", "front", 16428589],
       ["indigo", "detail", 16428589],
     ],
+    rail: { garment: "jacket", source: ["indigo", "front"] },
   },
   {
     n: 4,
@@ -330,6 +332,7 @@ const definitions: ProductDef[] = [
       ["white", "front", 11671964],
       ["white", "lifestyle", 12039633],
     ],
+    rail: { garment: "tee", source: ["white", "lifestyle"] },
   },
   {
     n: 12,
@@ -355,6 +358,7 @@ const definitions: ProductDef[] = [
       ["black", "front", 8532616],
       ["black", "detail", 8532638],
     ],
+    rail: { garment: "tee", source: ["black", "front"] },
   },
   {
     n: 13,
@@ -642,6 +646,112 @@ const definitions: ProductDef[] = [
     tags: ["sneaker", "shoe", "کتانی", "کفش"],
     created: "2026-08-08",
     photos: [["white", "front", 19456445]],
+  },
+
+  // ——— Linen pieces (photographed hanging alone on a plain studio wall; rail garments) ———
+  {
+    n: 32,
+    slug: "n32-linen-short-sleeve-shirt",
+    name: "Linen Short-Sleeve Shirt",
+    category: "tshirts",
+    subtitle: { en: "Washed linen, step hem", fa: "کتان شسته، لبه‌ی پله‌ای" },
+    description: {
+      en: "A short-sleeve shirt in washed linen with a concealed button placket, side vents and a stepped hem. It gets softer every wash.",
+      fa: "پیراهن آستین‌کوتاه از کتان شسته با پلیسه‌ی دکمه‌ی مخفی، چاک کنار و لبه‌ی پله‌ای. هر بار شست‌وشو نرم‌تر می‌شود.",
+    },
+    materials: [LINEN],
+    fit: RELAXED,
+    care: care.linen,
+    price: 96,
+    colors: ["navy"],
+    sizes: "apparel",
+    collections: [ESSENTIALS],
+    popularity: 70,
+    tags: ["shirt", "linen", "short sleeve", "پیراهن", "کتان"],
+    created: "2026-10-28",
+    photos: [
+      ["navy", "front", 22441317],
+      ["navy", "detail", 22441317],
+    ],
+    rail: { garment: "shirt", source: ["navy", "front"], hanger: "photographed" },
+  },
+  {
+    n: 33,
+    slug: "n33-linen-overshirt",
+    name: "Linen Overshirt",
+    category: "jackets",
+    subtitle: { en: "Band collar, natural flax", fa: "یقه‌ی ایستاده، کتان طبیعی" },
+    description: {
+      en: "A long-sleeve band-collar shirt in natural flax linen with a pleated front panel and side vents. Wear it buttoned, or open over a t-shirt.",
+      fa: "پیراهن آستین‌بلند با یقه‌ی ایستاده از کتان طبیعی، با پنل پیلی‌دار جلو و چاک کنار. دکمه‌بسته یا باز روی تی‌شرت بپوشید.",
+    },
+    materials: [LINEN],
+    fit: RELAXED,
+    care: care.linen,
+    price: 135,
+    colors: ["ecru"],
+    sizes: "apparel",
+    collections: [AUTUMN],
+    popularity: 73,
+    tags: ["overshirt", "shirt", "linen", "پیراهن", "کتان"],
+    created: "2026-10-30",
+    photos: [
+      ["ecru", "front", 22441291],
+      ["ecru", "detail", 22441291],
+    ],
+    rail: { garment: "shirt", source: ["ecru", "front"], hanger: "photographed" },
+  },
+  {
+    n: 34,
+    slug: "n34-linen-button-vest",
+    name: "Linen Button Vest",
+    category: "tshirts",
+    subtitle: { en: "Washed linen, curved hem", fa: "کتان شسته، لبه‌ی گرد" },
+    description: {
+      en: "A sleeveless button-front top in washed black linen with a round neck and a longer, curved back hem. Wear it alone in summer or over a long-sleeve tee.",
+      fa: "تاپ بی‌آستین دکمه‌دار از کتان شسته‌ی مشکی با یقه‌ی گرد و لبه‌ی پشت بلندتر و گرد. تابستان تنها بپوشید یا روی تی‌شرت آستین‌بلند.",
+    },
+    materials: [LINEN],
+    fit: RELAXED,
+    care: care.linen,
+    price: 84,
+    colors: ["black"],
+    sizes: "apparel",
+    collections: [ESSENTIALS],
+    popularity: 64,
+    tags: ["vest", "sleeveless", "linen", "جلیقه", "کتان"],
+    created: "2026-11-02",
+    photos: [
+      ["black", "front", 22441276],
+      ["black", "detail", 22441276],
+    ],
+    rail: { garment: "shirt", source: ["black", "front"], hanger: "photographed" },
+  },
+  {
+    n: 35,
+    slug: "n35-linen-collarless-shirt",
+    name: "Linen Collarless Shirt",
+    category: "tshirts",
+    subtitle: { en: "Split neck, white linen", fa: "یقه‌ی چاک‌دار، کتان سفید" },
+    description: {
+      en: "A long-sleeve pullover shirt in white washed linen with a band neck that opens into a split, dropped shoulders and a curved shirt-tail hem.",
+      fa: "پیراهن آستین‌بلند بدون دکمه‌ی کامل از کتان شسته‌ی سفید، با یقه‌ی ایستاده‌ای که چاک می‌خورد، سرشانه‌ی افتاده و لبه‌ی گرد.",
+    },
+    materials: [LINEN],
+    fit: RELAXED,
+    care: care.linen,
+    price: 118,
+    colors: ["white"],
+    sizes: "apparel",
+    collections: [AUTUMN],
+    popularity: 69,
+    tags: ["shirt", "linen", "long sleeve", "پیراهن", "کتان"],
+    created: "2026-11-04",
+    photos: [
+      ["white", "front", 22441278],
+      ["white", "detail", 22441278],
+    ],
+    rail: { garment: "shirt", source: ["white", "front"], hanger: "photographed" },
   },
 
   // ——— Accessories ———

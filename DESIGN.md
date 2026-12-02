@@ -123,6 +123,25 @@ quick add and wishlist come alive after hydration. Tablet: label card below the 
 column, a snap strip. Fewer than two qualifying best sellers falls back to the plain rail. RTL
 mirrors layout and every rotation. Motion: `MOTION.md`.
 
+**The Rail** (product page, replaces "You may also like" when at least three pieces qualify): a
+rack you flip through. Garments hang close together on a matte ink bar and overlap, each leaning
+about 38° on its hook; the piece under your hand parts the rack and turns to face you, and its
+neighbours swing as they are pushed aside. Each piece is a real photograph cut out of its backdrop,
+never an illustration. Where the photograph kept its own wooden hanger (the linen pieces) that
+hanger stays, and a drawn hook runs from the bar into it; the others hang from the same drawn hook
+into the collar. The best match hangs in the middle, facing you; the rest alternate outwards. A
+different category ranks first, then a shared collection, then the sample popularity score; sold-out
+pieces and the product itself stay off; the row caps at eight, and fewer than three keeps the plain
+related cards. Under the rack, a hairline row names the piece in front (counter, code, name, price),
+with previous / next and "Look closer". "Look closer" opens a dialog: the piece hangs from a short rod
+and swings to rest, a square hang tag shows its code and price, with material and fit chips, open the
+product, quick view and wishlist; it says the piece was photographed from the front only, and can be
+turned a little by dragging (about 40° with a rubber band). Heading, an honest sample-photography
+note and an outline "Browse the shop" sit above. On a phone the rack slides edge to edge and a swipe
+flips it. The server markup is a grid of the cut-outs with name and price links; the rack replaces
+that view after measurement. RTL mirrors the rack, so the first piece hangs at the inline start.
+Motion: `MOTION.md`.
+
 **Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
 quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,
 price, and swatches when there is more than one colour.

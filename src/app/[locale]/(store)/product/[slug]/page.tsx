@@ -13,6 +13,7 @@ import { env } from "@/config/env";
 import { getIntlLocale, isLocale, type Locale } from "@/config/i18n";
 import { getProductAvailability } from "@/features/catalog/lib/availability";
 import { FREE_SHIPPING_THRESHOLD } from "@/features/cart/lib/quote";
+import { ClothesRail } from "@/features/products/components/clothes-rail";
 import { ProductCard } from "@/features/products/components/product-card";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
 import { ProductView } from "@/features/products/components/product-view";
@@ -23,6 +24,7 @@ import { localizedAlternates } from "@/lib/seo";
 import {
   getProduct,
   getProductSlugs,
+  getRailProducts,
   getRelatedProducts,
   getReviews,
   getSizeGuide,
@@ -56,14 +58,16 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const product = await getProduct(slug, locale);
   if (!product) notFound();
 
-  const [t, tCategory, related, reviews, sizeGuide] = await Promise.all([
+  const [t, tCategory, related, rail, reviews, sizeGuide] = await Promise.all([
     getTranslations({ locale, namespace: "ProductPage" }),
     getTranslations({ locale, namespace: "Categories" }),
     getRelatedProducts(product, locale),
+    getRailProducts(product, locale),
     getReviews(product.id, locale),
     product.sizeGuideId ? getSizeGuide(product.sizeGuideId, locale) : null,
   ]);
-  const onPage = [product.id, ...related.map((item) => item.id)];
+  const alongside = rail.length > 0 ? rail : related;
+  const onPage = [product.id, ...alongside.map((item) => item.id)];
 
   return (
     <div className="pt-[calc(var(--nv-header-h)+1.5rem)] pb-section">
@@ -103,7 +107,9 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
       {reviews.length > 0 ? <ReviewList reviews={reviews} locale={locale} /> : null}
 
-      {related.length > 0 ? (
+      {rail.length > 0 ? (
+        <ClothesRail products={rail} locale={locale} />
+      ) : related.length > 0 ? (
         <section aria-labelledby="related-title" className="nv-grid gap-y-8 pt-section">
           <h2 id="related-title" className="col-span-full type-heading">
             {t("related")}

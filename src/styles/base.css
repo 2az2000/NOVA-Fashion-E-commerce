@@ -934,3 +934,194 @@
 :where(.type-body, .type-body-lg, .type-editorial):lang(fa) {
   line-height: 1.9;
 }
+
+/*
+ * Clothes rail (DESIGN.md "The Rail", MOTION.md "Clothes rail", D-033): a rack you flip through.
+ * Real cut-out photographs on a matte ink bar. JS writes each piece's transform, its stacking order
+ * and --shade (the darkening of a piece in the stack); everything else here is static. No filters
+ * and no shadows on moving layers, so the photographs stay sharp.
+ */
+@utility rack-stage {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  perspective: 80rem;
+  perspective-origin: 50% 30%;
+}
+
+/* The bar and its two end caps: matte ink, square ends. */
+@utility rack-bar {
+  position: absolute;
+  inset-inline: 0;
+  height: 0.3125rem;
+  translate: 0 -50%;
+  background: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  pointer-events: none;
+}
+
+@utility rack-post {
+  position: absolute;
+  width: 0.3125rem;
+  height: 1.75rem;
+  translate: 0 -50%;
+  background: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  pointer-events: none;
+}
+
+/* One piece. The box is the whole photograph canvas; only the garment (rack-hit) takes the pointer,
+   so a piece's empty corners never cover the neighbour you are reaching for. It turns and swings
+   about its hook. Positioned from the physical left: the component mirrors x itself in RTL. */
+@utility rack-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  transform-origin: 50% calc(100% * 9 / 310);
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 0.25rem;
+  }
+}
+
+@utility rack-hit {
+  position: absolute;
+  inset-inline: 9%;
+  top: 9%;
+  bottom: 2%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Darkening shaped like the garment (set --rail-mask: url(...) on it). */
+@utility rack-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--color-foreground);
+  opacity: var(--shade, 0);
+  mask-image: var(--rail-mask);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-image: var(--rail-mask);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.rack-stage[data-running] .rack-piece {
+  will-change: transform;
+}
+
+/* The caption under the rack crossfades when another piece faces you. */
+@utility rack-caption {
+  animation: rack-caption 450ms var(--ease-out-soft) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes rack-caption {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+/* The brush caption is for a mouse; touch keeps the swipe caption. */
+@utility rail-caption-brush {
+  display: none;
+
+  @media (hover: hover) and (pointer: fine) {
+    display: block;
+  }
+}
+
+@utility rail-caption-touch {
+  @media (hover: hover) and (pointer: fine) {
+    display: none;
+  }
+}
+
+/* The lifted piece in the detail dialog: it drops onto its wire and swings to rest. */
+@utility rack-figure {
+  position: relative;
+  height: min(56svh, 34rem);
+  aspect-ratio: 200 / 310;
+  perspective: 70rem;
+  touch-action: pan-y;
+  cursor: grab;
+  transform-origin: 50% calc(100% * 9 / 310);
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+@utility rack-lift {
+  animation: rack-lift 1400ms var(--ease-out-soft) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes rack-lift {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.5rem) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) rotate(1.8deg);
+  }
+  55% {
+    transform: rotate(-1.1deg);
+  }
+  78% {
+    transform: rotate(0.45deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@utility rack-turn {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+
+  &[data-settle="true"] {
+    transition: transform 600ms var(--ease-out-soft);
+  }
+}
+
+/* The short rod the lifted piece hangs on in the detail dialog. */
+@utility rack-rod {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  height: 0.3125rem;
+  translate: 0 -50%;
+  background: color-mix(in srgb, var(--color-foreground) 85%, transparent);
+  z-index: 1;
+}
+
+/* The hang tag beside the lifted piece: square, paper, hairline. Decorative; the price is in text. */
+@utility rack-tag {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background);
+  white-space: nowrap;
+}

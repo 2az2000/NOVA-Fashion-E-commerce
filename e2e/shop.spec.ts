@@ -6,7 +6,7 @@ test.describe("catalogue", () => {
   test("lists products with pagination", async ({ page }) => {
     await page.goto("/en/shop");
     await expect(page.getByRole("heading", { level: 1, name: "Shop" })).toBeVisible();
-    await expect(page.getByText("31 products")).toBeVisible();
+    await expect(page.getByText("35 products")).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Pages" })).toBeVisible();
     await page.getByRole("link", { name: "Page 2" }).click();
     await expect(page).toHaveURL(/page=2/);
@@ -40,7 +40,7 @@ test.describe("catalogue", () => {
   test("garbage params are ignored, not fatal", async ({ page }) => {
     const response = await page.goto("/en/shop?sort=evil&page=-4&size=%3Cb%3E&min=abc");
     expect(response?.status()).toBe(200);
-    await expect(page.getByText("31 products")).toBeVisible();
+    await expect(page.getByText("35 products")).toBeVisible();
   });
 
   test("unknown category and collection render the 404 and are not indexable", async ({ page }) => {

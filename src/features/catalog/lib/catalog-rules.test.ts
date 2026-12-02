@@ -199,7 +199,7 @@ describe("filters, facets, sort, pagination", () => {
     expect(run({ inStock: true }).items.some((p) => p.slug === "n29-drawstring-pouch")).toBe(false);
     expect(
       run({}).items.length + run({ page: 2 }).items.length + run({ page: 3 }).items.length,
-    ).toBe(31);
+    ).toBe(35);
   });
 
   it("filters by price (major units) and collection slug", () => {

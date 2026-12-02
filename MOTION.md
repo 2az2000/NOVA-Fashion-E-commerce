@@ -92,3 +92,26 @@ swatches, the card, the strip) sits outside the 3D rig; the drag surface is a fl
 | Budget | Four animated layers while the loop runs (light, ghost word, disc, print group); only the entrance also moves the card and strip |
 | Reduced motion | No entrance, no transitions, no tilt, light or parallax; product and colour switches cut instantly; drag still works directly and snaps on release |
 | No JS | The server markup is the final state: flat first photograph, static disc and ghost word, label card with the link, strip as links |
+
+## The clothes rail (D-033)
+
+CSS 3D plus one rAF loop (`clothes-rail-stage.tsx`); no WebGL, no library. Maths in
+`features/products/lib/rail.ts` (unit-tested), CSS utilities `rack-*` in `base.css`. The stage has one
+perspective; every piece is one element whose transform is
+`translate3d(x, 0, z) rotateY(lean) rotateZ(swing)` about its hook. The loop writes that transform,
+`--shade` (darkening of a piece in the stack, a mask shaped like the garment) and, when it changes,
+the stacking order. No `filter`, no shadow and no layout property is animated, so photographs stay
+sharp and nothing reflows. Nothing moves by itself.
+
+| Part | How |
+| --- | --- |
+| Open | The first time the rack is 20% in view, it opens from a closed stack (all pieces leaning, no parting) over 1.1s, ease-out |
+| Flip | A float `f` (which piece faces you) follows the target with a spring (stiffness 150, damping ratio 0.95). Pieces at `f ± 1` part by 0.34 of a piece width and lean 38°; further ones stay in the stack |
+| Brush | A mouse over the stage picks the piece whose visible strip is under it (`pieceAt`), with hysteresis from the one already facing you. Click then opens it |
+| Sway | Each piece is a light pendulum (stiffness 40, damping ratio 0.14, max 4°). Sideways travel kicks it, so pieces swing as the rack parts and die out in about two seconds |
+| Swipe | Touch and pen drag the rack; capture starts after 8px, so a tap still works. A first tap on a side piece brings it forward, a second opens it. `touch-action: pan-y` |
+| Keyboard | Roving tabindex; arrows (swapped in RTL), Home and End move the facing piece and focus; Enter opens. Focus from a pointer never moves the rack |
+| Detail | The dialog's piece drops onto its rod and swings to rest (1.4s keyframes), and can be turned about 40° with a rubber band. There is no back or side to reveal |
+| Idle | The loop sleeps when settled, off screen and on a hidden tab. `will-change` is set only while it runs |
+| Reduced motion | No springs, sway, opening or lift; the rack is painted once per change and a piece faces you instantly |
+| No JS | A grid of the cut-outs, each a link with the name and price. The rack is not shown |
