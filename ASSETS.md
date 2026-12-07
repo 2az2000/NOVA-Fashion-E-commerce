@@ -102,15 +102,15 @@ What that licence does **not** give, and how the prototype handles it:
 ## 8. Rail cut-outs (D-033)
 
 `scripts/make-rail-cutouts.mjs` writes `public/assets/images/rail/{slug}_front.webp`: 800×1240 (the
-component's 200×310 viewBox at 4×, sharp at 2× device pixels), alpha, at most 150 KB, the hook's
-entry point at (100, 34). Landmarks and cuts per piece live in `scripts/rail-landmarks.json`. Only a
-photograph of the garment alone, with no logo, is cut. Where the photograph has its own wooden
-hanger the cut-out keeps it (`hanger: true`, data `rail.hanger: "photographed"`): cutting it out tore
-the collar. The branch and the metal hook above it are cut, and the component draws a hook from the
-bar. Garments photographed without one get `hanger: "drawn"`. A piece with a fringe, a stray pixel
-or a broken hem leaves the pool (the n02 trench did). Back and side files are added only when a real
-photograph of that view exists. QA: `--qa <dir>` writes a contact sheet on ivory, ink and mid grey.
-The sample-photography note on the rail stays until these are replaced with NØVA's own pictures.
+component's 200×310 canvas at 4×), alpha, at most 150 KB, the hook's entry point at (100, 34),
+shoulders scaled to 132 units (jackets 142) and shrunk until the whole garment is inside the canvas.
+Landmarks and cuts per piece live in `scripts/rail-landmarks.json`. The page loads these files as they
+are (`unoptimized`): the shade and shadow masks use the same URL, so photo and mask never differ.
+Only a photograph of the garment alone, with no logo, is cut. Where the photograph has its own wooden
+hanger the cut-out keeps it (`hanger: true`, data `rail.hanger: "photographed"`); the others are
+`"drawn"`. A piece with a fringe, a stray pixel or a broken hem leaves the pool (the n02 trench did).
+Back and side files are added only when a real photograph of that view exists. QA: `--qa <dir>` writes
+a contact sheet. The sample-photography note stays until these are replaced with NØVA's own pictures.
 
 Pool today: n03 denim chore jacket, n11 white tee (flat lay), n12 black tee, and four linen pieces
 from one plain-wall shoot (n32 navy short-sleeve shirt, n33 ecru overshirt, n34 black button vest,

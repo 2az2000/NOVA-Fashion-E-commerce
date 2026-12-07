@@ -95,23 +95,22 @@ swatches, the card, the strip) sits outside the 3D rig; the drag surface is a fl
 
 ## The clothes rail (D-033)
 
-CSS 3D plus one rAF loop (`clothes-rail-stage.tsx`); no WebGL, no library. Maths in
-`features/products/lib/rail.ts` (unit-tested), CSS utilities `rack-*` in `base.css`. The stage has one
-perspective; every piece is one element whose transform is
-`translate3d(x, 0, z) rotateY(lean) rotateZ(swing)` about its hook. The loop writes that transform,
-`--shade` (darkening of a piece in the stack, a mask shaped like the garment) and, when it changes,
-the stacking order. No `filter`, no shadow and no layout property is animated, so photographs stay
-sharp and nothing reflows. Nothing moves by itself.
+The reference rail's physics, ported: one spring simulation (`features/products/lib/rail-sim.ts`,
+unit-tested) and one rAF loop that sleeps when everything has settled; no library. Geometry in
+`lib/rail.ts`, painting in `clothes-rail-stage.tsx`, CSS utilities `rail-*` in `base.css`.
 
 | Part | How |
 | --- | --- |
-| Open | The first time the rack is 20% in view, it opens from a closed stack (all pieces leaning, no parting) over 1.1s, ease-out |
-| Flip | A float `f` (which piece faces you) follows the target with a spring (stiffness 150, damping ratio 0.95). Pieces at `f ± 1` part by 0.34 of a piece width and lean 38°; further ones stay in the stack |
-| Brush | A mouse over the stage picks the piece whose visible strip is under it (`pieceAt`), with hysteresis from the one already facing you. Click then opens it |
-| Sway | Each piece is a light pendulum (stiffness 40, damping ratio 0.14, max 4°). Sideways travel kicks it, so pieces swing as the rack parts and die out in about two seconds |
-| Swipe | Touch and pen drag the rack; capture starts after 8px, so a tap still works. A first tap on a side piece brings it forward, a second opens it. `touch-action: pan-y` |
-| Keyboard | Roving tabindex; arrows (swapped in RTL), Home and End move the facing piece and focus; Enter opens. Focus from a pointer never moves the rack |
-| Detail | The dialog's piece drops onto its rod and swings to rest (1.4s keyframes), and can be turned about 40° with a rubber band. There is no back or side to reveal |
-| Idle | The loop sleeps when settled, off screen and on a hidden tab. `will-change` is set only while it runs |
-| Reduced motion | No springs, sway, opening or lift; the rack is painted once per change and a piece faces you instantly |
-| No JS | A grid of the cut-outs, each a link with the name and price. The rack is not shown |
+| Slide | Each hanger springs to its place (stiffness 130, ratio 0.86); neighbours push apart, the bar's ends stop them |
+| Turn | Between −70° at rest and 0° facing you (stiffness 150, ratio 0.78) |
+| Swing and tag | The garment is a pendulum kicked by its own acceleration (±12°); the price tag a looser one hung from it (±30°); the cloth skews slightly with the swing |
+| Intro | The first time the rail is in view, a brush runs along it: each hanger is nudged 55ms after the last |
+| Autoplay | Every 2.6s the next piece turns to face you, only while the rail is in view, until the visitor does anything. Never under reduced motion |
+| Brush | A mouse turns the piece under it; leaving the rail lets all rest (unless a piece has keyboard focus) |
+| Drag | A mouse can slide a hanger along the bar, pushing the others; let go and it glides, then springs home |
+| Swipe | Narrow screens: the row follows the finger and moves one piece on release; dots jump to a piece. First tap turns, second lifts |
+| Keyboard | Roving focus; arrows (swapped in RTL), Home, End; Enter lifts |
+| Lift | Web Animations: the figure flies from the hanger to the middle (680ms) and back (560ms). Escape closes, focus returns, the hanger swings |
+| Detail turn | With a real back photo: free drag-spin that settles on Front or Back (also buttons and arrow keys). Front only: leans up to 40° with a rubber band |
+| Reduced motion | No springs, swing, intro, autoplay or lift; pieces move into place instantly |
+| No JS | A grid of the cut-outs, each a link with the name and price. The rail is not shown |

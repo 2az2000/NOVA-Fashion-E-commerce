@@ -1,16 +1,12 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as React from "react";
 
 import { Price } from "@/components/shared/price";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { getDirection, getIntlLocale } from "@/config/i18n";
-import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/format";
 import { clamp } from "@/lib/math";
@@ -18,695 +14,890 @@ import { cn } from "@/lib/utils";
 
 import { usePreviewStore } from "../store/preview-store";
 import {
-  APEX,
-  BAR_Y,
-  centreIndex,
-  counterLabel,
-  DETAIL_DEGREES_PER_PX,
-  dampingFor,
-  dragUnit,
+  ASPECT,
+  footprint,
+  HOOK_TOP,
+  lambert,
   logicalDelta,
-  measureRack,
-  pieceAt,
-  rackOffset,
-  rackPose,
-  type RackGeometry,
-  type RailCard,
+  measureRail,
+  mirrorX,
+  PERSPECTIVE,
+  RAIL_R,
   railKey,
-  rubberBand,
-  settleIndex,
-  springStep,
+  railTargets,
+  REST,
+  type RailCard,
+  type RailSize,
+  sideWidthOf,
   stepIndex,
+  swipeStep,
   VB_H,
-  VB_W,
 } from "../lib/rail";
+import { emptySim, stepSim } from "../lib/rail-sim";
+import { Hanger, type HangerMaterial, Photo, RailDefs, SideHanger } from "./rail-art";
+import { RailDetail } from "./rail-detail";
 
-/** Where the hang tag hangs beside the lifted piece (viewBox units). */
-const TAG_AT = { x: 166, y: 58 } as const;
-/** The rack's parting follows the hand quickly and settles without a wobble. */
-const FLIP_STIFFNESS = 150;
-const FLIP_DAMPING = dampingFor(FLIP_STIFFNESS, 0.95);
-/** A hanger swings like a light pendulum: about one swing a second, dying out in two or three. */
-const SWAY_STIFFNESS = 40;
-const SWAY_DAMPING = dampingFor(SWAY_STIFFNESS, 0.14);
-/** Degrees of swing per pixel a piece is pushed along the rail, and the most it ever swings. */
-const SWAY_PER_PX = 0.012;
-const SWAY_MAX = 4;
-/** The rack opens from a closed stack the first time it scrolls into view. */
-const OPEN_MS = 1100;
-/** Pointer travel past this is a drag, not a tap. */
-const TAP_SLOP = 8;
-
-interface Engine {
-  f: number;
+interface PointerState {
+  id: number;
+  index: number;
+  x: number;
+  y: number;
+  t: number;
+  moved: boolean;
+  kind: string;
+  swipe: number;
+  lastX: number;
+  lastT: number;
   v: number;
-  target: number;
-  sway: number[];
-  swayV: number[];
-  lastX: number[];
-  layer: number[];
-  open: number;
-  openFrom: number | null;
-  dragging: boolean;
-  wake: () => void;
 }
 
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const IDLE_POINTER: PointerState = {
+  id: -1,
+  index: -1,
+  x: 0,
+  y: 0,
+  t: 0,
+  moved: false,
+  kind: "",
+  swipe: 0,
+  lastX: 0,
+  lastT: 0,
+  v: 0,
+};
+
+export interface ClothesRailStageProps {
+  cards: RailCard[];
+  /** Call to action under the caption. */
+  action?: React.ReactNode;
+  /** Turns the pieces to the front one by one until the visitor interacts. */
+  autoplay?: boolean;
+  /** Milliseconds each piece faces the front during autoplay. */
+  interval?: number;
+  /** The drawn hanger of garments that were photographed without one. */
+  hanger?: HangerMaterial;
+}
 
 /**
- * The clothes rail (D-033): a rack you flip through. Without JavaScript the list of cut-outs with
- * name and price links is the section. After measurement the list stays for assistive tech and the
- * rack takes over the view: pieces overlap, leaning on their hooks; the one under your hand (or
- * focus, or a swipe) parts the rack and turns to face you, and its neighbours swing as they are
- * pushed aside. One rAF loop writes transforms and sleeps when everything has settled.
+ * The clothes rail (D-033), ported from the reference "Product Rail Gallery": hangers slide on a
+ * metal bar and rest edge-on; the piece under your hand (or focus, or a tap, or autoplay) turns to
+ * face you while its neighbours slide apart; you can drag a hanger along the bar, brush across the
+ * rail, swipe on a phone, and lift a piece into a detail view. Everything is a real photograph.
+ * Without JavaScript the list of cut-outs with name and price links is the section.
  */
-export function ClothesRailStage({ cards }: { cards: RailCard[] }) {
+export function ClothesRailStage({
+  cards,
+  action,
+  autoplay = true,
+  interval = 2600,
+  hanger = "wood",
+}: ClothesRailStageProps) {
   const t = useTranslations("Rail");
-  const tProduct = useTranslations("Product");
   const locale = useLocale();
   const rtl = getDirection(locale) === "rtl";
   const intl = getIntlLocale(locale);
+  const dir = rtl ? -1 : 1;
   const openPreview = usePreviewStore((state) => state.open);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const count = cards.length;
 
   const frameRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const pieces = useRef<(HTMLButtonElement | null)[]>([]);
-  const opener = useRef<HTMLElement | null>(null);
-  const pointerKind = useRef<string>("mouse");
-  const suppressClick = useRef(0);
-  const drag = useRef<{
-    id: number;
-    x0: number;
-    f0: number;
-    lastX: number;
-    lastT: number;
-    velocity: number;
-    moved: boolean;
-  } | null>(null);
-  const engine = useRef<Engine>({
-    f: centreIndex(count),
-    v: 0,
-    target: centreIndex(count),
-    sway: [],
-    swayV: [],
-    lastX: [],
-    layer: [],
-    open: 0,
-    openFrom: null,
-    dragging: false,
-    wake: () => {},
+  const slots = useRef<(HTMLButtonElement | null)[]>([]);
+  const swings = useRef<(HTMLSpanElement | null)[]>([]);
+  const turns = useRef<(HTMLSpanElement | null)[]>([]);
+  const sides = useRef<(HTMLSpanElement | null)[]>([]);
+  const drapes = useRef<(HTMLSpanElement | null)[]>([]);
+  const shades = useRef<(HTMLSpanElement | null)[]>([]);
+  const shadows = useRef<(HTMLSpanElement | null)[]>([]);
+  const tagNodes = useRef<(HTMLSpanElement | null)[]>([]);
+  const sim = useRef(emptySim());
+  const [size, setSize] = useState<RailSize>({ width: 0, h: 300, carousel: false });
+  const [active, setActive] = useState<number | null>(null);
+  const [focusIndex, setFocusIndex] = useState(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [reduced, setReduced] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const playing = autoplay && !stopped;
+  const [carouselPos, setCarouselPos] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [lifted, setLifted] = useState<number | null>(null);
+  const returnFocus = useRef<number | null>(null);
+  const pendingOpen = useRef(-1);
+  const pointer = useRef<PointerState>(IDLE_POINTER);
+  const sideWidths = useMemo(() => cards.map((card) => sideWidthOf(card.rail)), [cards]);
+  const live = useRef({
+    active: null as number | null,
+    size,
+    reduced,
+    count,
+    openIndex: null as number | null,
+    carouselIndex: 0,
+    sideWidths,
+    rtl,
+  });
+  // Latest values for the animation loop and the pointer handlers (declared first, so it runs first).
+  useLayoutEffect(() => {
+    live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths, rtl };
   });
 
-  const [geo, setGeo] = useState<RackGeometry | null>(null);
-  const [reduce, setReduce] = useState(false);
-  const [active, setActive] = useState(() => centreIndex(count));
-  const [open, setOpen] = useState<number | null>(null);
-  const activeRef = useRef(active);
+  const carouselIndex = size.carousel ? (active ?? carouselPos) : null;
 
-  useLayoutEffect(() => {
-    activeRef.current = active;
-    engine.current.target = active;
-    engine.current.wake();
-  }, [active]);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
-  // Measure: the rack is sized from the stage width and (once) the viewport height, so a phone's
-  // collapsing address bar never resizes it mid-scroll.
+  // Measure the frame: as tall as fits, a swipe carousel when the pieces would get too small.
   useLayoutEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    const viewportH = window.innerHeight;
-    const apply = () => {
-      const width = frame.clientWidth;
+    const measure = (width: number) => {
       if (width <= 0) return;
-      setGeo((prev) =>
-        prev && prev.width === width ? prev : measureRack(width, count, viewportH),
+      const next = measureRail(width, live.current.sideWidths);
+      setSize((old) =>
+        Math.abs(old.width - next.width) < 0.5 &&
+        old.carousel === next.carousel &&
+        Math.abs(old.h - next.h) < 0.5
+          ? old
+          : next,
       );
     };
-    apply();
-    const observer = new ResizeObserver(apply);
+    measure(frame.clientWidth);
+    const observer = new ResizeObserver((entries) => {
+      const box = entries[0];
+      if (box) measure(box.contentRect.width);
+    });
     observer.observe(frame);
     return () => observer.disconnect();
   }, [count]);
 
+  // Only animate on its own (autoplay, the first brush) while the rail is on screen.
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => setReduce(media.matches);
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
+    const frame = frameRef.current;
+    if (!frame) return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false), {
+      threshold: 0.35,
+    });
+    io.observe(frame);
+    return () => io.disconnect();
   }, []);
 
-  // The loop: spring the parting, swing the hangers, open the rack once. Writes only transform,
-  // one custom property and (when it changes) the stacking order.
-  useLayoutEffect(() => {
-    const stage = stageRef.current;
-    if (!geo || !stage) return;
-    const e = engine.current;
-    let raf = 0;
-    let running = false;
-    let last = performance.now();
-    let onScreen = false;
+  const targets = useCallback(
+    (h: number, width: number, carousel: boolean, front: number | null) =>
+      railTargets(h, width, carousel, front, sideWidths),
+    [sideWidths],
+  );
 
-    if (reduce) {
-      e.open = 1;
-      e.f = e.target;
-      e.v = 0;
+  const paint = useCallback((i: number) => {
+    const s = sim.current;
+    const { h, width } = live.current.size;
+    const w = h * ASPECT;
+    const slot = slots.current[i];
+    if (!slot) return;
+    const flip = live.current.rtl ? -1 : 1;
+    const angle = s.turn[i] ?? REST;
+    const swing = (s.swing[i] ?? 0) * flip;
+    const x = live.current.rtl ? mirrorX(s.x[i] ?? 0, width) : (s.x[i] ?? 0);
+    slot.style.transform = `translate3d(${(x - w / 2).toFixed(2)}px,0,0)`;
+    const sw = swings.current[i];
+    if (sw) sw.style.transform = `rotate(${swing.toFixed(3)}deg)`;
+    const e = clamp(1 - angle / REST, 0, 1);
+    const tu = turns.current[i];
+    const sd = sides.current[i];
+    if (tu) {
+      tu.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(angle * flip).toFixed(2)}deg)`;
+      tu.style.opacity = sd ? clamp((e - 0.44) / 0.12, 0, 1).toFixed(3) : "1";
     }
+    if (sd) {
+      sd.style.opacity = clamp((0.56 - e) / 0.12, 0, 1).toFixed(3);
+      sd.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(Math.min(1, e * 2) * -84 * flip).toFixed(2)}deg)`;
+    }
+    const lag = clamp(-(s.vswing[i] ?? 0) * 0.018, -5, 5) * flip;
+    const dr = drapes.current[i];
+    if (dr) dr.style.setProperty("--drape", `${lag.toFixed(3)}deg`);
+    const sh = shades.current[i];
+    // A turned front photo is shaded lightly, so white cloth stays white; a side photo needs none.
+    if (sh) sh.style.setProperty("--shade", ((1 - lambert(angle)) * (sd ? 1 : 0.4)).toFixed(3));
+    const shadow = shadows.current[i];
+    if (shadow) {
+      shadow.style.transform = `translate3d(${(w * 0.05 * flip).toFixed(1)}px, ${(h * 0.035).toFixed(1)}px, 0) scaleX(${Math.max(0.12, Math.abs(Math.cos((angle * Math.PI) / 180))).toFixed(3)})`;
+    }
+    const tag = tagNodes.current[i];
+    // The tag keeps its side of the hook in both directions; only its swing is mirrored.
+    if (tag) tag.style.transform = `rotate(${(-12 + (s.tag[i] ?? 0) * flip).toFixed(2)}deg)`;
+  }, []);
 
-    const paint = () => {
-      const offset = rackOffset(e.f, geo);
-      for (let i = 0; i < count; i++) {
-        const node = pieces.current[i];
-        if (!node) continue;
-        const pose = rackPose(i, e.f, geo, e.open);
-        const logical = offset + pose.x;
-        const x = rtl ? geo.width - logical : logical;
-        const angle = rtl ? -pose.angle : pose.angle;
-        const swing = e.sway[i] ?? 0;
-        node.style.transform = `translate3d(${(x - geo.w / 2).toFixed(2)}px, 0, ${pose.z.toFixed(2)}px) rotateY(${angle.toFixed(2)}deg) rotateZ(${swing.toFixed(3)}deg)`;
-        node.style.setProperty("--shade", pose.shade.toFixed(3));
-        if (e.layer[i] !== pose.layer) {
-          e.layer[i] = pose.layer;
-          node.style.zIndex = String(pose.layer);
-        }
-        // Sway: a piece pushed along the rail lags at the hem (screen space, so RTL comes free).
-        const previous = e.lastX[i];
-        e.lastX[i] = x;
-        if (!reduce && previous !== undefined) {
-          e.swayV[i] = (e.swayV[i] ?? 0) + (x - previous) * SWAY_PER_PX * 60;
-        }
+  const stepRef = useRef<(now: number) => void>(() => {});
+  const step = useCallback(
+    (now: number) => {
+      const s = sim.current;
+      const world = live.current;
+      const dt = s.last ? Math.min(0.034, (now - s.last) / 1000) : 1 / 60;
+      s.last = now;
+      const busy = stepSim(
+        s,
+        {
+          count: world.count,
+          h: world.size.h,
+          width: world.size.width,
+          carousel: world.size.carousel,
+          sideWidths: world.sideWidths,
+        },
+        now,
+        dt,
+      );
+      for (let i = 0; i < world.count; i++) paint(i);
+      if (busy) s.raf = requestAnimationFrame((time) => stepRef.current(time));
+      else {
+        s.raf = 0;
+        s.last = 0;
       }
-    };
+    },
+    [paint],
+  );
+  useLayoutEffect(() => {
+    stepRef.current = step;
+  }, [step]);
 
-    const settled = () =>
-      Math.abs(e.f - e.target) < 0.0005 &&
-      Math.abs(e.v) < 0.0005 &&
-      e.open >= 1 &&
-      !e.dragging &&
-      e.sway.every((s) => Math.abs(s) < 0.01) &&
-      e.swayV.every((s) => Math.abs(s) < 0.02);
+  const kick = useCallback(() => {
+    const s = sim.current;
+    if (live.current.reduced) {
+      for (let i = 0; i < live.current.count; i++) {
+        s.x[i] = s.tx[i] ?? 0;
+        s.turn[i] = s.tturn[i] ?? REST;
+        s.vx[i] = 0;
+        s.vturn[i] = 0;
+        s.swing[i] = 0;
+        s.vswing[i] = 0;
+        paint(i);
+      }
+      return;
+    }
+    if (!s.raf) {
+      s.last = 0;
+      s.raf = requestAnimationFrame((time) => stepRef.current(time));
+    }
+  }, [paint]);
 
-    const step = (now: number) => {
-      const dt = Math.min(0.033, (now - last) / 1000);
-      last = now;
-      if (reduce) {
-        e.f = e.target;
-      } else if (!e.dragging) {
-        [e.f, e.v] = springStep(e.f, e.v, e.target, FLIP_STIFFNESS, FLIP_DAMPING, dt);
-      }
-      if (e.openFrom !== null && e.open < 1) {
-        e.open = reduce ? 1 : easeOut(clamp((now - e.openFrom) / OPEN_MS, 0, 1));
-      }
-      for (let i = 0; i < count; i++) {
-        if (reduce) {
-          e.sway[i] = 0;
-          e.swayV[i] = 0;
-          continue;
-        }
-        const [s, sv] = springStep(
-          e.sway[i] ?? 0,
-          e.swayV[i] ?? 0,
-          0,
-          SWAY_STIFFNESS,
-          SWAY_DAMPING,
-          dt,
-        );
-        e.sway[i] = clamp(s, -SWAY_MAX, SWAY_MAX);
-        e.swayV[i] = sv;
-      }
-      paint();
-      if (!settled() && onScreen && document.visibilityState === "visible") {
-        raf = requestAnimationFrame(step);
-      } else {
-        if (settled()) {
-          e.f = e.target;
-          e.v = 0;
-          e.sway.fill(0);
-          e.swayV.fill(0);
-          paint();
-        }
-        running = false;
-        stage.removeAttribute("data-running");
-      }
-    };
+  const impulse = useCallback(
+    (i: number, amount: number) => {
+      const s = sim.current;
+      if (live.current.reduced || i < 0 || i >= live.current.count) return;
+      s.vswing[i] = (s.vswing[i] ?? 0) + amount;
+      kick();
+    },
+    [kick],
+  );
 
-    const wake = () => {
-      if (running) return;
-      if (reduce || !onScreen || document.visibilityState !== "visible") {
-        e.f = e.target;
-        paint();
-        return;
+  // Aim every hanger and turn at the current layout; (re)start the simulation.
+  useLayoutEffect(() => {
+    if (!size.width) return;
+    const s = sim.current;
+    const front = size.carousel ? (active ?? live.current.carouselIndex) : active;
+    const xs = targets(size.h, size.width, size.carousel, front);
+    const fresh = s.x.length !== count;
+    for (let i = 0; i < count; i++) {
+      s.tx[i] = (xs[i] ?? 0) + (size.carousel ? pointer.current.swipe : 0);
+      s.tturn[i] = i === front ? 0 : REST;
+      if (fresh || reduced) {
+        s.x[i] = s.tx[i] ?? 0;
+        s.vx[i] = 0;
+        s.turn[i] = s.tturn[i] ?? REST;
+        s.vturn[i] = 0;
+        s.swing[i] = s.swing[i] ?? 0;
+        s.vswing[i] = s.vswing[i] ?? 0;
+        s.tag[i] = 0;
+        s.vtag[i] = 0;
       }
-      running = true;
-      stage.setAttribute("data-running", "");
-      last = performance.now();
-      raf = requestAnimationFrame(step);
-    };
-    e.wake = wake;
-    paint();
-    stage.setAttribute("data-ready", "true");
+    }
+    if (fresh) {
+      s.x.length = count;
+      for (let i = 0; i < count; i++) paint(i);
+    }
+    kick();
+  }, [size, active, count, reduced, targets, paint, kick]);
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        onScreen = entry?.isIntersecting ?? false;
-        if (onScreen && e.openFrom === null && (entry?.intersectionRatio ?? 0) >= 0.2) {
-          e.openFrom = performance.now();
-          if (reduce) e.open = 1;
-        }
-        if (onScreen) wake();
-      },
-      { threshold: [0, 0.2] },
+  // A first brush along the rail: each hanger is nudged a little later than the one before.
+  const brushed = useRef(false);
+  useEffect(() => {
+    if (!size.width || !visible || brushed.current || reduced) return;
+    brushed.current = true;
+    const timers = cards.map((_, i) =>
+      window.setTimeout(() => impulse(i, 46 - i * 2.5), 120 + i * 55),
     );
-    io.observe(stage);
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") wake();
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [size.width, visible, reduced, cards, impulse]);
+
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(sim.current.raf);
+      sim.current.raf = 0;
+    },
+    [],
+  );
+
+  // Back from the detail view: focus returns to the piece that was lifted.
+  useLayoutEffect(() => {
+    if (openIndex !== null || lifted !== null || returnFocus.current === null) return;
+    const index = returnFocus.current;
+    returnFocus.current = null;
+    slots.current[index]?.focus({ preventScroll: true });
+  }, [openIndex, lifted]);
+
+  const choose = useCallback(
+    (index: number | null) => {
+      const old = live.current.active;
+      if (old === index) return;
+      // Neighbours are nudged away from the piece that comes forward and back from the one that left.
+      if (index !== null) {
+        impulse(index - 1, -30);
+        impulse(index + 1, 30);
+      }
+      if (old !== null) {
+        impulse(old - 1, 14);
+        impulse(old + 1, -14);
+      }
+      live.current.active = index;
+      if (index !== null) {
+        live.current.carouselIndex = index;
+        setCarouselPos(index);
+      }
+      setActive(index);
+    },
+    [impulse],
+  );
+
+  const stop = useCallback(() => setStopped(true), []);
+
+  // Autoplay: each piece takes a turn at the front, until the visitor does anything.
+  useEffect(() => {
+    if (!playing || reduced || !visible || openIndex !== null || count === 0 || !size.width) return;
+    let timer = 0;
+    const advance = () => {
+      const current = live.current.active;
+      choose(current === null ? 0 : (current + 1) % live.current.count);
+      timer = window.setTimeout(advance, interval);
     };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-      stage.removeAttribute("data-running");
-      e.wake = () => {};
-    };
-  }, [geo, reduce, rtl, count]);
+    timer = window.setTimeout(advance, active === null ? 1100 : interval);
+    return () => window.clearTimeout(timer);
+  }, [playing, reduced, visible, openIndex, count, interval, size.width, choose, active]);
+
+  const open = useCallback(
+    (index: number) => {
+      stop();
+      setActive(index);
+      setOpenIndex(index);
+    },
+    [stop],
+  );
+
+  const close = useCallback(() => setOpenIndex(null), []);
 
   /** Logical x of a pointer on the stage (from the inline start). */
   const logicalX = (clientX: number) => {
     const stage = stageRef.current;
-    if (!stage || !geo) return 0;
-    const rect = stage.getBoundingClientRect();
-    const x = clientX - rect.left;
-    return rtl ? geo.width - x : x;
+    if (!stage) return 0;
+    const x = clientX - stage.getBoundingClientRect().left;
+    return live.current.rtl ? live.current.size.width - x : x;
   };
 
-  const face = (index: number) => setActive(clamp(index, 0, count - 1));
+  function nearest(clientX: number, clientY: number) {
+    const stage = stageRef.current;
+    if (!stage) return null;
+    const box = stage.getBoundingClientRect();
+    const y = clientY - box.top;
+    const { h } = live.current.size;
+    if (y < 0 || y > h + 46) return null;
+    const x = logicalX(clientX);
+    const s = sim.current;
+    let best: number | null = null;
+    let distance = Infinity;
+    for (let i = 0; i < live.current.count; i++) {
+      const half = footprint(h, s.turn[i] ?? REST, live.current.sideWidths[i] ?? 0.4) / 2 + 4;
+      const d = Math.abs(x - (s.x[i] ?? 0));
+      if (d < half && d < distance) {
+        best = i;
+        distance = d;
+      }
+    }
+    return best;
+  }
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    pointerKind.current = event.pointerType;
-    if (event.pointerType === "mouse" || !geo) return;
-    drag.current = {
+  const onPointerMove = (event: React.PointerEvent) => {
+    const p = pointer.current;
+    const s = sim.current;
+    const stage = stageRef.current;
+    if (p.id === event.pointerId && stage) {
+      const dx = logicalDelta(event.clientX - p.x, live.current.rtl);
+      const now = performance.now();
+      if (!p.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(event.clientY - p.y)) {
+        p.moved = true;
+        stop();
+        if (stage.isConnected) stage.setPointerCapture(event.pointerId);
+        if (!live.current.size.carousel && p.index >= 0) {
+          s.drag = p.index;
+          s.grab = logicalX(event.clientX) - (s.x[p.index] ?? 0);
+        }
+      }
+      if (p.moved) {
+        const v =
+          logicalDelta(event.clientX - p.lastX, live.current.rtl) / Math.max(1, now - p.lastT);
+        p.v = p.v * 0.6 + v * 0.4;
+        p.lastX = event.clientX;
+        p.lastT = now;
+        if (s.drag >= 0) {
+          s.vx[s.drag] = p.v * 1000;
+          s.x[s.drag] = logicalX(event.clientX) - s.grab;
+          s.free = now + 900;
+          kick();
+        } else if (live.current.size.carousel) {
+          p.swipe = dx;
+          const xs = targets(
+            live.current.size.h,
+            live.current.size.width,
+            true,
+            live.current.active ?? live.current.carouselIndex,
+          );
+          for (let i = 0; i < live.current.count; i++) s.tx[i] = (xs[i] ?? 0) + dx;
+          kick();
+        }
+      }
+      return;
+    }
+    if (
+      event.pointerType !== "mouse" ||
+      live.current.size.carousel ||
+      live.current.openIndex !== null
+    )
+      return;
+    const hit = nearest(event.clientX, event.clientY);
+    const current = live.current.active;
+    if (current !== null && hit !== current) {
+      const box = stage?.getBoundingClientRect();
+      const keep = box
+        ? Math.abs(logicalX(event.clientX) - (s.x[current] ?? 0)) <
+          footprint(live.current.size.h, 0) / 2 + 14
+        : false;
+      if (
+        keep &&
+        (hit === null || Math.abs(event.clientY - (box?.top ?? 0)) < live.current.size.h + 40)
+      )
+        return;
+    }
+    if (hit !== null) {
+      stop();
+      choose(hit);
+    }
+  };
+
+  const onPointerDown = (event: React.PointerEvent) => {
+    if (event.button !== 0) return;
+    const hit = nearest(event.clientX, event.clientY);
+    const now = performance.now();
+    pendingOpen.current = -1;
+    pointer.current = {
       id: event.pointerId,
-      x0: event.clientX,
-      f0: engine.current.f,
-      lastX: event.clientX,
-      lastT: event.timeStamp,
-      velocity: 0,
+      index: hit ?? -1,
+      x: event.clientX,
+      y: event.clientY,
+      t: now,
       moved: false,
+      kind: event.pointerType,
+      swipe: 0,
+      lastX: event.clientX,
+      lastT: now,
+      v: 0,
     };
   };
 
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!geo) return;
-    if (event.pointerType === "mouse") {
-      // Brushing: the piece under the hand parts the rack.
-      const next = pieceAt(logicalX(event.clientX), activeRef.current, geo);
-      if (next !== activeRef.current) face(next);
+  const finishPointer = (event: React.PointerEvent, cancelled: boolean) => {
+    const p = pointer.current;
+    if (p.id !== event.pointerId) return;
+    const s = sim.current;
+    const stage = stageRef.current;
+    if (stage?.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    pointer.current = { ...p, id: -1 };
+    if (s.drag >= 0) {
+      s.drag = -1;
+      s.free = performance.now() + 700;
+      kick();
       return;
     }
-    const d = drag.current;
-    if (!d || d.id !== event.pointerId) return;
-    const travel = event.clientX - d.x0;
-    if (!d.moved) {
-      if (Math.abs(travel) < TAP_SLOP) return;
-      d.moved = true;
-      engine.current.dragging = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
+    if (p.moved && live.current.size.carousel) {
+      const dx = logicalDelta(event.clientX - p.x, live.current.rtl);
+      const current = live.current.active ?? live.current.carouselIndex;
+      pointer.current.swipe = 0;
+      choose(clamp(current + swipeStep(dx, p.v), 0, live.current.count - 1));
+      for (let i = 0; i < live.current.count; i++) impulse(i, clamp(-p.v * 22, -30, 30));
+      return;
     }
-    const dt = Math.max(1, event.timeStamp - d.lastT);
-    d.velocity = logicalDelta(event.clientX - d.lastX, rtl) / dt;
-    d.lastX = event.clientX;
-    d.lastT = event.timeStamp;
-    const e = engine.current;
-    e.f = clamp(d.f0 - logicalDelta(travel, rtl) / dragUnit(geo), -0.35, count - 0.65);
-    e.v = 0;
-    const nearest = clamp(Math.round(e.f), 0, count - 1);
-    if (nearest !== activeRef.current) face(nearest);
-    e.wake();
+    if (cancelled || p.moved || p.index < 0) return;
+    stop();
+    const touch = p.kind !== "mouse";
+    if (touch && live.current.active !== p.index) choose(p.index);
+    else pendingOpen.current = p.index;
   };
 
-  const endDrag = (event: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
-    const d = drag.current;
-    if (!d || d.id !== event.pointerId) return;
-    drag.current = null;
-    if (!d.moved || !geo) return;
-    const e = engine.current;
-    e.dragging = false;
-    suppressClick.current = event.timeStamp + 400;
-    const target = cancelled
-      ? clamp(Math.round(e.f), 0, count - 1)
-      : settleIndex(e.f, d.velocity, geo);
-    face(target);
-    e.target = target;
-    e.wake();
-  };
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    pointerKind.current = "keyboard";
+  const onKeyDown = (event: React.KeyboardEvent) => {
     const action = railKey(event.key, rtl);
     if (!action) return;
     event.preventDefault();
-    const next = stepIndex(activeRef.current, action, count);
-    face(next);
-    pieces.current[next]?.focus();
+    stop();
+    const from = active ?? focusIndex;
+    const next = stepIndex(from, action, count);
+    setFocusIndex(next);
+    choose(next);
+    slots.current[next]?.focus({ preventScroll: true });
   };
 
-  const openAt = (index: number, from: HTMLElement | null) => {
-    opener.current = from;
-    setOpen(index);
-  };
-
-  const card = cards[active];
-  const openCard = open !== null ? cards[open] : undefined;
-  const barTop = geo ? (BAR_Y / VB_H) * geo.h : 0;
+  const current = active === null ? null : (cards[active] ?? null);
+  const h = size.h;
+  const boxW = h * ASPECT;
+  const railY = Math.round(h * 0.07) + 10;
+  const railR = Math.max(3, Math.round((RAIL_R / VB_H) * h * 10) / 10);
+  const enhanced = size.width > 0;
+  const openCard = openIndex !== null ? (cards[openIndex] ?? null) : null;
 
   return (
-    // On a phone the rack slides, so it runs to the screen edges instead of stopping at the margin.
-    <div ref={frameRef} className="relative max-sm:-mx-(--nv-margin)">
+    <div ref={frameRef} className="relative w-full" data-mode={size.carousel ? "carousel" : "rail"}>
       <ul
         className={cn(
-          "grid grid-cols-2 gap-x-(--nv-gutter) gap-y-10 max-sm:px-page md:grid-cols-4",
-          geo && "sr-only",
+          "grid grid-cols-2 gap-x-(--nv-gutter) gap-y-10 px-page md:grid-cols-4",
+          enhanced && "sr-only",
         )}
         aria-label={t("listLabel")}
       >
-        {cards.map((item) => (
-          <li key={item.id}>
+        {cards.map((card) => (
+          <li key={card.id}>
             <Link
-              href={`/product/${item.slug}`}
-              tabIndex={geo ? -1 : undefined}
+              href={`/product/${card.slug}`}
+              tabIndex={enhanced ? -1 : undefined}
               className="flex flex-col gap-3 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               <Image
-                src={item.rail.front}
+                src={card.rail.front}
                 alt=""
                 width={800}
                 height={1240}
-                sizes="(min-width: 48rem) 22vw, 45vw"
+                unoptimized
                 className="h-auto w-full"
               />
-              <span className="type-product">{item.name}</span>
-              <Price price={item.price} compareAt={item.compareAt} size="sm" />
+              <span className="type-product">{card.name}</span>
+              <Price price={card.price} compareAt={card.compareAt} size="sm" />
             </Link>
           </li>
         ))}
       </ul>
 
-      {geo ? (
+      {enhanced ? (
         <>
+          <RailDefs uid={uid} />
           <div
             ref={stageRef}
-            className="rack-stage"
-            style={{ height: geo.h }}
+            data-stage
+            data-ready="true"
+            data-active={active ?? ""}
             role="group"
             aria-roledescription={t("roleDescription")}
             aria-label={t("stageLabel")}
-            onKeyDown={onKeyDown}
-            onPointerDown={onPointerDown}
+            className="relative w-full touch-pan-y select-none"
+            style={{
+              height: Math.round(railY + h + h * 0.05 + 12),
+              overflowX: "clip",
+            }}
             onPointerMove={onPointerMove}
-            onPointerUp={(event) => endDrag(event, false)}
-            onPointerCancel={(event) => endDrag(event, true)}
+            onPointerDown={onPointerDown}
+            onPointerUp={(event) => finishPointer(event, false)}
+            onPointerCancel={(event) => finishPointer(event, true)}
+            onPointerLeave={(event) => {
+              if (
+                event.pointerType === "mouse" &&
+                pointer.current.id < 0 &&
+                !size.carousel &&
+                !document.activeElement?.matches("[data-garment]:focus-visible")
+              ) {
+                choose(null);
+              }
+            }}
+            onKeyDown={onKeyDown}
           >
-            <span aria-hidden="true" className="rack-post start-0" style={{ top: barTop }} />
-            <span aria-hidden="true" className="rack-post end-0" style={{ top: barTop }} />
-            <span aria-hidden="true" className="rack-bar" style={{ top: barTop }} />
-            {cards.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                data-piece={index}
-                ref={(node) => {
-                  pieces.current[index] = node;
-                }}
-                className="rack-piece"
-                style={{ width: geo.w, height: geo.h }}
-                tabIndex={index === active ? 0 : -1}
-                aria-label={t("pieceLabel", {
-                  name: item.name,
-                  price: formatMoney(item.price, intl),
-                })}
-                aria-haspopup="dialog"
-                onFocus={(event) => {
-                  if (event.currentTarget.matches(":focus-visible")) face(index);
-                }}
-                onClick={(event) => {
-                  if (event.timeStamp < suppressClick.current) return;
-                  const touch = pointerKind.current === "touch" || pointerKind.current === "pen";
-                  if (touch && index !== activeRef.current) {
-                    face(index);
-                    return;
-                  }
-                  openAt(index, event.currentTarget);
-                }}
-              >
-                <PieceArt card={item} sizes={`${Math.ceil(geo.w)}px`} />
-                <span aria-hidden="true" className="rack-hit" />
-              </button>
-            ))}
+            <div
+              aria-hidden="true"
+              data-rail
+              className="pointer-events-none absolute inset-x-0 z-0"
+              style={{ top: railY - railR, height: railR * 2 }}
+            >
+              <div className="absolute inset-x-0 rail-rod-shadow" style={{ top: railR * 2 + 1 }} />
+              <div className="absolute inset-0 rail-rod" />
+              <div className="absolute inset-0 rail-knurl" />
+              {[0, 1].map((side) => (
+                <div
+                  key={side}
+                  className="absolute top-1/2 rail-bracket -translate-y-1/2"
+                  style={{ [side ? "right" : "left"]: 6 }}
+                >
+                  <span className="absolute top-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
+                  <span className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-foreground/35" />
+                </div>
+              ))}
+            </div>
+
+            {cards.map((card, i) => {
+              const turned = active === i;
+              const bar = card.rail.hanger === "drawn";
+              const front = card.rail.front;
+              const mask = `url("${front}") top center / contain no-repeat`;
+              const hasSide = card.rail.side !== undefined;
+              const photoSizes = `${Math.ceil(boxW)}px`;
+              return (
+                <button
+                  key={card.id}
+                  ref={(node) => {
+                    slots.current[i] = node;
+                  }}
+                  type="button"
+                  data-garment={i}
+                  data-front={turned || undefined}
+                  tabIndex={i === (active ?? focusIndex) ? 0 : -1}
+                  aria-label={t("pieceLabel", {
+                    name: card.name,
+                    price: formatMoney(card.price, intl),
+                  })}
+                  aria-describedby={`${uid}-caption`}
+                  aria-pressed={turned}
+                  aria-haspopup="dialog"
+                  className="rail-slot"
+                  style={{
+                    top: railY - (HOOK_TOP / VB_H) * h,
+                    width: boxW,
+                    height: h,
+                    zIndex: turned ? 30 : 10 + i,
+                    // Lifted into the detail view: its place on the bar stays empty.
+                    opacity: lifted === i ? 0 : undefined,
+                  }}
+                  onFocus={() => {
+                    setFocusIndex(i);
+                    if (pointer.current.id < 0) {
+                      stop();
+                      choose(i);
+                    }
+                  }}
+                  onClick={(event) => {
+                    const pending = pendingOpen.current;
+                    pendingOpen.current = -1;
+                    if (event.detail === 0 || pending === i) open(i);
+                  }}
+                >
+                  <span
+                    ref={(node) => {
+                      swings.current[i] = node;
+                    }}
+                    className="absolute inset-0"
+                    style={{ transformOrigin: `50% ${(HOOK_TOP / VB_H) * 100}%` }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{ filter: `blur(${Math.max(3, h * 0.022).toFixed(1)}px)` }}
+                    >
+                      <span
+                        ref={(node) => {
+                          shadows.current[i] = node;
+                        }}
+                        className="absolute inset-0 block bg-foreground opacity-15"
+                        style={{ WebkitMask: mask, mask }}
+                      />
+                    </span>
+                    {hasSide ? (
+                      <span
+                        ref={(node) => {
+                          sides.current[i] = node;
+                        }}
+                        data-face="side"
+                        className="absolute inset-0"
+                        style={{ transform: `perspective(${PERSPECTIVE}px) rotateY(0deg)` }}
+                      >
+                        <SideHanger uid={uid} material={hanger} bar={bar} />
+                        <Photo src={card.rail.side ?? front} alt="" sizes={photoSizes} />
+                      </span>
+                    ) : null}
+                    <span
+                      ref={(node) => {
+                        turns.current[i] = node;
+                      }}
+                      data-turn
+                      className="absolute inset-0 transform-3d"
+                      style={{
+                        transform: `perspective(${PERSPECTIVE}px) rotateY(${REST * dir}deg)`,
+                        opacity: hasSide ? 0 : 1,
+                      }}
+                    >
+                      {(card.rail.back ? (["front", "back"] as const) : (["front"] as const)).map(
+                        (face) => {
+                          const photo = face === "back" ? (card.rail.back ?? front) : front;
+                          const faceMask = `url("${photo}") top center / contain no-repeat`;
+                          return (
+                            <span
+                              key={face}
+                              data-face={face}
+                              className="absolute inset-0 backface-hidden"
+                              style={face === "back" ? { transform: "rotateY(180deg)" } : undefined}
+                            >
+                              <Hanger uid={uid} material={hanger} bar={bar} />
+                              <span
+                                ref={
+                                  face === "front"
+                                    ? (node) => {
+                                        drapes.current[i] = node;
+                                      }
+                                    : undefined
+                                }
+                                data-drape
+                                className="absolute inset-0 origin-top"
+                                style={{
+                                  transform:
+                                    face === "back"
+                                      ? "skewX(calc(var(--drape, 0deg) * -1))"
+                                      : "skewX(var(--drape, 0deg))",
+                                }}
+                              >
+                                <Photo src={photo} alt="" sizes={photoSizes} />
+                                <span
+                                  ref={
+                                    face === "front"
+                                      ? (node) => {
+                                          shades.current[i] = node;
+                                        }
+                                      : undefined
+                                  }
+                                  className="pointer-events-none absolute inset-0 bg-foreground"
+                                  style={{
+                                    opacity: "var(--shade, 0.2)",
+                                    WebkitMask: faceMask,
+                                    mask: faceMask,
+                                  }}
+                                />
+                              </span>
+                            </span>
+                          );
+                        },
+                      )}
+                    </span>
+                    <span
+                      ref={(node) => {
+                        tagNodes.current[i] = node;
+                      }}
+                      aria-hidden="true"
+                      dir="ltr"
+                      className="pointer-events-none absolute left-1/2 origin-top"
+                      style={{ top: (32 / VB_H) * h, transform: "rotate(-12deg)" }}
+                    >
+                      <span className="block h-3.5 w-px translate-x-0.75 bg-foreground/35" />
+                      <span className="rail-tag block translate-x-0.75 type-micro whitespace-nowrap">
+                        <span className="absolute top-0.75 left-1/2 size-0.75 -translate-x-1/2 rounded-full bg-foreground/30" />
+                        {formatMoney(card.price, intl)}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {card ? (
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-t border-border pt-5 max-sm:mx-(--nv-margin) sm:mt-8">
-              <div key={card.id} className="flex min-w-0 rack-caption flex-col gap-1.5">
-                <p className="type-label text-muted-foreground tabular-nums">
-                  <span dir="ltr">{counterLabel(active, count)}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span dir="ltr">{card.code}</span>
-                </p>
-                <Link
-                  href={`/product/${card.slug}`}
-                  lang="en"
-                  dir="ltr"
-                  className="self-start type-heading transition-colors hover:text-accent"
-                >
-                  {card.name}
-                </Link>
-                <Price price={card.price} compareAt={card.compareAt} />
-              </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("previous")}
-                  disabled={active === 0}
-                  onClick={() => face(active - 1)}
-                >
-                  <ChevronLeftIcon
-                    aria-hidden="true"
-                    strokeWidth={1.5}
-                    className="rtl:-scale-x-100"
-                  />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("next")}
-                  disabled={active === count - 1}
-                  onClick={() => face(active + 1)}
-                >
-                  <ChevronRightIcon
-                    aria-hidden="true"
-                    strokeWidth={1.5}
-                    className="rtl:-scale-x-100"
-                  />
-                </Button>
-                <Button
+          {size.carousel && count > 1 ? (
+            <div
+              className="relative z-10 mt-1 flex justify-center gap-1.5"
+              role="group"
+              aria-label={t("dotsLabel")}
+            >
+              {cards.map((card, i) => (
+                <button
+                  key={card.id}
                   type="button"
-                  variant="outline"
-                  className="ms-3"
-                  aria-haspopup="dialog"
-                  onClick={(event) => openAt(active, event.currentTarget)}
-                >
-                  {t("lookCloser")}
-                </Button>
-              </div>
+                  aria-label={t("show", { name: card.name })}
+                  aria-current={carouselIndex === i}
+                  onClick={() => {
+                    stop();
+                    choose(i);
+                  }}
+                  className={cn(
+                    "h-1.5 rounded-full transition-[width,background-color] duration-300 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    carouselIndex === i
+                      ? "w-6 bg-foreground"
+                      : "w-1.5 bg-foreground/25 hover:bg-foreground/45",
+                  )}
+                />
+              ))}
             </div>
           ) : null}
+
+          <div className="relative z-10 flex flex-col items-center gap-5 pt-4 text-center">
+            <div
+              id={`${uid}-caption`}
+              aria-live={playing ? "off" : "polite"}
+              className="flex min-h-18 flex-col items-center"
+            >
+              {current ? (
+                <>
+                  <p
+                    key={current.id}
+                    lang="en"
+                    dir="ltr"
+                    className="animate-in type-heading duration-300 fade-in motion-reduce:animate-none"
+                  >
+                    {current.name}
+                  </p>
+                  {current.subtitle ? (
+                    <p
+                      key={`${current.id}-d`}
+                      className="mx-auto mt-1 max-w-copy type-body text-muted-foreground"
+                    >
+                      {current.subtitle}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <p className="rail-caption-brush max-w-xl text-balance text-muted-foreground">
+                    {t("caption")}
+                  </p>
+                  <p className="rail-caption-touch max-w-xl text-balance text-muted-foreground">
+                    {t("captionTouch")}
+                  </p>
+                </>
+              )}
+            </div>
+            {action}
+          </div>
         </>
       ) : null}
 
-      <Dialog
-        open={openCard !== undefined}
-        onOpenChange={(next) => (next ? undefined : setOpen(null))}
-      >
-        <DialogContent
-          className="max-w-4xl"
-          closeLabel={t("close")}
-          onCloseAutoFocus={(event) => {
-            if (opener.current?.isConnected) {
-              event.preventDefault();
-              opener.current.focus();
-            }
+      {openCard && openIndex !== null ? (
+        <RailDetail
+          uid={uid}
+          card={openCard}
+          index={openIndex}
+          total={count}
+          material={hanger}
+          reduced={reduced}
+          source={() => turns.current[openIndex]?.getBoundingClientRect() ?? null}
+          onLift={(lift) => setLifted(lift ? openIndex : null)}
+          onClose={() => {
+            const index = openIndex;
+            returnFocus.current = index;
+            close();
+            impulse(index, (index % 2 ? 1 : -1) * 44);
           }}
-        >
-          {openCard && open !== null ? (
-            <div className="grid gap-8 p-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-12 md:p-10">
-              <figure className="flex flex-col items-center">
-                <DetailFigure card={openCard} reduce={reduce} rtl={rtl} intl={intl} />
-                <figcaption className="mt-4 flex flex-col items-center gap-1.5 text-center">
-                  <span className="type-micro text-muted-foreground">{t("frontOnly")}</span>
-                  {!reduce ? (
-                    <span className="type-micro text-subtle-foreground">{t("dragHint")}</span>
-                  ) : null}
-                </figcaption>
-              </figure>
-              <div className="flex min-w-0 flex-col items-start gap-4">
-                <p className="type-label text-muted-foreground tabular-nums">
-                  <span dir="ltr">{counterLabel(open, count)}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span dir="ltr">{openCard.code}</span>
-                </p>
-                <DialogTitle lang="en" dir="ltr" className="type-heading">
-                  {openCard.name}
-                </DialogTitle>
-                <DialogDescription>{openCard.subtitle ?? t("frontOnly")}</DialogDescription>
-                {openCard.material || openCard.fit ? (
-                  <ul className="flex flex-wrap gap-2" aria-label={t("detailsLabel")}>
-                    {[openCard.material, openCard.fit].filter(Boolean).map((chip) => (
-                      <li key={chip} className="border border-border px-2.5 py-1 type-micro">
-                        {chip}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <Price price={openCard.price} compareAt={openCard.compareAt} size="lg" />
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Link
-                    href={`/product/${openCard.slug}`}
-                    className={buttonVariants({ variant: "signal", size: "md" })}
-                  >
-                    {t("open")}
-                  </Link>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      const { slug, colorId } = openCard;
-                      setOpen(null);
-                      requestAnimationFrame(() => openPreview(slug, colorId));
-                    }}
-                  >
-                    {tProduct("quickView")}
-                  </Button>
-                  <WishlistButton
-                    productId={openCard.id}
-                    productName={openCard.name}
-                    colorId={openCard.colorId}
-                  />
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
-/**
- * One hung piece: the hook, the cut-out photograph and a darkening layer shaped like the garment
- * for the stack. The hook runs into the photographed wooden hanger, or straight into the collar of
- * a garment photographed without one (its hanger would sit hidden inside). With `tag`, a thread
- * runs from the hook to the hang tag beside the piece.
- */
-function PieceArt({ card, sizes, tag = false }: { card: RailCard; sizes: string; tag?: boolean }) {
-  // Far enough into the collar or the wood that the photograph covers the end of the stem.
-  const stemEnd = APEX.y + (card.rail.hanger === "drawn" ? 9 : 3);
-  const mask = { "--rail-mask": `url("${card.rail.front}")` } as React.CSSProperties;
-  return (
-    <span aria-hidden="true" className="absolute inset-0">
-      <svg
-        viewBox={`0 0 ${VB_W} ${VB_H}`}
-        className="absolute inset-0 size-full overflow-visible text-foreground/85"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-      >
-        {/* Hook: up from the hanger, over the bar, the tip ending behind it. */}
-        <path
-          d={`M${APEX.x} ${stemEnd} V${BAR_Y} C${APEX.x} ${BAR_Y - 5.5} ${APEX.x + 7} ${BAR_Y - 6} ${APEX.x + 7.5} ${BAR_Y - 0.5}`}
-          strokeWidth="1.6"
+          onQuickView={() => {
+            const { slug, colorId } = openCard;
+            close();
+            requestAnimationFrame(() => openPreview(slug, colorId));
+          }}
         />
-        {tag ? (
-          <path
-            d={`M${APEX.x} ${APEX.y - 12} Q${APEX.x + 40} ${APEX.y - 2} ${TAG_AT.x + 6} ${TAG_AT.y}`}
-            strokeWidth="0.5"
-          />
-        ) : null}
-      </svg>
-      <Image
-        src={card.rail.front}
-        alt=""
-        width={800}
-        height={1240}
-        sizes={sizes}
-        className="absolute inset-0 size-full"
-      />
-      <span className="rack-shade" style={mask} />
-    </span>
-  );
-}
-
-/** The lifted piece in the detail dialog: swings in on its hook and turns a little under a drag. */
-function DetailFigure({
-  card,
-  reduce,
-  rtl,
-  intl,
-}: {
-  card: RailCard;
-  reduce: boolean;
-  rtl: boolean;
-  intl: string;
-}) {
-  const plane = useRef<HTMLDivElement>(null);
-  const start = useRef<{ x: number } | null>(null);
-
-  const turn = (angle: number, settle: boolean) => {
-    const node = plane.current;
-    if (!node) return;
-    node.dataset.settle = settle ? "true" : "false";
-    node.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
-  };
-
-  return (
-    <div className="relative">
-      {/* A short rod for the lifted piece, so its hook holds onto something. */}
-      <span aria-hidden="true" className="rack-rod" style={{ top: `${(BAR_Y / VB_H) * 100}%` }} />
-      <div
-        className={cn("rack-figure", !reduce && "rack-lift")}
-        onPointerDown={(event) => {
-          if (reduce) return;
-          start.current = { x: event.clientX };
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={(event) => {
-          if (!start.current) return;
-          const delta = logicalDelta(event.clientX - start.current.x, rtl);
-          turn(rubberBand(delta * DETAIL_DEGREES_PER_PX), false);
-        }}
-        onPointerUp={() => {
-          start.current = null;
-          turn(0, true);
-        }}
-        onPointerCancel={() => {
-          start.current = null;
-          turn(0, true);
-        }}
-      >
-        <div ref={plane} className="rack-turn">
-          <PieceArt card={card} sizes="(min-width: 48rem) 24rem, 70vw" tag />
-          <span
-            aria-hidden="true"
-            className="rack-tag type-micro"
-            style={{ left: `${(TAG_AT.x / VB_W) * 100}%`, top: `${(TAG_AT.y / VB_H) * 100}%` }}
-          >
-            <span dir="ltr">{card.code}</span>
-            <span>{formatMoney(card.price, intl)}</span>
-          </span>
-        </div>
-      </div>
+      ) : null}
     </div>
   );
 }

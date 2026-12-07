@@ -5,13 +5,14 @@ import type { Product, ProductRail } from "@/types/catalog";
 
 /**
  * Pure rules and maths for the product page's clothes rail (DESIGN.md "The Rail", MOTION.md
- * "Clothes rail", D-033). The rail is a rack you flip through: pieces hang close together and
- * overlap, each leaning a little on its hook; the piece you reach for parts the rack and turns to
- * face you. Which products hang, how the rack is laid out and which piece a pointer is over all live
- * here so they can be tested; the component only turns these numbers into transforms.
+ * "Clothes rail", D-033). Which products hang on the rail, how wide a piece is at each turn, where
+ * each hanger rests, how the stage is sized and how the detail view's turn is limited all live here
+ * so they can be tested; `rail-sim.ts` holds the spring simulation and the components only move
+ * these numbers into transforms.
  *
- * Every piece is a real photograph cut out of its backdrop. Positions are logical (x grows from the
- * inline start); the component mirrors x and the lean when it paints a right-to-left page.
+ * Every piece is a real photograph cut out of its backdrop. Positions in the simulation are logical:
+ * x grows from the inline start and angles are written for a left-to-right page; the components mirror
+ * both when they paint a right-to-left one.
  */
 
 // ---------------------------------------------------------------------------------------------
@@ -27,7 +28,7 @@ export type RailProduct = Product & { rail: ProductRail };
 
 export const hasRail = (product: Product): product is RailProduct => product.rail !== undefined;
 
-/** What the rail component renders for one piece. Prices are resolved here, not in the component. */
+/** What the rail components render for one piece. Prices are resolved here, not in the component. */
 export interface RailCard {
   id: string;
   slug: string;
@@ -82,194 +83,124 @@ export function selectRailProducts(
   return pool.length >= min ? pool : [];
 }
 
-/**
- * Hanging order: the best match hangs in the middle of the rack, facing you, and the next best
- * alternate outwards (right, left, right…). Takes ranked items, returns them in rack order.
- */
-export function hangCentreOut<T>(ranked: readonly T[]): T[] {
-  const rack: T[] = [];
-  ranked.forEach((item, rank) => {
-    if (rank % 2 === 1) rack.push(item);
-    else rack.unshift(item);
-  });
-  return rack;
-}
-
-/** Index of the middle piece, the one that faces you first. */
-export const centreIndex = (count: number): number => Math.max(0, Math.floor((count - 1) / 2));
-
 /** "01 / 05" counter. */
 export const counterLabel = (index: number, total: number): string =>
   `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
 
 // ---------------------------------------------------------------------------------------------
-// Piece geometry: the cut-out canvas is 800 x 1240, the component's 200 x 310 viewBox at 4x
+// Geometry: a piece is a 200 x 310 canvas (the cut-outs are that at 4x); the hook's tip is at y = 0
 // ---------------------------------------------------------------------------------------------
 
 export const VB_W = 200;
 export const VB_H = 310;
 export const ASPECT = VB_W / VB_H;
-/** Where every hook meets its hanger (the collar apex, or the top of a photographed hanger). */
-export const APEX = { x: 100, y: 34 } as const;
-/** Centre line of the rail bar, in viewBox units from the top of a piece. */
-export const BAR_Y = 9;
-/** Share of the canvas width the garment itself spans (the hit area and the visible half-width). */
-export const GARMENT_SPAN = 0.84;
+/** The rail's centre line, in canvas units from the top of a piece. */
+export const HOOK_TOP = 4;
+/** The rail bar's radius, in canvas units. */
+export const RAIL_R = 4.6;
+/** Where a hook meets its hanger (the collar apex, or the top of a photographed wooden hanger). */
+export const APEX_Y = 34;
+/** Resting turn of every piece: edge-on, so a rail of them reads as a row of hangers. */
+export const REST = -70;
+export const PERSPECTIVE = 1100;
+/** Gap between neighbours, as a share of the piece height. */
+export const GAP = 0.035;
+export const MAX_H = 400;
+/** Below this piece height the rail becomes a swipe carousel. */
+export const MIN_WIDE_H = 200;
+export const CAROUSEL_H = 340;
+/** Share of the canvas width a piece fills at rest: a side photograph is thin, a turned front is not. */
+export const SIDE_WITH_PHOTO = 0.3;
+export const SIDE_FRONT_ONLY = 0.4;
+/** A piece facing the front fills this share of the canvas width. */
+export const FRONT_SPAN = 0.94;
 
-// ---------------------------------------------------------------------------------------------
-// The rack
-// ---------------------------------------------------------------------------------------------
+export interface RailPhotos {
+  back?: string;
+  side?: string;
+}
 
-/** How far a piece in the stack leans on its hook (degrees, about the vertical axis). */
-export const LEAN = 38;
-/** Extra room either side of the piece facing you, as a share of the piece width. */
-export const PART = 0.34;
-/** How far the stacks sit behind the facing piece, as a share of the piece width. */
-export const DEPTH = 0.28;
-/** Distance between neighbours in a stack, as a share of the piece width. */
-export const MIN_PITCH = 0.17;
-export const MAX_PITCH = 0.42;
-/** Tallest a piece is drawn (px) and the share of the viewport height it may take. */
-export const MAX_H = 560;
-export const MIN_H = 300;
-export const VIEWPORT_SHARE = 0.64;
-/** Below this stage width the rack slides under a fixed centre instead of standing still. */
-export const NARROW = 640;
+/** A piece with a real side photograph rests thin; without one its front photo is simply turned away. */
+export const sideWidthOf = (rail: RailPhotos): number =>
+  rail.side ? SIDE_WITH_PHOTO : SIDE_FRONT_ONLY;
 
-export interface RackGeometry {
-  count: number;
-  /** Stage width (px). */
+/** Horizontal room a piece takes at a given turn (`angle` runs from REST up to 0). */
+export function footprint(h: number, angle: number, sideW = SIDE_FRONT_ONLY): number {
+  const e = clamp(1 - angle / REST, 0, 1);
+  const ease = e * e * (3 - 2 * e);
+  return h * ASPECT * (sideW + (FRONT_SPAN - sideW) * ease);
+}
+
+/** Lambert-style light on a piece as it turns away: 1 facing the front, darker at rest. */
+export function lambert(angle: number): number {
+  const r = (angle * Math.PI) / 180;
+  const diffuse = Math.max(0, Math.sin(r) * 0.42 + Math.cos(r) * 0.91);
+  return 0.66 + 0.34 * diffuse;
+}
+
+export interface RailSize {
   width: number;
-  /** Piece height and width (px). */
   h: number;
-  w: number;
-  pitch: number;
-  part: number;
-  depth: number;
-  /** `true`: the whole rack fits and stands still; `false`: it slides to keep the facing piece centred. */
-  still: boolean;
+  carousel: boolean;
 }
 
-/** Sizes the rack for a stage width and viewport height. */
-export function measureRack(width: number, count: number, viewportH: number): RackGeometry {
-  const n = Math.max(1, count);
-  const tallest = Math.max(MIN_H, Math.min(MAX_H, viewportH * VIEWPORT_SHARE));
-  if (width < NARROW) {
-    const w = Math.min(width * 0.62, tallest * ASPECT);
-    return {
-      count: n,
-      width,
-      h: Math.round(w / ASPECT),
-      w,
-      pitch: w * MIN_PITCH,
-      part: w * PART,
-      depth: w * DEPTH,
-      still: false,
-    };
-  }
-  const h = tallest;
-  const w = h * ASPECT;
-  const part = w * PART;
-  // The rack's widest extent: every stack plus both partings plus the facing piece.
-  const room = width * 0.96 - 2 * part - w * GARMENT_SPAN;
-  const fitted = n > 1 ? room / (n - 1) : w * MAX_PITCH;
-  const pitch = clamp(fitted, w * MIN_PITCH, w * MAX_PITCH);
-  return {
-    count: n,
-    width,
-    h: Math.round(h),
-    w,
-    pitch,
-    part,
-    depth: w * DEPTH,
-    still: fitted >= w * MIN_PITCH,
-  };
-}
-
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
-export interface PiecePose {
-  /** Centre x of the piece in logical stage px (before the rack offset). */
-  x: number;
-  /** Lean about the hook (degrees, logical: positive leans the inline-end edge away). */
-  angle: number;
-  /** Depth (px, negative is further away). */
-  z: number;
-  /** Darkening of a piece in the stack, 0 for the facing piece. */
-  shade: number;
-  /** Stacking order: the piece nearest the facing one is on top. */
-  layer: number;
+/** Piece height for a stage width: as tall as fits, a swipe carousel when that gets too small. */
+export function measureRail(width: number, sideWidths: number[], maxH = MAX_H): RailSize {
+  const count = Math.max(1, sideWidths.length);
+  const sideW = sideWidths.reduce((sum, w) => sum + w, 0) / count;
+  const restK = footprint(1, REST, sideW) + GAP;
+  const activeK = footprint(1, 0, sideW) + GAP;
+  const fit = (width - 24) / (count * restK + (activeK - restK));
+  const carousel = fit < MIN_WIDE_H;
+  const h = carousel ? Math.min(CAROUSEL_H, Math.max(220, width * 0.86)) : Math.min(maxH, fit);
+  return { width, h: Math.round(h), carousel };
 }
 
 /**
- * Pose of piece `i` while piece `f` (a float while the rack moves) faces you. `open` runs 0 → 1 as
- * the rack first comes into view: a closed rack has no parting and every piece in the stack.
+ * Resting x of every hanger. On a wide stage the row is centred as a whole and the `front` piece
+ * takes the room it needs; in carousel mode the `front` piece sits in the middle and the others line
+ * up either side.
  */
-export function rackPose(i: number, f: number, g: RackGeometry, open = 1): PiecePose {
-  const d = i - f;
-  const a = Math.abs(d);
-  const s = Math.sign(d);
-  const near = smooth(Math.min(a, 1));
-  const lean = 1 - open * (1 - near);
-  return {
-    x: i * g.pitch + s * g.part * near * open,
-    angle: (s || 1) * LEAN * lean,
-    z: -g.depth * lean - g.depth * 0.12 * Math.max(a - 1, 0),
-    shade: Math.min(0.2, 0.09 * lean + 0.025 * Math.max(a - 1, 0)),
-    layer: 1000 - Math.round(a * 100),
-  };
-}
-
-/** Where the rack's first piece sits (px from the inline start) so the rack is centred. */
-export function rackOffset(f: number, g: RackGeometry): number {
-  if (g.still) return (g.width - (g.count - 1) * g.pitch) / 2;
-  return g.width / 2 - f * g.pitch;
-}
-
-/**
- * The piece a pointer at logical x is over, given which piece faces you now. The facing piece
- * claims its own width; in the stacks each piece owns the strip that shows past its neighbour.
- */
-export function pieceAt(px: number, facing: number, g: RackGeometry): number {
-  const offset = rackOffset(facing, g);
-  const half = (g.w * GARMENT_SPAN) / 2;
-  const shown = half * Math.cos((LEAN * Math.PI) / 180);
-  let best = facing;
-  let bestDistance = Infinity;
-  for (let j = 0; j < g.count; j++) {
-    const s = Math.sign(j - facing);
-    const x = offset + j * g.pitch + s * g.part;
-    const centre = s === 0 ? x : x + s * (shown - g.pitch / 2);
-    const distance = Math.abs(px - centre) - (s === 0 ? half * 0.6 : 0);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      best = j;
+export function railTargets(
+  h: number,
+  width: number,
+  carousel: boolean,
+  front: number | null,
+  sideWidths: number[],
+): number[] {
+  const feet = sideWidths.map((sideW, i) => footprint(h, i === front ? 0 : REST, sideW) + h * GAP);
+  if (carousel) {
+    const centre = front ?? 0;
+    const xs = feet.map(() => 0);
+    xs[centre] = width / 2;
+    for (let i = centre + 1; i < feet.length; i++) {
+      xs[i] = (xs[i - 1] ?? 0) + ((feet[i - 1] ?? 0) + (feet[i] ?? 0)) / 2;
     }
+    for (let i = centre - 1; i >= 0; i--) {
+      xs[i] = (xs[i + 1] ?? 0) - ((feet[i + 1] ?? 0) + (feet[i] ?? 0)) / 2;
+    }
+    return xs;
   }
-  return best;
+  const total = feet.reduce((sum, f) => sum + f, 0);
+  let cursor = (width - total) / 2;
+  return feet.map((f) => {
+    const x = cursor + f / 2;
+    cursor += f;
+    return x;
+  });
 }
 
-/** Pixels of drag that move the sliding rack by one piece. */
-export const dragUnit = (g: RackGeometry): number => Math.max(g.pitch, g.w * 0.38);
+/** The same x from the other end of the stage (a right-to-left page paints the simulation mirrored). */
+export const mirrorX = (x: number, width: number): number => width - x;
 
-/** Where a released drag settles: the nearest piece after a short throw in the flick's direction. */
-export function settleIndex(f: number, velocityPxPerMs: number, g: RackGeometry): number {
-  const throwPieces = (-velocityPxPerMs * 180) / dragUnit(g);
-  return clamp(Math.round(f + clamp(throwPieces, -2, 2)), 0, g.count - 1);
-}
-
-/** One semi-implicit Euler step of a damped spring: returns the new `[position, velocity]`. */
-export function springStep(
-  position: number,
-  velocity: number,
-  target: number,
-  stiffness: number,
-  damping: number,
-  dt: number,
-): [number, number] {
-  const v = velocity + (-stiffness * (position - target) - damping * velocity) * dt;
-  return [position + v * dt, v];
-}
+/** Smallest centre distance two neighbours may have. */
+export const minCentreGap = (
+  h: number,
+  angleA: number,
+  sideA: number,
+  angleB: number,
+  sideB: number,
+): number => (footprint(h, angleA, sideA) + footprint(h, angleB, sideB)) / 2 + h * 0.012;
 
 /** Damping for a spring of this stiffness at a given damping ratio. */
 export const dampingFor = (stiffness: number, ratio: number): number =>
@@ -301,18 +232,40 @@ export function stepIndex(from: number, key: RailKey, count: number): number {
 export const logicalDelta = (screenDelta: number, rtl: boolean): number =>
   rtl ? -screenDelta : screenDelta;
 
+/** A swipe or flick on the carousel moves it by one piece, or 0. */
+export function swipeStep(dx: number, velocity: number): -1 | 0 | 1 {
+  if (Math.abs(dx) <= 40 && Math.abs(velocity) <= 0.45) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Detail view turn
 // ---------------------------------------------------------------------------------------------
 
+/** A piece with a real back photograph turns freely: a drag may go this far from where it started. */
+export const DETAIL_SPIN_LIMIT = 220;
 /** A front-only photograph can be turned this far each way before it stops. */
 export const DETAIL_LIMIT = 40;
 /** Degrees of turn per pixel of drag. */
-export const DETAIL_DEGREES_PER_PX = 0.35;
+export const DETAIL_DEGREES_PER_PX = 0.45;
 
 /** Rubber band: full response near the middle, a growing resistance, never beyond the limit. */
 export function rubberBand(angle: number, limit = DETAIL_LIMIT): number {
   const magnitude = Math.abs(angle);
   const banded = limit * (1 - Math.exp(-magnitude / limit));
   return Math.sign(angle) * banded;
+}
+
+/** Which face a released turn settles on: the one facing you after the drag. */
+export function facingAfter(angle: number): "front" | "back" {
+  const facing = ((angle % 360) + 360) % 360;
+  return facing > 90 && facing < 270 ? "back" : "front";
+}
+
+/** Shortest-path target angle for flipping to a face from the current angle. */
+export function turnTarget(value: number, face: "front" | "back"): number {
+  const base = Math.round(value / 360) * 360;
+  let target = base + (face === "back" ? 180 : 0);
+  if (Math.abs(target - value) > 180) target -= 360 * Math.sign(target - value);
+  return target;
 }

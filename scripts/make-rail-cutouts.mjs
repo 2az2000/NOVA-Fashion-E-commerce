@@ -39,10 +39,10 @@ const K = 4;
 const CANVAS_W = 200 * K;
 const CANVAS_H = 310 * K;
 const APEX = [100 * K, 34 * K];
-/** Safe area in viewBox units: x 12-188, y 24-304. */
-const SAFE = { left: 12 * K, right: 188 * K, bottom: 304 * K };
+/** Safe area in viewBox units: x 5-195, y 24-308. */
+const SAFE = { left: 5 * K, right: 195 * K, bottom: 308 * K };
 /** Shoulder width in component units per garment (spec). Scaled x2 on the canvas. */
-const SHOULDER_UNITS = { tee: 112, knit: 112, hoodie: 112, shirt: 112, jacket: 124, coat: 128 };
+const SHOULDER_UNITS = { tee: 132, knit: 132, hoodie: 132, shirt: 132, jacket: 142, coat: 146 };
 const MAX_LEVEL_DEGREES = 6;
 const MAX_BYTES = 150 * 1024;
 
@@ -579,17 +579,21 @@ async function makeOne(slug, piece) {
   const units = SHOULDER_UNITS[piece.garment];
   let scale = (units * K) / shoulder;
 
+  // A sleeve past the canvas edge is clipped there, so its true reach is unknown: shrink and render
+  // again until the whole garment sits inside the safe area.
   let canvas = await render(rgba, W, H, scale, degrees, piece.apex);
-  const box = extent(canvas);
-  const fit = Math.min(
-    1,
-    (APEX[0] - SAFE.left) / Math.max(1, APEX[0] - box.minX),
-    (SAFE.right - APEX[0]) / Math.max(1, box.maxX - APEX[0]),
-    (SAFE.bottom - APEX[1]) / Math.max(1, box.maxY - APEX[1]),
-  );
-  if (fit < 1) {
-    scale *= fit;
-    canvas = await render(rgba, W, H, scale, degrees, piece.apex);
+  let fit = 1;
+  for (let pass = 0; pass < 8; pass++) {
+    const box = extent(canvas);
+    const step = Math.min(
+      1,
+      (APEX[0] - SAFE.left) / Math.max(1, APEX[0] - box.minX),
+      (SAFE.right - APEX[0]) / Math.max(1, box.maxX - APEX[0]),
+      (SAFE.bottom - APEX[1]) / Math.max(1, box.maxY - APEX[1]),
+    );
+    if (step > 0.999) break;
+    fit *= step;
+    canvas = await render(rgba, W, H, scale * fit, degrees, piece.apex);
   }
   const { buffer, quality } = await encode(canvas);
   mkdirSync(OUT, { recursive: true });

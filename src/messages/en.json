@@ -328,7 +328,7 @@
   "Rail": {
     "kicker": "Hung to go with this",
     "title": "More from the rail",
-    "caption": "Brush along the rail, lift a piece for a closer look.",
+    "caption": "Brush along the rail, slide a hanger, lift a piece to look closer.",
     "captionTouch": "Swipe along the rail, tap a piece to look closer.",
     "note": "Sample photography, cut out and hung for display.",
     "browse": "Browse the shop",
@@ -338,12 +338,13 @@
     "pieceLabel": "{name}, {price}. Opens details.",
     "roleDescription": "clothes rail",
     "stageLabel": "Clothes rail",
-    "close": "Close piece details",
-    "previous": "Previous piece",
-    "next": "Next piece",
-    "lookCloser": "Look closer",
+    "close": "Close",
     "dragHint": "Drag to turn it a little",
-    "detailsLabel": "Material and fit"
+    "detailsLabel": "Material and fit",
+    "front": "Front",
+    "back": "Back",
+    "show": "Show {name}",
+    "dotsLabel": "Pieces on the rail"
   },
   "Announcement": {
     "shipping": "Free standard shipping over {amount}",

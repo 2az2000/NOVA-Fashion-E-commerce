@@ -1,39 +1,63 @@
 import { expect, type Page, test } from "@playwright/test";
 
 /**
- * The product page's clothes rail (DESIGN.md "The Rail", MOTION.md, D-033): a rack of real
- * cut-out photographs you flip through. Seven pieces hang under the hoodie (none of them hoodies).
+ * The product page's clothes rail (DESIGN.md "The Rail", MOTION.md, D-033), ported from the
+ * reference rail gallery: hangers of real cut-out photographs that slide, swing and turn, autoplay,
+ * brushing, dragging, a swipe carousel with dots, and a detail view. Seven pieces hang under the
+ * hoodie (none of them hoodies).
  */
 
 const HOODIE = "/en/product/n07-garment-dyed-hoodie";
 
 const section = (page: Page) => page.locator("section[aria-labelledby=rail-title]");
-const stage = (page: Page) => section(page).locator(".rack-stage");
-const caption = (page: Page) => section(page).locator(".rack-caption");
-const pieces = (page: Page) => stage(page).locator("[data-piece]");
+const stage = (page: Page) => section(page).locator("[data-stage]");
+const garment = (page: Page, i: number) => stage(page).locator(`[data-garment="${i}"]`);
 
-/** Opens a product page, brings the rack into view and waits until it is measured and painted. */
-async function seeRack(page: Page, path = HOODIE) {
+/** Opens a product page, brings the rail into view and waits until it is measured. */
+async function seeRail(page: Page, path = HOODIE) {
   await page.goto(path);
   await section(page).scrollIntoViewIfNeeded();
   await expect(stage(page)).toHaveAttribute("data-ready", "true", { timeout: 10_000 });
   await stage(page).evaluate((el) => el.scrollIntoView({ block: "center" }));
 }
 
+/** The middle of a hanger on screen (the stage reads the pointer against the hanger's x). */
+async function middle(page: Page, i: number) {
+  await page.waitForTimeout(900); // let the springs come to rest before aiming
+  const box = await garment(page, i).boundingBox();
+  expect(box).not.toBeNull();
+  return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 };
+}
+
+/** Ends autoplay (any interaction does) and rests the rail with the first piece forward. */
+async function takeOver(page: Page) {
+  await garment(page, 0).focus();
+  await garment(page, 0).evaluate((el) => (el as HTMLElement).blur());
+}
+
+/** Brings the mouse straight down onto a hanger, so no other hanger is crossed on the way. */
+async function reach(page: Page, i: number) {
+  const target = await middle(page, i);
+  const top = (await stage(page).boundingBox())!.y;
+  await page.mouse.move(target.x, top - 12);
+  await page.mouse.move(target.x, target.y, { steps: 10 });
+}
+
+const nameOf = async (page: Page, i: number) =>
+  ((await garment(page, i).getAttribute("aria-label")) ?? "").split(",")[0]!;
+
 test.describe("The clothes rail", () => {
-  test("hangs real cut-outs with an honest note, the best match facing you", async ({ page }) => {
-    await seeRack(page);
-    await expect(pieces(page)).toHaveCount(7);
-    for (const src of await pieces(page)
-      .locator("img")
-      .evaluateAll((imgs) =>
-        imgs.map((img) =>
-          decodeURIComponent((img as HTMLImageElement).currentSrc || img.getAttribute("src") || ""),
-        ),
-      )) {
-      expect(src).toContain("/assets/images/rail/");
-    }
-    await expect(caption(page)).toContainText("04 / 07");
+  test("hangs seven real cut-outs on hangers with price tags and an honest note", async ({
+    page,
+  }) => {
+    await seeRail(page);
+    await expect(stage(page).locator("[data-garment]")).toHaveCount(7);
+    const sources = await stage(page)
+      .locator("[data-garment] img")
+      .evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src") ?? ""));
+    expect(sources).toHaveLength(7);
+    for (const src of sources) expect(src).toContain("/assets/images/rail/");
+    await expect(garment(page, 0)).toContainText("$");
     await expect(
       section(page).getByText("Sample photography, cut out and hung for display."),
     ).toBeVisible();
@@ -43,63 +67,123 @@ test.describe("The clothes rail", () => {
     ).toHaveCount(7);
   });
 
-  test("next and previous flip the rack", async ({ page }) => {
-    await seeRack(page);
-    const first = await caption(page).getByRole("link").textContent();
-    await section(page).getByRole("button", { name: "Next piece" }).click();
-    await expect(caption(page)).toContainText("05 / 07");
-    await expect(caption(page).getByRole("link")).not.toHaveText(first ?? "");
-    await section(page).getByRole("button", { name: "Previous piece" }).click();
-    await section(page).getByRole("button", { name: "Previous piece" }).click();
-    await expect(caption(page)).toContainText("03 / 07");
+  test("turns the pieces to the front one by one until the visitor takes over", async ({
+    page,
+  }) => {
+    await seeRail(page);
+    await expect(stage(page)).toHaveAttribute("data-active", "0", { timeout: 6_000 });
+    await expect(stage(page)).toHaveAttribute("data-active", "1", { timeout: 6_000 });
+    await garment(page, 4).focus();
+    await expect(stage(page)).toHaveAttribute("data-active", "4");
+    await page.waitForTimeout(3_200);
+    await expect(stage(page)).toHaveAttribute("data-active", "4");
   });
 
-  test("arrow keys flip, Enter lifts the piece and Escape puts it back", async ({ page }) => {
-    await seeRack(page);
-    await stage(page).locator('[data-piece][tabindex="0"]').focus();
+  test("does not play by itself under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await seeRail(page);
+    await page.waitForTimeout(3_600);
+    await expect(stage(page)).toHaveAttribute("data-active", "");
+  });
+
+  test("arrow keys flip along the rail, Enter lifts a piece, Escape hangs it back", async ({
+    page,
+  }) => {
+    await seeRail(page);
+    await garment(page, 2).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(caption(page)).toContainText("05 / 07");
-    await expect(stage(page).locator('[data-piece="4"]')).toBeFocused();
-    const name = (await caption(page).getByRole("link").textContent())?.trim() ?? "";
+    await expect(garment(page, 3)).toBeFocused();
+    await expect(stage(page)).toHaveAttribute("data-active", "3");
+    const name = await nameOf(page, 3);
+    await expect(section(page).getByText(name, { exact: true }).last()).toBeVisible();
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name })).toBeVisible();
-    await expect(dialog.getByText("Photographed from the front only")).toBeVisible();
+    await expect(dialog.getByText(/Photographed from the front only/)).toBeVisible();
+    // No real back photograph, so no Back button pretending there is one.
+    await expect(dialog.getByRole("button", { name: "Back", exact: true })).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(stage(page).locator('[data-piece="4"]')).toBeFocused();
+    await expect(garment(page, 3)).toBeFocused();
   });
 
-  test("Look closer opens the details and Open product goes to the piece", async ({ page }) => {
-    await seeRack(page);
-    const name = (await caption(page).getByRole("link").textContent())?.trim() ?? "";
-    await section(page).getByRole("button", { name: "Look closer" }).click();
+  test("brushing turns the piece under the hand and leaving lets the rail rest", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === "mobile", "a mouse brush; phones swipe");
+    await seeRail(page);
+    await takeOver(page);
+    await reach(page, 3);
+    await expect(stage(page)).toHaveAttribute("data-active", "3");
+    await page.mouse.move(5, 5, { steps: 8 });
+    await expect(stage(page)).toHaveAttribute("data-active", "");
+  });
+
+  test("a hanger can be dragged along the bar", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "mobile", "phones swipe the whole rail instead");
+    await seeRail(page);
+    await garment(page, 0).focus();
+    const from = await middle(page, 0);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x - 160, from.y, { steps: 12 });
+    const dragged = await garment(page, 0).boundingBox();
+    expect(dragged!.x + dragged!.width / 2).toBeLessThan(from.x - 80);
+    await page.mouse.up();
+    // A drag never opens the piece.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("a click lifts the piece; Open product goes to it", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "mobile", "covered by the tap test");
+    await seeRail(page);
+    await takeOver(page);
+    await reach(page, 2);
+    await expect(stage(page)).toHaveAttribute("data-active", "2");
+    const name = await nameOf(page, 2);
+    const turned = await middle(page, 2);
+    await page.mouse.click(turned.x, turned.y);
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name })).toBeVisible();
     await dialog.getByRole("link", { name: "Open product" }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   });
 
-  test("brushing along the rail parts it under the hand", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === "mobile", "a mouse brush; phones swipe");
-    await seeRack(page);
-    const box = await stage(page).boundingBox();
-    expect(box).not.toBeNull();
-    const y = box!.y + box!.height * 0.45;
-    await page.mouse.move(box!.x + box!.width / 2, y);
-    await page.mouse.move(box!.x + box!.width - 4, y, { steps: 20 });
-    await expect(caption(page)).toContainText("07 / 07");
-    await page.mouse.move(box!.x + 4, y, { steps: 30 });
-    await expect(caption(page)).toContainText("01 / 07");
+  test("Quick view from the detail opens the product preview", async ({ page }) => {
+    await seeRail(page);
+    await garment(page, 1).focus();
+    const name = await nameOf(page, 1);
+    await page.keyboard.press("Enter");
+    await page.getByRole("dialog").getByRole("button", { name: "Quick view" }).click();
+    // The rail's detail gives way to the preview: one dialog, with the piece and a way to buy it.
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await expect(page.getByRole("dialog")).toContainText(name);
+    await expect(page.getByRole("dialog").getByRole("radio").first()).toBeAttached();
+  });
+
+  test("on a phone the rail is a carousel with dots; a second tap lifts the piece", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "the phone layout");
+    await seeRail(page);
+    await expect(section(page).locator("[data-mode=carousel]")).toHaveCount(1);
+    await section(page)
+      .getByRole("button", { name: `Show ${await nameOf(page, 2)}` })
+      .click();
+    await expect(stage(page)).toHaveAttribute("data-active", "2");
+    const target = await middle(page, 2);
+    await page.touchscreen.tap(target.x, target.y);
+    await expect(page.getByRole("dialog")).toBeVisible();
   });
 
   test("right-to-left hangs the first piece at the inline start", async ({ page }) => {
-    await seeRack(page, "/fa/product/n07-garment-dyed-hoodie");
+    await seeRail(page, "/fa/product/n07-garment-dyed-hoodie");
     await expect(
       section(page).getByRole("heading", { name: "از جالباسی بیشتر ببینید" }),
     ).toBeVisible();
-    const first = await pieces(page).first().boundingBox();
-    const last = await pieces(page).last().boundingBox();
-    expect(first!.x).toBeGreaterThan(last!.x);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const first = await middle(page, 0);
+    const second = await middle(page, 1);
+    expect(first.x).toBeGreaterThan(second.x);
   });
 });
