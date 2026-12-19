@@ -9,9 +9,17 @@ import {
   queryProducts,
   sortProducts,
 } from "@/features/catalog/lib/filter";
+import { shopHeaderImages } from "@/features/catalog/lib/header-images";
 import type { CatalogQuery } from "@/features/catalog/lib/query";
 import { type RailProduct, selectRailProducts } from "@/features/products/lib/rail";
-import type { Collection, Product, ProductCategory, Review, SizeGuide } from "@/types/catalog";
+import type {
+  Collection,
+  Product,
+  ProductCategory,
+  ProductImage,
+  Review,
+  SizeGuide,
+} from "@/types/catalog";
 
 /**
  * Catalogue service (docs/ARCHITECTURE.md §2): composes the repository with the pure rules in
@@ -61,6 +69,14 @@ export async function queryCatalog(
     collections: scope.collection ? [scope.collection] : query.collections,
   };
   return queryProducts(products, scoped, { collections });
+}
+
+/** Photographs for the shop header's parallax layers (D-036). */
+export async function getShopHeaderImages(
+  locale: Locale,
+  category?: ProductCategory,
+): Promise<ProductImage[]> {
+  return shopHeaderImages(await getAllProducts(locale), category);
 }
 
 export async function getProductsByIds(ids: string[], locale: Locale): Promise<Product[]> {

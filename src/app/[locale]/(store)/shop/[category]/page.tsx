@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { PageHeader } from "@/components/shared/page-header";
+import { ParallaxHeader } from "@/components/shared/parallax-header";
 import { isLocale } from "@/config/i18n";
 import { CatalogView } from "@/features/catalog/components/catalog-view";
 import { localizedAlternates } from "@/lib/seo";
+import { getShopHeaderImages } from "@/services/catalog";
 import { type ProductCategory, productCategories } from "@/types/catalog";
 
 const isCategory = (value: string): value is ProductCategory =>
@@ -38,17 +39,19 @@ export default async function CategoryPage({
 }: PageProps<"/[locale]/shop/[category]">) {
   const { locale, category } = await params;
   if (!isLocale(locale) || !isCategory(category)) notFound();
-  const [t, tCategory] = await Promise.all([
+  const [t, tCategory, images] = await Promise.all([
     getTranslations({ locale, namespace: "Catalog" }),
     getTranslations({ locale, namespace: "Categories" }),
+    getShopHeaderImages(locale, category),
   ]);
   const name = tCategory(category);
   return (
     <div className="pb-section">
-      <PageHeader
+      <ParallaxHeader
         kicker={t("categoryKicker")}
         title={name}
         description={t("categoryDescription", { category: name })}
+        images={images}
       />
       <CatalogView
         locale={locale}

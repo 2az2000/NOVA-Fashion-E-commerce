@@ -1844,3 +1844,97 @@
     }
   }
 }
+
+/*
+ * Shop header (D-036): the collections header's four-layer scroll parallax (same depths, same
+ * timeline, same fallbacks), recomposed short and start-aligned so filters and products are never
+ * far below the fold. It reuses parallax-layer / parallax-d1..d4 / parallax-frame / parallax-mask.
+ */
+@utility parallax-hero-short {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --par-h: max(24rem, min(50svh, 30rem));
+  height: var(--par-h);
+  background-color: var(--color-background);
+  view-timeline: --parallax block;
+}
+
+@utility parshop-title {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 14%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-inline: var(--nv-margin);
+}
+
+/* Five frames, spread to the inline end so the title keeps the start side. */
+@utility parshop-1 {
+  inset-inline-end: 34%;
+  top: calc(var(--nv-header-h) + 0.5rem);
+  width: clamp(5.5rem, 14vw, 13rem);
+  aspect-ratio: 3 / 4;
+}
+
+@utility parshop-2 {
+  inset-inline-end: var(--nv-margin);
+  top: calc(var(--nv-header-h) + 2.5rem);
+  width: clamp(5rem, 11vw, 10rem);
+  aspect-ratio: 3 / 4;
+}
+
+@utility parshop-3 {
+  inset-inline-end: 19%;
+  top: calc(var(--nv-header-h) + 3.5rem);
+  width: clamp(4.5rem, 9vw, 8.5rem);
+  aspect-ratio: 4 / 5;
+}
+
+@utility parshop-4 {
+  inset-inline-end: 50%;
+  top: calc(var(--nv-header-h) + 2rem);
+  width: clamp(4rem, 8vw, 7rem);
+  aspect-ratio: 1;
+}
+
+@utility parshop-5 {
+  inset-inline-end: 27%;
+  bottom: 4%;
+  width: clamp(4rem, 8vw, 7.5rem);
+  aspect-ratio: 4 / 5;
+}
+
+@keyframes shop-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Product cards rise into place as their row enters; columns start a beat apart. */
+@utility shop-reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: shop-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+
+      @media (width >= 48rem) {
+        &:nth-child(3n + 2) {
+          animation-range: entry 8% entry 63%;
+        }
+
+        &:nth-child(3n) {
+          animation-range: entry 16% entry 71%;
+        }
+      }
+    }
+  }
+}

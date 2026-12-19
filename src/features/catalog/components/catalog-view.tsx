@@ -144,7 +144,7 @@ export async function CatalogBody({
               role="list"
             >
               {result.items.map((product) => (
-                <li key={product.id}>
+                <li key={product.id} className="shop-reveal">
                   <ProductCard
                     product={product}
                     sizes="(min-width: 1024px) 24vw, (min-width: 768px) 30vw, 50vw"

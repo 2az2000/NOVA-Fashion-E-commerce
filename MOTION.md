@@ -157,3 +157,13 @@ no-preference)` and the buy panel fits the window; otherwise `flow`. Reduced mot
 entrance or inertia: the face simply changes with the chapter. Arrow keys, Home and End move between
 chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
 chapter and plate. Opacity and transform only.
+
+## Shop header and rising cards (D-036)
+
+`/shop` and `/shop/[category]` use the collections header mechanism (same four depths, same named
+view timeline, same range offset and fallbacks) recomposed short (`parallax-hero-short`, 24 to 30rem)
+and start-aligned: the title and brief on the inline start, five product photographs spread to the end.
+Product cards (`shop-reveal`) rise 2.5rem and fade in as their row enters, each column starting a beat
+after the one before (a slightly later `animation-range`). Without `animation-timeline` support or under
+reduced motion nothing moves and every card is simply visible. Transform and opacity only.
+

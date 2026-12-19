@@ -360,3 +360,15 @@ add a new one that supersedes it.
 - **Motion:** CSS only, see `MOTION.md`. No new exception to CLAUDE.md rule 6.
 - **Date:** 2026-12-19
 
+### D-036 — Shop and category pages: the same header, shorter
+- **Pipeline:** the owner asked for `/shop` "in the same mindset" as the collections page.
+- **What:** `ParallaxHeader` (`components/shared`) is the collections header's mechanism, short and
+  start-aligned, with up to five real product photographs: the shop shows one piece per category (most
+  popular of each), a category page its own most popular pieces. Selection is a pure, tested rule
+  (`features/catalog/lib/header-images.ts`, `getShopHeaderImages` in the catalogue service); never an
+  editorial photograph, never a repeat. Product cards rise as their row enters (`shop-reveal`).
+  Filters, sorting, pagination, URLs and the search page's results are untouched; at 1440 wide the filters and the
+  toolbar now start at about 450 px and the first row of products at about 530 px.
+- **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
+- **Date:** 2026-12-19
+
