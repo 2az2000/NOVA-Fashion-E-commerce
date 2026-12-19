@@ -277,7 +277,11 @@
     "pieces": "{count, number} قطعه",
     "evergreen": "در تمام سال",
     "view": "مشاهده‌ی {collection}",
-    "shopHeading": "قطعه‌های این کالکشن"
+    "shopHeading": "قطعه‌های این کالکشن",
+    "count": "{count, number} کالکشن",
+    "index": "فهرست",
+    "explore": "دیدن کالکشن",
+    "chapter": "فصل {number}"
   },
   "LookbookPage": {
     "title": "لوک‌بوک",
@@ -298,20 +302,12 @@
     "breadcrumb": "مسیر صفحه",
     "home": "خانه",
     "shop": "فروشگاه",
-    "gallery": "تصاویر محصول",
-    "showImage": "نمایش تصویر {view}",
     "zoom": "بزرگ‌نمایی تصویر",
     "zoomTitle": "{name} — تصویر بزرگ",
     "closeZoom": "بستن تصویر بزرگ",
     "previousImage": "تصویر قبلی",
     "nextImage": "تصویر بعدی",
     "imageCounter": "{current} / {total}",
-    "details": "جزئیات",
-    "description": "توضیحات",
-    "materials": "جنس",
-    "fit": "فرم",
-    "care": "نگهداری",
-    "delivery": "ارسال و مرجوعی",
     "deliveryBody": "ارسال عادی برای خریدهای بالای {amount} رایگان است. این یک نسخه‌ی نمایشی است: چیزی ارسال نمی‌شود و هیچ مبلغی دریافت نمی‌شود.",
     "sizeGuide": "راهنمای سایز",
     "sizeGuideTitle": "راهنمای سایز {category}",
@@ -349,5 +345,45 @@
   "Announcement": {
     "shipping": "ارسال عادی رایگان برای خریدهای بالای {amount}",
     "prototype": "فروشگاه نمونه — هیچ پولی دریافت نمی‌شود"
+  },
+  "Dossier": {
+    "roleDescription": "صفحه‌ی گردان",
+    "turntableLabel": "{name}، نمایش چرخان با {count} نما. با کلیدهای جهت‌دار بچرخانید.",
+    "plate": "قاب {n} از {total}",
+    "cropCloth": "پارچه، {k} برابر بزرگ‌نمایی‌شده",
+    "cropDetail": "نمای نزدیک، {k} برابر",
+    "hintScroll": "برای چرخاندن، پایین بروید",
+    "hintDrag": "برای چرخاندن بکشید",
+    "showPhoto": "نمایش نمای {n}",
+    "previous": "چرخش به عقب",
+    "next": "چرخش به جلو",
+    "chaptersLabel": "فصل‌های پرونده",
+    "chapterNav": "برو به فصل {n}: {title}",
+    "live": "فصل {chapter} از {chapters}: {title}. عکس {photo} از {photos}.",
+    "sizeChosen": "سایز {size} انتخاب شد",
+    "measurements": "دیدن اندازه‌ها",
+    "chooseSize": "انتخاب سایز",
+    "chapters": {
+      "form": {
+        "title": "طرح",
+        "line": "دلیل وجودش"
+      },
+      "cloth": {
+        "title": "پارچه",
+        "line": "از چه ساخته شده"
+      },
+      "fit": {
+        "title": "قواره",
+        "line": "چطور می‌نشیند"
+      },
+      "care": {
+        "title": "نگهداری",
+        "line": "چطور نگهش دارید"
+      },
+      "delivery": {
+        "title": "ارسال",
+        "line": "چطور به دستتان می‌رسد"
+      }
+    }
   }
 }

@@ -323,3 +323,40 @@ add a new one that supersedes it.
 - **Motion:** one spring simulation and one rAF loop (`MOTION.md`). Extends the scripted-visual
   exception in CLAUDE.md rule 6 to this section.
 - **Date:** 2026-12-07
+
+### D-034 — Product page: the Turntable Dossier
+
+- **Pipeline:** the owner asked for a very special product page. Chosen: "Turntable Dossier", real
+  photographs only, no parallax, approved spec.
+- **What:** the gallery, the details accordion and `ProductView` give way to a dossier of up to five
+  chapters read beside a plate of the product's own photographs that turns on a ring as you scroll
+  (`product-dossier.tsx`, `dossier-stage.tsx`, `zoom-dialog.tsx`; rules and scroll maths in
+  `features/products/lib/dossier.ts`, unit-tested). `product-gallery.tsx` and `product-view.tsx` are
+  removed; the 2x pointer zoom is dropped in favour of the zoom dialog.
+- **Honesty.** Faces are photographs of the product (front, detail, back or worn). Where one is
+  missing the face is an enlargement of the front and says so ("Cloth, enlarged x2.4"); nothing is
+  invented, editorial photographs are never faces, and the sample-photography note stays on the plate.
+- **Degrades:** `turntable` mode needs a wide, tall screen without reduced motion and a panel that
+  fits; otherwise chapters flow with a draggable plate, turn buttons, a thumbnail strip and a sticky
+  buy bar on phones. The server markup contains every chapter.
+- **Motion:** CSS 3D and one rAF loop (`MOTION.md`). Extends the scripted-visual exception in CLAUDE.md
+  rule 6 to this section.
+- **Copy:** `Dossier` namespace in both locales; the old `ProductPage` gallery and detail keys are
+  removed. The product name is `lang="en"`; the Persian type rules now leave `lang="en"` text in its
+  Latin face.
+- **Date:** 2026-12-19
+
+### D-035 — Collections index: parallax header, shorter chapters
+- **Pipeline:** the owner supplied `docs/prompt/ParallaxScrolling.md` for the collections page and
+  asked for shorter sections, smaller images and senior-level animation.
+- **Library or not.** The reference uses GSAP ScrollTrigger and Lenis. Both were removed in D-028 and
+  `MOTION.md` rule 3 forbids smooth-scroll libraries, so the mechanism (four layers at 70 / 55 / 40 /
+  10 % travel, scrubbed to scroll) is a native view timeline instead. Same depths, no dependency, no
+  scroll hijack. Lenis' smoothing is intentionally not reproduced.
+- **Layout.** Header of four layers of the collections' own photographs and the title, then the brief
+  and a three-across index, then one compact chapter per collection (smaller photographs, no giant
+  numeral, tighter gaps). At 1440 wide each chapter photograph goes from about 740x890 px to
+  550x440 px and the gap between chapters from 10rem to 6rem; the page measures about 3,400 px tall.
+- **Motion:** CSS only, see `MOTION.md`. No new exception to CLAUDE.md rule 6.
+- **Date:** 2026-12-19
+

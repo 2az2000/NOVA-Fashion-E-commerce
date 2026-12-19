@@ -141,6 +141,22 @@ pieces and the product itself stay off; the row caps at eight, and fewer than th
 related cards. The server markup is a grid of the cut-outs with name and price links. RTL mirrors the
 rail, so the first piece hangs at the inline start. Motion: `MOTION.md`.
 
+**The Turntable Dossier** (product page, replaces the gallery, the details accordion and the old
+`ProductView`): the product is read as a dossier of up to five chapters (Form, Cloth, Fit, Care,
+Delivery; a chapter with nothing true to say is dropped) beside a plate of its own photographs. On a
+wide, tall, motion-friendly screen the plate stays pinned and turns on a measured ring as you scroll:
+a three-sided prism whose faces are the front photograph, a detail photograph and a back, side or
+worn photograph. Where a product lacks a detail or back photograph, the face is an honest
+enlargement of the front (cloth, drape), captioned as such. Editorial photographs are never faces.
+A large ghost numeral, corner marks and a plate caption ("Plate 2 of 3", the sample-photography
+note) frame it; the buy panel (colour, size, size guide, add to bag) stays beside it; a chapter index
+with a progress hairline jumps between chapters. Elsewhere (narrow, short or reduced-motion) the
+chapters flow normally, the plate is a drag or button turn ("Turn on", "Turn back") with a thumbnail
+strip, and a sticky bottom bar keeps the price and "Choose size" or "Add" at hand on phones.
+Zoom opens the full-screen photograph dialog. The product name is set in English even on Persian
+pages (`lang="en"`); everything else mirrors in RTL, including the turn direction. The server
+markup carries every chapter and the buy panel. Motion: `MOTION.md`.
+
 **Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
 quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,
 price, and swatches when there is more than one colour.
@@ -168,7 +184,7 @@ components (catalogue swatch data excepted).
 | **Form controls** | 48px, `panel` background, 1px `border-strong`, accent focus; label above; error below with `aria-describedby` |
 | **Filter rail** | Desktop: sticky start column with accordions and removable chips. Mobile: full-height sheet with sticky "Show N results" |
 | **Variant picker** | Colour chips with swatch; 44px size squares; unavailable = line-through + `aria-disabled`, still focusable to explain why |
-| **Gallery** | Vertical thumbnails + main image (desktop), swipe strip with counter (mobile); 2× pointer zoom; full-screen dialog; sample-photography note below |
+| **Plate (product page)** | Three-sided turntable of the product's photographs, thumbnail strip, full-screen zoom dialog, "Plate n of 3" caption with the sample-photography note; see The Turntable Dossier |
 | **Cart drawer** | Inline-end sheet with 80px thumbnails, sticky totals, free-shipping progress |
 | **Steps (checkout)** | `01 Contact / 02 Shipping / 03 Delivery / 04 Review`; completed steps link back |
 

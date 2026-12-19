@@ -114,3 +114,46 @@ unit-tested) and one rAF loop that sleeps when everything has settled; no librar
 | Detail turn | With a real back photo: free drag-spin that settles on Front or Back (also buttons and arrow keys). Front only: leans up to 40° with a rubber band |
 | Reduced motion | No springs, swing, intro, autoplay or lift; pieces move into place instantly |
 | No JS | A grid of the cut-outs, each a link with the name and price. The rail is not shown |
+
+## Collections parallax header (D-035)
+
+The four-layer scroll parallax of the reference component `docs/prompt/ParallaxScrolling.md`, without
+its GSAP and Lenis: the section is a server component and the motion is one native scroll timeline.
+
+| Layer | Content | Slides down by (share of its height) |
+| --- | --- | --- |
+| 1, far | Centre photograph | 70 % |
+| 2 | Two flanking photographs | 55 % |
+| 3 | Title and kicker | 40 % |
+| 4, near | Two small detail photographs | 10 % |
+
+- `.parallax-hero` is a named view timeline (`--parallax`); each layer animates `transform` over
+  `exit` of that timeline, so far layers trail the page and near layers keep pace with it.
+- The range is offset by `--nv-header-h`: the root's `scroll-padding-top` insets the timeline's viewport
+  by the fixed header, which would otherwise leave the layers 13 % along their travel at scroll 0.
+- The entrance (frames settle from a slight zoom, the title rises out of a mask) runs on inner elements
+  so it never fights the scroll transform. The title is masked word-level, never per letter, to keep
+  Persian letters joined.
+- Chapters below: a photograph drifts ±7 % inside its frame and the second photograph lifts
+  (`coll-drift`, `coll-lift`, both `view()` timelines).
+- No `animation-timeline` support or reduced motion: the layers sit still and everything is visible.
+  Native scrolling stays: no smooth-scroll library (rule 3).
+
+## The Turntable Dossier (D-034)
+
+The product page's plate turns while you read. CSS 3D plus one rAF loop, no WebGL, no library.
+
+| Piece | How |
+| --- | --- |
+| Turn | `--angle` on `.dossier-turn` (a three-faced prism). The target angle comes from the reading position in `features/products/lib/dossier.ts` (stops at 0, 120, 240, 360 degrees, smoothstep between, plateaus while a chapter is read); the loop damps toward it and writes `--angle` and `--progress` |
+| Pin | `.dossier-frame` is sticky inside a track whose height is `trackHeight(chapters)`; the loop uses the frame's computed `top` as the stick offset, so the header height is never hard-coded |
+| Ring | A flattened ring (`rotateX(84deg)`) of ticks under the plate marks the angle; shade on each face follows its angle to the light |
+| Entrance | Plate rises and settles on arrival (`dossier-arrive`), chapter hairlines wipe in |
+| Colour switch | The plate turns out for 320 ms, photographs swap, it turns back |
+| Flow mode | IntersectionObserver per chapter sets the face; drag (pointer, with inertia) or "Turn on" and "Turn back" |
+
+Modes: `turntable` only when `(min-width: 64rem) and (min-height: 48rem) and (prefers-reduced-motion:
+no-preference)` and the buy panel fits the window; otherwise `flow`. Reduced motion gets no turn,
+entrance or inertia: the face simply changes with the chapter. Arrow keys, Home and End move between
+chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
+chapter and plate. Opacity and transform only.

@@ -277,7 +277,11 @@
     "pieces": "{count, plural, one {# piece} other {# pieces}}",
     "evergreen": "Year-round",
     "view": "View {collection}",
-    "shopHeading": "Pieces in this collection"
+    "shopHeading": "Pieces in this collection",
+    "count": "{count, plural, one {# collection} other {# collections}}",
+    "index": "Index",
+    "explore": "Explore the collection",
+    "chapter": "Chapter {number}"
   },
   "LookbookPage": {
     "title": "Lookbook",
@@ -298,20 +302,12 @@
     "breadcrumb": "Breadcrumb",
     "home": "Home",
     "shop": "Shop",
-    "gallery": "Product images",
-    "showImage": "Show {view} image",
     "zoom": "Zoom image",
     "zoomTitle": "{name} — enlarged image",
     "closeZoom": "Close enlarged image",
     "previousImage": "Previous image",
     "nextImage": "Next image",
     "imageCounter": "{current} / {total}",
-    "details": "Details",
-    "description": "Description",
-    "materials": "Materials",
-    "fit": "Fit",
-    "care": "Care",
-    "delivery": "Delivery and returns",
     "deliveryBody": "Standard shipping is free over {amount}. This is a prototype: nothing ships and nothing is charged.",
     "sizeGuide": "Size guide",
     "sizeGuideTitle": "{category} size guide",
@@ -349,5 +345,45 @@
   "Announcement": {
     "shipping": "Free standard shipping over {amount}",
     "prototype": "Prototype store — no payment is taken"
+  },
+  "Dossier": {
+    "roleDescription": "turntable",
+    "turntableLabel": "{name}, turntable of {count} views. Arrow keys turn it.",
+    "plate": "Plate {n} of {total}",
+    "cropCloth": "Cloth, enlarged ×{k}",
+    "cropDetail": "Detail, enlarged ×{k}",
+    "hintScroll": "Scroll to turn",
+    "hintDrag": "Drag to turn",
+    "showPhoto": "Show view {n}",
+    "previous": "Turn back",
+    "next": "Turn on",
+    "chaptersLabel": "Chapters of the dossier",
+    "chapterNav": "Go to chapter {n}: {title}",
+    "live": "Chapter {chapter} of {chapters}: {title}. Showing photograph {photo} of {photos}.",
+    "sizeChosen": "Size {size} selected",
+    "measurements": "See measurements",
+    "chooseSize": "Choose size",
+    "chapters": {
+      "form": {
+        "title": "Form",
+        "line": "Why it exists"
+      },
+      "cloth": {
+        "title": "Cloth",
+        "line": "What it is made of"
+      },
+      "fit": {
+        "title": "Fit",
+        "line": "How it sits"
+      },
+      "care": {
+        "title": "Care",
+        "line": "How to keep it"
+      },
+      "delivery": {
+        "title": "Delivery",
+        "line": "How it reaches you"
+      }
+    }
   }
 }

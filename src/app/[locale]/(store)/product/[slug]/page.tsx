@@ -3,20 +3,14 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { TechLabel } from "@/components/shared/tech-label";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { env } from "@/config/env";
 import { getIntlLocale, isLocale, type Locale } from "@/config/i18n";
 import { getProductAvailability } from "@/features/catalog/lib/availability";
 import { FREE_SHIPPING_THRESHOLD } from "@/features/cart/lib/quote";
 import { ClothesRail } from "@/features/products/components/clothes-rail";
 import { ProductCard } from "@/features/products/components/product-card";
+import { ProductDossier } from "@/features/products/components/product-dossier";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
-import { ProductView } from "@/features/products/components/product-view";
 import { RecentlyViewed } from "@/features/products/components/recently-viewed";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/format";
@@ -70,10 +64,10 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const onPage = [product.id, ...alongside.map((item) => item.id)];
 
   return (
-    <div className="pt-[calc(var(--nv-header-h)+1.5rem)] pb-section">
+    <div className="pt-[calc(var(--nv-header-h)+0.75rem)] pb-section">
       <ProductJsonLd product={product} locale={locale} />
 
-      <nav aria-label={t("breadcrumb")} className="nv-grid mb-6">
+      <nav aria-label={t("breadcrumb")} className="nv-grid mb-3">
         <ol className="col-span-full flex flex-wrap items-center gap-2 type-label text-muted-foreground">
           <li>
             <Link href="/" className="hover:text-foreground">
@@ -99,10 +93,12 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
         </ol>
       </nav>
 
-      <ProductView
+      <ProductDossier
         product={product}
         sizeGuide={sizeGuide}
-        details={<ProductDetails product={product} locale={locale} />}
+        deliveryBody={t("deliveryBody", {
+          amount: formatMoney(FREE_SHIPPING_THRESHOLD, getIntlLocale(locale)),
+        })}
       />
 
       {reviews.length > 0 ? <ReviewList reviews={reviews} locale={locale} /> : null}
@@ -130,53 +126,6 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
       <RecentlyViewed excludeIds={onPage} />
     </div>
-  );
-}
-
-async function ProductDetails({ product, locale }: { product: Product; locale: Locale }) {
-  const t = await getTranslations({ locale, namespace: "ProductPage" });
-  const amount = formatMoney(FREE_SHIPPING_THRESHOLD, getIntlLocale(locale));
-  return (
-    <Accordion type="multiple" defaultValue={["description"]} className="border-t border-border">
-      <AccordionItem value="description">
-        <AccordionTrigger>{t("description")}</AccordionTrigger>
-        <AccordionContent>
-          <p className="max-w-copy text-muted-foreground">{product.description}</p>
-        </AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="materials">
-        <AccordionTrigger>{t("materials")}</AccordionTrigger>
-        <AccordionContent>
-          <ul className="space-y-1 text-muted-foreground">
-            {product.materials.map((material) => (
-              <li key={material}>{material}</li>
-            ))}
-          </ul>
-          {product.fit ? (
-            <p className="mt-4 text-muted-foreground">
-              <span className="text-foreground">{t("fit")}: </span>
-              {product.fit}
-            </p>
-          ) : null}
-        </AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="care">
-        <AccordionTrigger>{t("care")}</AccordionTrigger>
-        <AccordionContent>
-          <ul className="space-y-1 text-muted-foreground">
-            {product.careInstructions.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </AccordionContent>
-      </AccordionItem>
-      <AccordionItem value="delivery">
-        <AccordionTrigger>{t("delivery")}</AccordionTrigger>
-        <AccordionContent>
-          <p className="max-w-copy text-muted-foreground">{t("deliveryBody", { amount })}</p>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
   );
 }
 

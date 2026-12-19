@@ -59,12 +59,10 @@ test.describe("product page", () => {
     await expect(page.getByRole("img", { name: /in Blush, front view/ }).first()).toBeAttached();
   });
 
-  test("the gallery exposes every view and an accessible zoom", async ({ page, isMobile }) => {
+  test("the plate exposes every view and an accessible zoom", async ({ page }) => {
     await page.goto(PARKA);
-    if (!isMobile) {
-      await expect(page.getByRole("button", { name: "Show Detail image" })).toBeVisible();
-    }
-    const zoom = page.getByRole("button", { name: "Zoom image" }).locator("visible=true").first();
+    await expect(page.getByRole("button", { name: "Show view 2" })).toBeVisible();
+    const zoom = page.getByRole("button", { name: "Zoom image" });
     await expect(async () => {
       await zoom.click();
       await expect(page.getByRole("dialog", { name: /enlarged image/ })).toBeVisible({

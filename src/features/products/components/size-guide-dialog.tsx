@@ -13,14 +13,14 @@ import {
 import type { SizeGuide } from "@/types/catalog";
 
 /** Size guide (FR-3): a real, scrollable data table inside a dialog. */
-export function SizeGuideDialog({ guide }: { guide: SizeGuide }) {
+export function SizeGuideDialog({ guide, label }: { guide: SizeGuide; label?: string }) {
   const t = useTranslations("ProductPage");
   const tCategory = useTranslations("Categories");
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="link" size="inline">
-          {t("sizeGuide")}
+          {label ?? t("sizeGuide")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl" closeLabel={t("closeSizeGuide")}>

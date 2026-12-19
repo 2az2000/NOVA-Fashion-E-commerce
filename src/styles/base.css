@@ -902,9 +902,9 @@
 /*
  * Persian typography (DESIGN.md §10, audit D3). Deliberately UNLAYERED: unlayered rules beat every
  * @layer (utilities included), so tracking/uppercase from type utilities can never break Persian
- * letter joining. Latin isolates (`dir="ltr"` spans for codes/SKUs) keep their Latin styling.
+ * letter joining. Latin isolates (`dir="ltr"` spans for codes/SKUs, `lang="en"` product names) keep their Latin styling.
  */
-:lang(fa) :where([class*="type-"]):not([dir="ltr"]),
+:lang(fa) :where([class*="type-"]):not([dir="ltr"], [lang="en"]),
 :where([class*="type-"]):lang(fa):not([dir="ltr"]) {
   font-family: var(--font-persian);
   letter-spacing: 0;
@@ -1053,5 +1053,794 @@
 @utility rail-caption-touch {
   @media (hover: hover) and (pointer: fine) {
     display: none;
+  }
+}
+
+/*
+ * The Turntable Dossier (DESIGN.md, MOTION.md, D-034). A specimen plate in daylight: three of the
+ * product's photographs stand as a prism on a measured degree ring while its chapters are read. The
+ * resting styles are the complete no-JS "flow" layout; `data-mode="turntable"` pins the frame.
+ * JS writes unitless numbers: --angle (degrees of rotateY), --tx / --ty (pointer lean -1..1) and
+ * --progress (0..1). `--sign` is -1 in RTL, so the next face always arrives from the inline end.
+ */
+@utility dossier-scope {
+  --sign: 1;
+  --plate-w: min(70vw, 19rem);
+  --plate-h: calc(var(--plate-w) * 1.25);
+  --apo: calc(var(--plate-w) * 0.289);
+  position: relative;
+  background-color: var(--color-background-alt);
+
+  &:dir(rtl) {
+    --sign: -1;
+  }
+
+  @media (width >= 64rem) {
+    --plate-h: min(32rem, calc(100svh - var(--nv-header-h) - 11rem));
+    --plate-w: calc(var(--plate-h) * 0.8);
+  }
+
+  /* Pinned, the plate also leaves room for the chapter underneath. */
+  &[data-mode="turntable"] {
+    --plate-h: min(29rem, calc(100svh - var(--nv-header-h) - 20rem));
+  }
+}
+
+@utility dossier-track {
+  position: relative;
+  padding-block: 2rem;
+
+  &:where([data-mode="turntable"] *) {
+    height: var(--track);
+    padding-block: 0;
+  }
+}
+
+@utility dossier-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2rem;
+  padding-inline: var(--nv-margin);
+
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--nv-gutter);
+    align-items: start;
+  }
+
+  &:where([data-mode="turntable"] *) {
+    position: sticky;
+    top: var(--nv-header-h);
+    height: calc(100svh - var(--nv-header-h));
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0.75rem;
+    padding-block: 0.75rem 1rem;
+    overflow: clip;
+  }
+}
+
+@utility dossier-plate {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow-x: clip;
+
+  @media (width >= 64rem) {
+    position: sticky;
+    top: calc(var(--nv-header-h) + 1rem);
+    grid-column: 1 / 8;
+    grid-row: 1 / span 2;
+  }
+
+  &:where([data-mode="turntable"] *) {
+    position: relative;
+    top: auto;
+    grid-row: 1;
+  }
+}
+
+@utility dossier-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+
+  @media (width >= 64rem) {
+    grid-column: 8 / 13;
+    grid-row: 1;
+  }
+
+  &:where([data-mode="turntable"] *) {
+    grid-row: 1 / span 2;
+    align-self: center;
+    gap: 1.125rem;
+  }
+}
+
+@utility dossier-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  min-width: 0;
+
+  @media (width >= 64rem) {
+    grid-column: 8 / 13;
+    grid-row: 2;
+  }
+
+  &:where([data-mode="turntable"] *) {
+    display: grid;
+    grid-column: 1 / 8;
+    grid-row: 2;
+    min-height: 0;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1rem;
+  }
+}
+
+@utility dossier-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 1.5rem;
+
+  &:where([data-mode="turntable"] *) {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2rem;
+    row-gap: 0.25rem;
+    border-top: 0;
+    padding-top: 0;
+    opacity: 0;
+    translate: 0 1rem;
+    pointer-events: none;
+    transition:
+      opacity 0.45s var(--ease-out-soft),
+      translate 0.45s var(--ease-out-soft);
+
+    & > :last-child {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+  }
+
+  &:where([data-mode="turntable"] *)[data-active="true"] {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+}
+
+/* A flat copy of the chapter's face, for narrow screens where the plate has scrolled away. */
+@utility dossier-figure {
+  max-width: 20rem;
+  margin-block: 0.5rem;
+
+  @media (width >= 64rem) {
+    display: none;
+  }
+}
+
+/* Ground of the specimen: a window light that drifts as the plate turns, a numeral, corner marks. */
+@utility dossier-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+@utility dossier-daylight {
+  position: absolute;
+  inset-block: 0;
+  left: calc(31% + var(--angle, 0) * -0.06rem);
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-surface) 48%, transparent),
+    transparent
+  );
+}
+
+@utility dossier-numeral {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--plate-h) * 0.34);
+  line-height: 1;
+  padding-inline-start: 0.5rem;
+  color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+
+  @media (width < 48rem) {
+    display: none;
+  }
+}
+
+@utility dossier-marks {
+  --mark: var(--color-border-strong);
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--mark), var(--mark)) top left / 1rem 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) top left / 1px 1rem no-repeat,
+    linear-gradient(var(--mark), var(--mark)) top right / 1rem 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) top right / 1px 1rem no-repeat,
+    linear-gradient(var(--mark), var(--mark)) bottom left / 1rem 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) bottom left / 1px 1rem no-repeat,
+    linear-gradient(var(--mark), var(--mark)) bottom right / 1rem 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) bottom right / 1px 1rem no-repeat;
+}
+
+/* The rig: tilt (mouse lean) -> arrive (entrance, colour change) -> turn (the three photographs). */
+@utility dossier-stage {
+  position: relative;
+  height: calc(var(--plate-h) + 3.5rem);
+  perspective: 85rem;
+  perspective-origin: 50% 38%;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+
+  &:where([data-mode="turntable"] *) {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: -2px;
+  }
+}
+
+@utility dossier-ring {
+  position: absolute;
+  left: 50%;
+  /* Raised so only its front arc shows below the plate, clear of the caption. */
+  top: calc(var(--plate-h) - 1.25rem);
+  width: calc(var(--plate-w) * 1.32);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: rotateX(84deg) rotate(calc(var(--angle, 0) * 1deg));
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -0.25deg,
+    color-mix(in srgb, var(--color-foreground) 45%, transparent) 0 0.5deg,
+    transparent 0.5deg 5deg
+  );
+  mask: radial-gradient(closest-side, transparent 87%, black 87.5%);
+  pointer-events: none;
+
+  /* A brass mark under each face. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(
+      from -1.25deg,
+      var(--color-accent) 0 2.5deg,
+      transparent 2.5deg 120deg
+    );
+    mask: radial-gradient(closest-side, transparent 76%, black 76.5%);
+  }
+
+  &:where([data-flow="fold"] *) {
+    opacity: 0;
+  }
+
+  &:where([data-flow="opening"] *) {
+    transition: opacity 1.1s var(--ease-out-soft);
+  }
+}
+
+@utility dossier-tilt {
+  position: absolute;
+  top: 1rem;
+  left: calc(50% - var(--plate-w) / 2);
+  width: var(--plate-w);
+  height: var(--plate-h);
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ty, 0) * -2deg)) rotateY(calc(var(--tx, 0) * 3deg));
+  transition: transform 0.3s var(--ease-out-soft);
+}
+
+@utility dossier-arrive {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.48s var(--ease-out-expo);
+
+  &:where([data-flow="fold"] *) {
+    transform: rotateY(calc(-35deg * var(--sign)));
+    transition: none;
+  }
+
+  &:where([data-flow="opening"] *) {
+    transition: transform 0.9s var(--ease-out-expo);
+  }
+
+  &:where([data-phase="out"] *) {
+    transform: rotateY(calc(-70deg * var(--sign)));
+    transition: transform 0.32s var(--ease-in-out-nv);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility dossier-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--apo) * -1)) rotateY(calc(var(--angle, 0) * 1deg));
+
+  /* The turntable follows the scroll frame by frame; in flow a step eases into place. */
+  &:where([data-mode="flow"] *) {
+    transition: transform 0.7s var(--ease-out-expo);
+  }
+
+  &:where([data-dragging="true"] *) {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:where([data-mode="flow"] *) {
+      transition: none;
+    }
+  }
+}
+
+@utility dossier-face {
+  position: absolute;
+  inset: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  backface-visibility: hidden;
+  transform: rotateY(calc(var(--k, 0) * 120deg * var(--sign))) translateZ(var(--apo));
+}
+
+/* A face turned from the window is a little darker. */
+@utility dossier-shade {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-foreground);
+  opacity: calc((1 - cos(var(--angle, 0) * 1deg + var(--k, 0) * 120deg * var(--sign))) * 0.09);
+  pointer-events: none;
+}
+
+@utility dossier-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+@utility dossier-strip {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The arrows belong to the flow layout; on the turntable the scroll turns the plate. */
+@utility dossier-turners {
+  display: flex;
+
+  &:where([data-mode="turntable"] *) {
+    display: none;
+  }
+}
+
+@utility dossier-row {
+  &:where([data-entrance="fold"] *) {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+
+  &:where([data-entrance="opening"] *) {
+    transition:
+      opacity 0.6s var(--ease-out-soft) calc(var(--i, 0) * 80ms),
+      translate 0.6s var(--ease-out-soft) calc(var(--i, 0) * 80ms);
+  }
+}
+
+/* Table of contents with a brass progress line; on a phone the chapters simply follow. */
+@utility dossier-index {
+  position: relative;
+  display: none;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.5rem;
+
+  @media (width >= 64rem) {
+    display: block;
+  }
+}
+
+@utility dossier-progress {
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1px;
+  background-color: var(--color-accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+
+  &:dir(rtl) {
+    transform-origin: right;
+  }
+}
+
+@utility dossier-wipe {
+  position: relative;
+  padding-bottom: 0.25rem;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--color-accent);
+    transform-origin: left;
+    animation: dossier-wipe 0.3s var(--ease-out-soft) both;
+  }
+
+  &:dir(rtl)::after {
+    transform-origin: right;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes dossier-wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Price and add button kept at hand on narrow screens. */
+@utility dossier-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem var(--nv-margin) calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+
+  @media (width >= 64rem) {
+    display: none;
+  }
+}
+
+/*
+ * Collections index. Scroll-driven and CSS-only: each row's photograph is uncovered by a curtain
+ * that retracts toward the inline end, settles from a slight zoom, and the copy rises into place.
+ * Opacity and transform only. Without animation-timeline support, or under reduced motion, the
+ * curtain stays collapsed and everything is simply visible.
+ */
+@keyframes coll-curtain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes coll-settle {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes coll-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes coll-lift {
+  from {
+    transform: translateY(3.5rem);
+  }
+  to {
+    transform: translateY(-1.5rem);
+  }
+}
+
+@utility coll-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--color-background);
+  transform: scaleX(0);
+  transform-origin: right center;
+
+  &:dir(rtl) {
+    transform-origin: left center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      transform: scaleX(1);
+      animation: coll-curtain linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+
+@utility coll-settle {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: coll-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+@utility coll-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: coll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+  }
+}
+
+@utility coll-lift {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: coll-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 60%;
+    }
+  }
+}
+
+/*
+ * Collections parallax header (D-035). The four-layer scroll parallax of the reference component
+ * ("Parallax Scrolling"): as the header leaves the viewport each layer slides down by its own share
+ * of its height (70 / 55 / 40 / 10 %), so the far photographs trail the page and the near ones keep
+ * pace with it. The reference does this with GSAP ScrollTrigger and Lenis; here it is a native
+ * scroll timeline (transform only, no library, no smooth-scroll hijack). Without animation-timeline
+ * support, or under reduced motion, the layers simply sit still. The entrance acts on inner
+ * elements so it never fights the scroll transform.
+ */
+@keyframes par-1 {
+  to {
+    transform: translateY(70%);
+  }
+}
+
+@keyframes par-2 {
+  to {
+    transform: translateY(55%);
+  }
+}
+
+@keyframes par-3 {
+  to {
+    transform: translateY(40%);
+  }
+}
+
+@keyframes par-4 {
+  to {
+    transform: translateY(10%);
+  }
+}
+
+@keyframes par-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(1.08);
+  }
+}
+
+@keyframes par-mask {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes coll-drift {
+  from {
+    transform: translateY(-7%);
+  }
+  to {
+    transform: translateY(7%);
+  }
+}
+
+@utility parallax-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --par-h: max(34rem, min(84svh, 50rem));
+  height: var(--par-h);
+  background-color: var(--color-background);
+  view-timeline: --parallax block;
+}
+
+@utility parallax-layer {
+  position: absolute;
+  inset: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --parallax;
+      /* The root's scroll-padding (the fixed header) insets this timeline's viewport; offset the
+         range by the same amount so progress is 0 at the top of the page and 1 as the header leaves. */
+      animation-range: exit var(--nv-header-h) exit calc(100% + var(--nv-header-h));
+    }
+  }
+}
+
+@utility parallax-d1 {
+  animation-name: par-1;
+}
+
+@utility parallax-d2 {
+  animation-name: par-2;
+}
+
+@utility parallax-d3 {
+  animation-name: par-3;
+}
+
+@utility parallax-d4 {
+  animation-name: par-4;
+}
+
+/* A framed photograph placed by percentages of the header, so depth reads at any width. */
+@utility parallax-frame {
+  position: absolute;
+  overflow: hidden;
+  background-color: var(--color-panel);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: par-in 1.3s var(--ease-out-expo) both;
+  }
+}
+
+@utility parallax-frame-main {
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--par-h) * 0.22 + 8rem);
+  width: clamp(8rem, calc((var(--par-h) * 0.78 - 8rem - var(--nv-header-h) - 0.5rem) * 0.8), 18rem);
+  aspect-ratio: 4 / 5;
+
+  &:dir(rtl) {
+    translate: 50% 0;
+  }
+}
+
+@utility parallax-frame-a {
+  inset-inline-start: var(--nv-margin);
+  top: calc(var(--nv-header-h) + 5rem);
+  width: clamp(5.5rem, 15vw, 14rem);
+  aspect-ratio: 3 / 4;
+
+  @media (width >= 64rem) {
+    inset-inline-start: 11%;
+  }
+}
+
+@utility parallax-frame-b {
+  inset-inline-end: var(--nv-margin);
+  top: calc(var(--nv-header-h) + 8rem);
+  width: clamp(5rem, 13vw, 12rem);
+  aspect-ratio: 3 / 4;
+
+  @media (width >= 64rem) {
+    inset-inline-end: 12%;
+  }
+}
+
+@utility parallax-frame-c {
+  inset-inline-start: 22%;
+  bottom: 3%;
+  width: clamp(4.5rem, 11vw, 10rem);
+  aspect-ratio: 1;
+
+  @media (width >= 64rem) {
+    inset-inline-start: 26%;
+  }
+}
+
+@utility parallax-frame-d {
+  inset-inline-end: 16%;
+  bottom: 1%;
+  width: clamp(4.5rem, 12vw, 11rem);
+  aspect-ratio: 4 / 5;
+
+  @media (width >= 64rem) {
+    inset-inline-end: 15%;
+  }
+}
+
+@utility parallax-title {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-inline: var(--nv-margin);
+  text-align: center;
+}
+
+@utility parallax-mask {
+  display: block;
+  overflow: clip;
+  padding-block: 0.08em;
+
+  & > * {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation: par-mask 1.2s var(--ease-out-expo) 0.25s both;
+    }
+  }
+}
+
+@utility parallax-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: par-in 1.1s var(--ease-out-expo) 0.55s both;
+  }
+}
+
+@utility parallax-fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 5;
+  height: 16%;
+  pointer-events: none;
+  background-image: linear-gradient(to top, var(--color-background), transparent);
+}
+
+/* The photograph drifts inside its frame as the row passes through the viewport. */
+@utility coll-drift {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: -9%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: coll-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
   }
 }
