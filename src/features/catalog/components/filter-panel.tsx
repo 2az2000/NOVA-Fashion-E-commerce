@@ -30,12 +30,15 @@ export async function FilterPanel({
   facets,
   hrefFor,
   hide,
+  compact = false,
 }: {
   locale: Locale;
   query: CatalogQuery;
   facets: CatalogFacets;
   hrefFor: (next: CatalogQuery) => string;
   hide: { categories: boolean; collections: boolean };
+  /** Panel in a drawer: open only the sections in use, plus size and colour. */
+  compact?: boolean;
 }) {
   const t = await getTranslations({ locale, namespace: "Catalog.filters" });
   const tCategory = await getTranslations({ locale, namespace: "Categories" });
@@ -54,8 +57,20 @@ export async function FilterPanel({
   if (!hide.categories) sections.unshift("category");
   if (!hide.collections) sections.push("collection");
 
+  const inUse: Record<string, boolean> = {
+    category: query.categories.length > 0,
+    size: query.sizes.length > 0,
+    color: query.colors.length > 0,
+    price: query.minPrice !== undefined || query.maxPrice !== undefined,
+    availability: query.inStock,
+    collection: query.collections.length > 0,
+  };
+  const open = compact
+    ? sections.filter((name) => inUse[name] || name === "size" || name === "color")
+    : sections;
+
   return (
-    <Accordion type="multiple" defaultValue={sections}>
+    <Accordion type="multiple" defaultValue={open}>
       {hide.categories ? null : (
         <AccordionItem value="category">
           <AccordionTrigger>{t("category")}</AccordionTrigger>

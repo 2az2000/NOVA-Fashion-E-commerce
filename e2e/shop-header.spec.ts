@@ -1,14 +1,14 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-/** The shop and category headers (D-036): the collections parallax, short, with rising cards. */
+/** The category header (D-036): the collections parallax, short, with rising cards. The shop itself is the Index (D-037). */
 
 const offset = (layer: Locator) =>
   layer.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
 
-test.describe("Shop header", () => {
+test.describe("Category header", () => {
   test("the layers part at four depths and the grid is close to the top", async ({ page }) => {
-    await page.goto("/en/shop");
-    await expect(page.getByRole("heading", { level: 1, name: "Shop" })).toBeVisible();
+    await page.goto("/en/shop/jackets");
+    await expect(page.getByRole("heading", { level: 1, name: "Jackets" })).toBeVisible();
     const layers = page.locator(".parallax-hero-short .parallax-layer");
     await expect(layers).toHaveCount(4);
 
@@ -42,13 +42,13 @@ test.describe("Shop header", () => {
   test("product cards are always readable once in view, and under reduced motion", async ({
     page,
   }) => {
-    await page.goto("/en/shop");
+    await page.goto("/en/shop/jackets");
     const card = page.locator("li.shop-reveal").first();
     await card.scrollIntoViewIfNeeded();
     await expect.poll(() => card.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/en/shop");
+    await page.goto("/en/shop/jackets");
     const last = page.locator("li.shop-reveal").last();
     expect(await last.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     const layers = page.locator(".parallax-hero-short .parallax-layer");
@@ -65,7 +65,7 @@ test.describe("Shop header", () => {
   });
 
   test("never scrolls sideways, in either language", async ({ page }) => {
-    for (const url of ["/en/shop", "/fa/shop", "/fa/shop/shoes"]) {
+    for (const url of ["/en/shop/jackets", "/fa/shop/shoes"]) {
       await page.goto(url);
       const [scrollWidth, innerWidth] = await page.evaluate(() => [
         document.documentElement.scrollWidth,

@@ -372,3 +372,22 @@ add a new one that supersedes it.
 - **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
 - **Date:** 2026-12-19
 
+### D-037 — The shop becomes "The Index" (supersedes D-036 for `/shop`)
+- **Why:** the owner pointed out that D-036 copied the collections header onto `/shop` without being
+  asked, and that the page did not fit the site. Three parallel reviews (an audit, a design strategist,
+  a 3D feasibility study) preceded the redesign; the owner chose the Index concept, a slim bar with a
+  drawer for filters, and removing the parallax header from `/shop` only.
+- **What:** `/shop` opens on a slim masthead and a typographic list of the catalogue with one sticky
+  matted print that swings to the line in focus (`shop-masthead.tsx`, `shop-index.tsx`, `layout="index"`
+  in `catalog-view.tsx`; pure rules and tests in `features/catalog/lib/index-view.ts`). Category links
+  filter inside the shop through the existing `category` query key. Filters live in a drawer (the
+  existing `FilterSheet`, now at every width) whose panel opens only size, colour and sections in use.
+  Below 64rem, or without hover, the existing `ProductCard` grid shows under the same bar.
+- **Unchanged:** query keys, `hrefFor`, sorting, pagination, `ProductCard`, quick view, the wishlist;
+  `/shop/[category]` keeps the sidebar, the grid and the D-036 header; collections and search too.
+- **Motion:** CSS plus one `useState`; no rAF, no new exception to CLAUDE.md rule 6 (`MOTION.md`).
+- **Known, pre-existing:** every listing page streams its results inside `Suspense`, so without
+  JavaScript the loading skeleton stays visible and the products sit in the hidden stream host. The
+  markup is complete; the page is not usable with scripts off. Not fixed here.
+- **Date:** 2026-12-19
+

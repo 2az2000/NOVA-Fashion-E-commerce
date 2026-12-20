@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
-import { ParallaxHeader } from "@/components/shared/parallax-header";
 import { isLocale } from "@/config/i18n";
 import { CatalogView } from "@/features/catalog/components/catalog-view";
+import { ShopMasthead } from "@/features/catalog/components/shop-masthead";
+import { isListed } from "@/features/catalog/lib/filter";
 import { localizedAlternates } from "@/lib/seo";
-import { getShopHeaderImages } from "@/services/catalog";
+import { getAllProducts } from "@/services/catalog";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop">): Promise<Metadata> {
   const { locale } = await params;
@@ -22,19 +23,20 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/shop">):
 export default async function ShopPage({ params, searchParams }: PageProps<"/[locale]/shop">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [t, images] = await Promise.all([
+  const [t, products, format] = await Promise.all([
     getTranslations({ locale, namespace: "Catalog.shop" }),
-    getShopHeaderImages(locale),
+    getAllProducts(locale),
+    getFormatter({ locale }),
   ]);
   return (
     <div className="pb-section">
-      <ParallaxHeader
+      <ShopMasthead
         kicker={t("kicker")}
         title={t("title")}
         description={t("description")}
-        images={images}
+        count={format.number(products.filter(isListed).length)}
       />
-      <CatalogView locale={locale} searchParams={searchParams} basePath="/shop" />
+      <CatalogView locale={locale} searchParams={searchParams} basePath="/shop" layout="index" />
     </div>
   );
 }

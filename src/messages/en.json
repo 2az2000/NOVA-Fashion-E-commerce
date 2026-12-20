@@ -257,6 +257,12 @@
       "remove": "Remove filter: {label}",
       "clear": "Clear all"
     },
+    "index": {
+      "label": "Catalogue index",
+      "categories": "Categories",
+      "all": "All",
+      "plate": "Plate {n} of {total}"
+    },
     "empty": {
       "title": "Nothing matches.",
       "body": "Remove a filter or browse a category.",

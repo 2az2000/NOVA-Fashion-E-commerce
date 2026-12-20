@@ -167,3 +167,17 @@ Product cards (`shop-reveal`) rise 2.5rem and fade in as their row enters, each 
 after the one before (a slightly later `animation-range`). Without `animation-timeline` support or under
 reduced motion nothing moves and every card is simply visible. Transform and opacity only.
 
+## The shop Index (D-037)
+
+| Piece | How |
+| --- | --- |
+| Swinging print | One stack of prints (`.shop-plate`), each `data-state` `on`, `past` or `next` from `plateState` (`features/catalog/lib/index-view.ts`). `on` is flat; `past` and `next` stand at +-70 degrees on the vertical axis (`perspective` 1400px) and fade out, mirrored by `--sign` in RTL. State comes from pointer enter and focus on a line (one `useState`, no rAF) |
+| Line in focus | A hairline scales in under it and its name and label shift 0.75rem toward the inline end |
+| Rows | Rise 1.25rem and fade on a `view()` timeline as they enter (`shop-row-in`) |
+| Numeral | The masthead's ghost count rises once on load |
+| Bar and print | Sticky at `--shop-top`, which is the header's height and becomes 0 while the header is hidden (`body:has(header[data-hidden="true"])`) |
+
+The index shows only where `(min-width: 64rem) and (hover: hover)`; otherwise the grid does, so nothing
+depends on hover alone. Reduced motion: the prints cross-fade and nothing turns, rows do not rise.
+Opacity and transform only; cards and rows stay flat, so no click is ever blocked.
+

@@ -157,6 +157,21 @@ Zoom opens the full-screen photograph dialog. The product name is set in English
 pages (`lang="en"`); everything else mirrors in RTL, including the turn direction. The server
 markup carries every chapter and the buy panel. Motion: `MOTION.md`.
 
+**The Index** (the shop, `/shop`): the catalogue set as a typographic list instead of a wall of
+cards. A slim masthead (kicker, Bodoni "Shop", a one-line brief) with the size of the catalogue as a
+ghost numeral; a sticky bar of category links (filters inside the shop, current one underlined),
+the count, Sort and one Filters button that opens the facets in a side drawer (only size, colour and
+the sections in use start open). Below, one line per product: code, name at heading scale, category,
+badges, colour dots, price, Quick view and wishlist, with a hairline that draws under the line in
+focus. Beside the list a tall matted print (ivory mat, hairline, no shadow) turns on its vertical axis to the
+photograph of the line pointed at or focused: the old print swings away, the new one in from the other
+side, and a darker veil rides on prints that are away. "Plate n of 12" and the sample-photography
+note sit under it. Pointer devices at 64rem and wider only; narrower screens and touch keep the plain
+product grid with the same bar. The bar and the print take the header's place while it is hidden.
+Names stay Latin on Persian pages; the print swings the mirrored way in RTL. The category pages,
+collections and search keep the sidebar and grid (category pages the parallax header, D-036).
+Motion: `MOTION.md`.
+
 **Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
 quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,
 price, and swatches when there is more than one colour.

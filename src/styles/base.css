@@ -1938,3 +1938,240 @@
     }
   }
 }
+
+/*
+ * The shop's Index (D-037): a typographic list of the catalogue beside a sticky print that swings to
+ * the photograph of the line in focus. Pointer, wide screens only; elsewhere the ordinary grid shows.
+ * Opacity and transform only. Without motion the print simply cross-fades.
+ */
+@utility shop-scope {
+  --shop-top: var(--nv-header-h);
+}
+
+/* While the header is hidden (scrolling down) the bar and the print take its place. */
+body:has(header[data-hidden="true"]) .shop-scope {
+  --shop-top: 0px;
+}
+
+@utility shop-bar {
+  background-color: var(--color-background);
+  border-block: 1px solid var(--color-border);
+
+  @media (width >= 48rem) {
+    position: sticky;
+    top: var(--shop-top);
+    z-index: 30;
+  }
+}
+
+@utility shop-cat {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-muted-foreground);
+  transition: color 0.3s var(--ease-out-soft);
+  outline: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.5rem;
+    height: 1px;
+    background-color: var(--color-foreground);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+
+  &:dir(rtl)::after {
+    transform-origin: right center;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &[aria-current="page"] {
+    color: var(--color-foreground);
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility shop-index-only {
+  display: none;
+
+  @media (width >= 64rem) and (hover: hover) {
+    display: block;
+  }
+}
+
+@utility shop-grid-only {
+  display: block;
+
+  @media (width >= 64rem) and (hover: hover) {
+    display: none;
+  }
+}
+
+@utility shop-row {
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background-color: var(--color-foreground);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  &:dir(rtl)::after {
+    transform-origin: right center;
+  }
+
+  &[data-active="true"]::after {
+    transform: scaleX(1);
+  }
+
+  & .shop-row-name {
+    transition: transform 0.5s var(--ease-out-expo);
+  }
+
+  &[data-active="true"] .shop-row-name {
+    transform: translateX(0.75rem);
+  }
+
+  &:dir(rtl)[data-active="true"] .shop-row-name {
+    transform: translateX(-0.75rem);
+  }
+}
+
+@keyframes shop-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility shop-row-in {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: shop-row-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@utility shop-plates {
+  position: sticky;
+  top: calc(var(--shop-top) + 5.5rem);
+  --sign: 1;
+
+  &:dir(rtl) {
+    --sign: -1;
+  }
+}
+
+@utility shop-plates-stage {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  perspective: 1400px;
+}
+
+@utility shop-plate {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.7s var(--ease-out-expo),
+    opacity 0.5s var(--ease-out-soft);
+
+  &[data-state="on"] {
+    z-index: 2;
+    opacity: 1;
+    transform: none;
+  }
+
+  &[data-state="past"] {
+    opacity: 0;
+    transform: translateX(calc(-8% * var(--sign))) rotateY(calc(-70deg * var(--sign)));
+  }
+
+  &[data-state="next"] {
+    opacity: 0;
+    transform: translateX(calc(8% * var(--sign))) rotateY(calc(70deg * var(--sign)));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.2s linear;
+
+    &[data-state="past"],
+    &[data-state="next"] {
+      transform: none;
+    }
+  }
+}
+
+/* A matted print: ivory mat, hairline edge, no shadow. A darker veil rides on prints that are away. */
+@utility shop-plate-print {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-foreground) 28%, transparent),
+      transparent
+    );
+    opacity: 1;
+    transition: opacity 0.5s var(--ease-out-soft);
+  }
+
+  [data-state="on"] > &::after {
+    opacity: 0;
+  }
+}
+
+@utility shop-numeral {
+  position: absolute;
+  inset-inline-end: var(--nv-margin);
+  bottom: -0.1em;
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 18vw, 14rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  pointer-events: none;
+  user-select: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: par-in 1.4s var(--ease-out-expo) 0.3s both;
+  }
+}
