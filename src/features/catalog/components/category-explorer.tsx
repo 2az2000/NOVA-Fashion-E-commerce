@@ -36,11 +36,11 @@ export function CategoryExplorer({ tiles }: { tiles: CategoryTile[] }) {
       id="categories"
       tabIndex={-1}
       aria-labelledby="categories-title"
-      className="relative pt-section pb-section outline-none"
+      className="relative rhythm-categories outline-none"
     >
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-56 bg-linear-to-b from-hero-deep to-background"
+        className="absolute inset-x-0 top-0 h-44 bg-linear-to-b from-hero-deep to-background"
       />
       <div className="relative">
         <SectionHeader
