@@ -212,11 +212,11 @@
 @utility flow-stage {
   --card-w: clamp(11rem, 54vw, 15rem);
   position: relative;
-  height: calc(var(--card-w) * 1.25 + 6.5rem);
+  height: calc(var(--card-w) * 1.25 + 5.75rem);
   perspective: 70rem;
 
   @media (width >= 48rem) {
-    --card-w: clamp(14rem, 25vw, 23rem);
+    --card-w: clamp(13rem, 21vw, 19rem);
     perspective: 95rem;
   }
 }
@@ -418,7 +418,7 @@
   --matte: 0.5rem;
   --print-top: 1.25rem;
   --print-h: calc((var(--plate-w) - 2 * var(--matte)) * 1.25 + 2 * var(--matte));
-  --stage-h: calc(var(--print-h) + var(--print-top) + 8rem);
+  --stage-h: calc(var(--print-h) + var(--print-top) + 7rem);
   --disc-d: calc(var(--plate-w) * 1.4);
   position: relative;
 
@@ -427,15 +427,15 @@
   }
 
   @media (width >= 48rem) {
-    --plate-w: 22rem;
+    --plate-w: 20rem;
     --matte: 0.75rem;
-    --print-top: 1.5rem;
-    --stage-h: calc(var(--print-h) + var(--print-top) + 8.5rem);
+    --print-top: 1.25rem;
+    --stage-h: calc(var(--print-h) + var(--print-top) + 6.25rem);
     --disc-d: calc(var(--plate-w) * 1.45);
   }
 
   @media (width >= 64rem) {
-    --plate-w: clamp(15rem, 31vw, 28rem);
+    --plate-w: clamp(15rem, 25vw, 22rem);
   }
 }
 

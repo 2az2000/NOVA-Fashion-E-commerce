@@ -617,7 +617,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
       id="best-sellers"
       tabIndex={-1}
       aria-labelledby="best-sellers-title"
-      className="relative overflow-x-clip bg-foreground pt-section pb-section text-background outline-none"
+      className="relative overflow-x-clip bg-foreground rhythm-tight text-background outline-none"
     >
       <div ref={root} className="stage-scope">
         <div className="nv-grid items-start gap-y-8 lg:gap-y-0">
@@ -840,7 +840,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
           </div>
         </div>
 
-        <div className="nv-grid mt-10 lg:mt-12">
+        <div className="nv-grid mt-8 lg:mt-6">
           <div className="relative col-span-full stage-focus">
             <ul
               ref={list}
@@ -856,7 +856,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                   <>
                     <span
                       className={cn(
-                        "relative block aspect-4/5 overflow-hidden rounded-lg bg-panel transition-opacity duration-300",
+                        "relative block aspect-4/5 overflow-hidden rounded-lg bg-panel transition-opacity duration-300 lg:aspect-square",
                         current
                           ? "outline-2 outline-offset-4 outline-stage-accent"
                           : "opacity-75 group-hover/tile:opacity-100",
@@ -914,7 +914,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
               <li className="stage-tile" style={riseStyle(products.length)}>
                 <Link
                   href="/shop?sort=popularity"
-                  className="group/tile flex aspect-4/5 flex-col justify-between rounded-lg border border-background/25 p-4 text-background transition-colors duration-300 hover:border-background"
+                  className="group/tile flex aspect-4/5 flex-col justify-between rounded-lg border border-background/25 p-4 text-background transition-colors duration-300 hover:border-background lg:aspect-square"
                 >
                   <span className="type-editorial text-balance">{t("seeAll")}</span>
                   <ButtonArrow className="self-end" />

@@ -25,7 +25,7 @@ interface CarouselApi {
   step: (delta: number) => void;
 }
 
-const SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 28vw, 54vw";
+const SIZES = "(min-width: 1024px) 21vw, (min-width: 768px) 28vw, 54vw";
 /** Horizontal wheel / trackpad distance (px) per card. */
 const WHEEL_PER_CARD = 320;
 const DRAG_THRESHOLD = 8;
@@ -335,7 +335,7 @@ export function CategoryCarousel({ items }: { items: CarouselItem[] }) {
   };
 
   return (
-    <div ref={root} className="mt-10 lg:mt-14">
+    <div ref={root} className="mt-8 lg:mt-6">
       <div className="overflow-x-clip">
         <div ref={stage} className="flow-stage touch-pan-y select-none [&_img]:pointer-events-none">
           <span
@@ -382,8 +382,8 @@ export function CategoryCarousel({ items }: { items: CarouselItem[] }) {
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col items-center gap-5 px-page">
-        <nav aria-label={t("navLabel")}>
+      <div className="mt-6 flex flex-col items-center gap-3 px-page lg:mt-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+        <nav aria-label={t("navLabel")} className="lg:col-start-2">
           <ul className="flex flex-wrap justify-center gap-x-8 gap-y-1" role="list">
             {items.map((item, i) => (
               <li key={item.category}>
@@ -404,7 +404,7 @@ export function CategoryCarousel({ items }: { items: CarouselItem[] }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 lg:col-start-3 lg:row-start-1 lg:justify-self-end">
           <Button
             variant="ghost"
             size="icon"

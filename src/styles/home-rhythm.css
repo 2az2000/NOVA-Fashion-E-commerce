@@ -1,0 +1,26 @@
+/*
+ * Homepage rhythm (H3). One short scale of section padding so the page reads as a sequence of
+ * confident beats instead of identical 8rem slabs: `tight` for sections that carry their own
+ * breathing room (the stage, the carousel), `base` for editorial ones. Tokens only.
+ */
+
+@utility rhythm-tight {
+  --rh-pad: clamp(2.5rem, 3.4vw, 3rem);
+  padding-block: var(--rh-pad);
+}
+
+@utility rhythm-base {
+  --rh-pad: clamp(3rem, 5vw, 4.5rem);
+  padding-block: var(--rh-pad);
+}
+
+/* The category carousel: the section opens on the hero's backdrop and closes a little looser. */
+@utility rhythm-categories {
+  padding-top: clamp(2.5rem, 4vw, 3.5rem);
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
+}
+
+/* The Edit: a printed page; its masthead has its own air, so the section pads the end only. */
+@utility rhythm-edit {
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
+}

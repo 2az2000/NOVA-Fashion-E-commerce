@@ -12,13 +12,17 @@ import { formatEditRange } from "../lib/edit";
 import { EditMotion } from "./edit-motion";
 import { ProductCard } from "./product-card";
 
+/**
+ * Wide screens: one row, the plate in the middle four columns and the pieces on either side in
+ * two-column captions. Outer pieces sit lower than inner ones, so the row fans like an open book.
+ */
 const PLACEMENT: Record<EditPlacement, string> = {
-  "start-top": "lg:col-start-1 lg:row-start-2",
-  "start-bottom": "lg:col-start-1 lg:row-start-3",
-  "start-both": "lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:self-center",
-  "end-top": "lg:col-start-10 lg:row-start-2",
-  "end-bottom": "lg:col-start-10 lg:row-start-3",
-  "end-both": "lg:col-start-10 lg:row-span-2 lg:row-start-2 lg:self-center",
+  "start-top": "lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:mt-20",
+  "start-bottom": "lg:col-span-2 lg:col-start-3 lg:row-start-2",
+  "start-both": "lg:col-span-3 lg:col-start-2 lg:row-start-2 lg:mt-10",
+  "end-top": "lg:col-span-2 lg:col-start-9 lg:row-start-2",
+  "end-bottom": "lg:col-span-2 lg:col-start-11 lg:row-start-2 lg:mt-20",
+  "end-both": "lg:col-span-3 lg:col-start-9 lg:row-start-2 lg:mt-10",
 };
 
 const ROLE_KEY: Record<EditRole, "rolePiece" | "roleStyled" | "roleComplete"> = {
@@ -46,27 +50,33 @@ export async function TheEdit({ edit, locale }: { edit: TheEdit; locale: Locale 
       id="new-arrivals"
       tabIndex={-1}
       aria-labelledby="new-arrivals-title"
-      className="relative bg-background pb-section outline-none"
+      className="relative bg-background rhythm-edit outline-none"
     >
       <div className="nv-grid">
         <div className="col-span-full border-t border-border" />
       </div>
 
-      <EditMotion className="nv-grid mt-12 items-start gap-y-10 lg:mt-16">
-        <header className="col-span-full flex flex-col items-center gap-4 text-center md:col-span-6 md:col-start-2 lg:col-span-8 lg:col-start-3 lg:row-start-1 lg:mb-6">
-          <TechLabel as="p">{t("kicker")}</TechLabel>
-          <h2 id="new-arrivals-title" className="type-display-lg">
-            {t("title")}
-          </h2>
-          <p className="max-w-statement type-editorial text-balance">{edit.statement}</p>
-          <TechLabel as="p">{t("dateLine", { range })}</TechLabel>
+      <EditMotion className="nv-grid mt-10 items-start gap-y-8 lg:mt-10">
+        <header className="col-span-full flex flex-col items-center gap-4 text-center md:col-span-6 md:col-start-2 lg:col-span-9 lg:col-start-1 lg:row-start-1 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:text-start">
+          <div className="flex flex-col items-center gap-3 lg:shrink-0 lg:items-start">
+            <TechLabel as="p">{t("kicker")}</TechLabel>
+            <h2 id="new-arrivals-title" className="type-display-lg">
+              {t("title")}
+            </h2>
+          </div>
+          <div className="flex flex-col items-center gap-3 lg:max-w-2xl lg:items-start">
+            <p className="max-w-statement type-editorial text-balance lg:max-w-none">
+              {edit.statement}
+            </p>
+            <TechLabel as="p">{t("dateLine", { range })}</TechLabel>
+          </div>
         </header>
 
-        <figure className="col-span-full self-start md:col-span-6 md:col-start-2 lg:col-span-6 lg:col-start-4 lg:row-span-2 lg:row-start-2">
+        <figure className="col-span-full self-start md:col-span-6 md:col-start-2 lg:col-span-4 lg:col-start-5 lg:row-start-2">
           <div data-edit-plate="" className="edit-plate">
             <div
               data-edit-tilt=""
-              className="relative aspect-3/4 edit-tilt overflow-hidden rounded-2xl bg-panel"
+              className="relative aspect-4/5 edit-tilt overflow-hidden rounded-2xl bg-panel md:aspect-3/4"
             >
               <MediaImage image={edit.lead.image} sizes={PLATE_SIZES} />
               <span
@@ -87,7 +97,7 @@ export async function TheEdit({ edit, locale }: { edit: TheEdit; locale: Locale 
             <li
               key={product.id}
               style={{ "--i": index } as CSSProperties}
-              className={`col-span-2 edit-rise self-start md:col-span-4 lg:col-span-3 ${PLACEMENT[placement]} ${
+              className={`col-span-2 edit-rise self-start md:col-span-4 ${PLACEMENT[placement]} ${
                 odd && index === edit.pieces.length - 1 ? "col-start-2 md:col-start-3" : ""
               }`}
             >
@@ -99,7 +109,7 @@ export async function TheEdit({ edit, locale }: { edit: TheEdit; locale: Locale 
           ))}
         </ul>
 
-        <div className="col-span-full flex justify-center lg:col-span-6 lg:col-start-4 lg:row-start-3 lg:self-end">
+        <div className="col-span-full flex justify-center lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:justify-end lg:self-end">
           <Link href="/shop?sort=newest" className={buttonVariants({ variant: "outline" })}>
             {t("cta")} <ButtonArrow />
           </Link>
