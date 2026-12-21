@@ -760,7 +760,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
             </p>
           </div>
 
-          <div className="relative z-10 col-span-full stage-card border border-border bg-background p-7 text-foreground md:col-span-6 md:col-start-2 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:self-end">
+          <div className="relative z-10 col-span-full stage-card rounded-2xl border border-border bg-background p-7 text-foreground md:col-span-6 md:col-start-2 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:self-end">
             <div className="flex flex-col gap-4">
               <div
                 className="flex stage-line items-center justify-between gap-3"
@@ -856,7 +856,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                   <>
                     <span
                       className={cn(
-                        "relative block aspect-4/5 overflow-hidden bg-panel transition-opacity duration-300",
+                        "relative block aspect-4/5 overflow-hidden rounded-lg bg-panel transition-opacity duration-300",
                         current
                           ? "outline-2 outline-offset-4 outline-stage-accent"
                           : "opacity-75 group-hover/tile:opacity-100",
@@ -914,7 +914,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
               <li className="stage-tile" style={riseStyle(products.length)}>
                 <Link
                   href="/shop?sort=popularity"
-                  className="group/tile flex aspect-4/5 flex-col justify-between border border-background/25 p-4 text-background transition-colors duration-300 hover:border-background"
+                  className="group/tile flex aspect-4/5 flex-col justify-between rounded-lg border border-background/25 p-4 text-background transition-colors duration-300 hover:border-background"
                 >
                   <span className="type-editorial text-balance">{t("seeAll")}</span>
                   <ButtonArrow className="self-end" />
@@ -955,7 +955,7 @@ function StripScrollButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "absolute top-1/3 z-10 -translate-y-1/2 bg-background text-foreground hover:bg-surface-raised max-md:hidden",
+        "absolute top-1/3 z-10 -translate-y-1/2 rounded-full bg-background text-foreground hover:bg-surface-raised max-md:hidden",
         side === "start" ? "start-0" : "end-0",
       )}
     >

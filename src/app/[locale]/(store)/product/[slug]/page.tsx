@@ -144,7 +144,10 @@ async function ReviewList({ reviews, locale }: { reviews: Review[]; locale: Loca
       </div>
       <ul className="col-span-full grid gap-[var(--nv-gutter)] md:grid-cols-2" role="list">
         {reviews.map((review) => (
-          <li key={review.id} className="flex flex-col gap-3 border border-border bg-panel p-6">
+          <li
+            key={review.id}
+            className="flex flex-col gap-3 rounded-2xl border border-border bg-panel p-6"
+          >
             <p className="type-label text-accent">{t("rating", { rating: review.rating })}</p>
             <h3 className="type-product">{review.title}</h3>
             <p className="text-muted-foreground">{review.body}</p>

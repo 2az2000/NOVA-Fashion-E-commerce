@@ -59,7 +59,7 @@ export default async function CollectionPage({
             </dl>
           ) : null}
         </div>
-        <div className="group/frame relative col-span-full aspect-[4/5] overflow-hidden bg-panel md:col-span-4 lg:col-span-5 lg:col-start-8">
+        <div className="group/frame relative col-span-full aspect-[4/5] overflow-hidden rounded-2xl bg-panel md:col-span-4 lg:col-span-5 lg:col-start-8">
           <MediaImage
             image={collection.heroImage}
             sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"

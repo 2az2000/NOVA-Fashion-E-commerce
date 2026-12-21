@@ -56,7 +56,7 @@ export function NewsletterForm() {
           aria-describedby={`${id}-status`}
           onChange={() => status.kind !== "idle" && setStatus({ kind: "idle" })}
           className={cn(
-            "h-12 min-w-0 flex-1 border bg-transparent px-4 type-body text-foreground placeholder:text-subtle-foreground",
+            "h-12 min-w-0 flex-1 rounded-lg border bg-transparent px-4 type-body text-foreground placeholder:text-subtle-foreground",
             "transition-colors outline-none focus-visible:border-accent",
             status.kind === "error" ? "border-destructive" : "border-border-strong",
           )}

@@ -389,7 +389,7 @@ export function RailDetail({
               aria-label={t("detailsLabel")}
             >
               {chips.map((chip) => (
-                <li key={chip} className="border border-border px-2.5 py-1 type-micro">
+                <li key={chip} className="rounded-full border border-border px-3 py-1 type-micro">
                   {chip}
                 </li>
               ))}

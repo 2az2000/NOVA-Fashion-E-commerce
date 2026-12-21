@@ -126,7 +126,7 @@ function BagLine({ line }: { line: QuoteLine }) {
 
   return (
     <li className="flex gap-4 p-6">
-      <div className="relative aspect-[4/5] w-20 shrink-0 bg-panel">
+      <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-lg bg-panel">
         {line.image ? <MediaImage image={line.image} sizes="80px" /> : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">

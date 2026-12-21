@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { ShopTheLook as ShopTheLookContent } from "@/types/content";
 
 const PIN =
-  "inline-flex size-11 items-center justify-center bg-background type-label transition-colors group-hover:bg-foreground group-hover:text-background";
+  "inline-flex size-11 items-center justify-center rounded-full bg-background type-label shadow-md transition-colors group-hover:bg-lime";
 
 /**
  * Shop the look: numbered pins on one photograph, mirrored by a plain list of the same links, so
@@ -28,6 +28,7 @@ export function ShopTheLook({ look }: { look: ShopTheLookContent }) {
           <MediaImage
             image={look.image}
             sizes="(min-width: 1024px) 58vw, (min-width: 768px) 62vw, 100vw"
+            className="rounded-2xl"
           />
           {look.pins.map((pin, i) => (
             <Link

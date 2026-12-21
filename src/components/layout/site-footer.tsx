@@ -29,7 +29,7 @@ export async function SiteFooter() {
   // The signature line is the tagline in the *other* language (a bilingual brand mark).
   const signatureLocale = locale === "fa" ? "en" : "fa";
   return (
-    <footer className="relative overflow-clip border-t border-border bg-background pt-16">
+    <footer className="relative overflow-clip rounded-t-2xl bg-panel pt-16">
       <div className="nv-grid gap-y-12">
         <nav aria-label={t("shop")} className="col-span-2 lg:col-span-3">
           <TechLabel as="p" className="mb-3">
@@ -105,7 +105,7 @@ export async function SiteFooter() {
       <p
         aria-hidden="true"
         dir="ltr"
-        className="mt-16 text-center font-display text-[24vw] leading-[0.8] tracking-[-0.02em] text-foreground select-none"
+        className="mt-16 text-center font-display text-[24vw] leading-[0.8] font-extrabold tracking-[-0.02em] text-foreground select-none"
       >
         NØVA
       </p>

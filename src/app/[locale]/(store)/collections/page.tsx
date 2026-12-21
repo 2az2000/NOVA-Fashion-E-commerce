@@ -141,7 +141,7 @@ export default async function CollectionsPage({ params }: PageProps<"/[locale]/c
                     aria-hidden="true"
                     className="absolute inset-0 z-10"
                   />
-                  <div className="relative aspect-square overflow-hidden bg-panel lg:aspect-[5/4]">
+                  <div className="relative aspect-square overflow-hidden rounded-2xl bg-panel lg:aspect-[5/4]">
                     <span className="coll-curtain" aria-hidden="true" />
                     <div className="absolute inset-0 coll-settle">
                       <div className="coll-drift">
@@ -162,7 +162,7 @@ export default async function CollectionsPage({ params }: PageProps<"/[locale]/c
                     )}
                     aria-hidden="true"
                   >
-                    <div className="relative aspect-[4/5] overflow-hidden border-6 border-background bg-panel">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl border-6 border-background bg-panel">
                       <MediaImage
                         image={collection.detailImage}
                         sizes="(min-width: 1024px) 12vw, 14vw"

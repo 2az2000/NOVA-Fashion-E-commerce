@@ -63,42 +63,42 @@
 
 @utility type-display-2xl {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 750;
   font-size: clamp(3.5rem, 9vw, 9rem);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
 }
 
 @utility type-display-xl {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 740;
   font-size: clamp(2.75rem, 6vw, 6rem);
-  line-height: 1;
-  letter-spacing: -0.015em;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 }
 
 @utility type-display-lg {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(2rem, 3.6vw, 3.5rem);
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 
 @utility type-heading {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 650;
   font-size: clamp(1.5rem, 2.1vw, 2.125rem);
-  line-height: 1.15;
-  letter-spacing: -0.005em;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
 @utility type-editorial {
   font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(1.25rem, 1.7vw, 1.625rem);
-  line-height: 1.35;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
 }
 
 @utility type-body-lg {
@@ -117,27 +117,28 @@
 
 @utility type-label {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 650;
   font-size: 0.75rem;
   line-height: 1.25;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
 @utility type-micro {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 650;
   font-size: 0.6875rem;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
 @utility type-product {
-  font-family: var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   font-size: 1rem;
   line-height: 1.3;
 }
@@ -369,11 +370,9 @@
 /* Hero wordmark: letters spread edge to edge, centred on --hero-y. */
 @utility hero-wordmark {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 800;
   font-size: var(--hero-wm);
   line-height: 0.8;
-  /* Holds the hairlines of the Didone at display size; matched in the WebGL layer. */
-  -webkit-text-stroke: 0.013em currentColor;
   top: var(--hero-y);
   translate: 0 -50%;
 }
@@ -535,8 +534,8 @@
     color: color-mix(in srgb, var(--color-hero) 10%, transparent);
     -webkit-text-stroke: 0;
     font-style: normal;
-    font-family: var(--font-persian-display), var(--font-persian);
-    font-weight: 700;
+    font-family: var(--font-persian);
+    font-weight: 800;
   }
 
   &:where([data-phase="out"] *) {
@@ -912,13 +911,14 @@
 }
 
 :where(.type-display-2xl, .type-display-xl, .type-display-lg, .type-heading):lang(fa) {
-  font-family: var(--font-persian-display), var(--font-persian);
-  font-weight: 600;
-  line-height: 1.45;
+  font-family: var(--font-persian);
+  font-weight: 800;
+  line-height: 1.4;
 }
 
 :where(.type-editorial):lang(fa) {
-  font-family: var(--font-persian-display), var(--font-persian);
+  font-family: var(--font-persian);
+  font-weight: 500;
   font-style: normal;
 }
 
@@ -1399,6 +1399,7 @@
   inset: 0;
   padding: 0.5rem;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   background-color: var(--color-surface);
   backface-visibility: hidden;
   transform: rotateY(calc(var(--k, 0) * 120deg * var(--sign))) translateZ(var(--apo));
@@ -1723,6 +1724,7 @@
 @utility parallax-frame {
   position: absolute;
   overflow: hidden;
+  border-radius: var(--radius-xl);
   background-color: var(--color-panel);
 
   @media (prefers-reduced-motion: no-preference) {

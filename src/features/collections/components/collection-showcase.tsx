@@ -28,7 +28,7 @@ export function CollectionShowcase({
         <Link
           href={href}
           aria-label={t("cta", { collection: collection.name })}
-          className="group relative col-span-full block aspect-[3/4] overflow-hidden bg-panel md:col-span-4 lg:col-span-6"
+          className="group relative col-span-full block aspect-[3/4] overflow-hidden rounded-2xl bg-panel md:col-span-4 lg:col-span-6"
         >
           <MediaImage
             image={collection.heroImage}

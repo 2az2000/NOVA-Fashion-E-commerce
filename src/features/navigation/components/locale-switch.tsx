@@ -40,7 +40,10 @@ export function LocaleSwitch({
       locale={target}
       hrefLang={target}
       onClick={onClick}
-      className={cn("inline-flex h-11 items-center gap-2 type-label hover:text-accent", className)}
+      className={cn(
+        "inline-flex h-11 items-center gap-2 rounded-full type-label transition-colors hover:bg-lime",
+        className,
+      )}
     >
       <span className="sr-only">{t("label")}: </span>
       <span lang={target} dir={locales[target].dir}>

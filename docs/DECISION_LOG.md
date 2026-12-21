@@ -482,3 +482,21 @@ add a new one that supersedes it.
 - **Not done:** the add-to-bag flying dot (the bag sheet already confirms), a third sticker (the badge rule
   still allows two), the product-page rails and the homepage stages keep their own cards.
 - **Date:** 2026-12-21
+
+### D-045 — The "bold contemporary" design system is the whole project's
+- **Why:** the owner liked the card of D-044 and asked for the same system everywhere.
+- **What:** tokens first, so everything follows. Colours: chalk and ink chassis (`#F4F1EA`, `#14120E`),
+  brass and oxblood replaced by a flame accent (`#C2330B` for text, `#FF4A1C` for fills and the focus
+  ring), lime and amber; the Turntable Stage's accent is lime. Fonts: Bricolage Grotesque (display, names,
+  prices, the wordmark) and Instrument Sans (body, labels); Vazirmatn for all Persian text. Bodoni Moda,
+  Jost and Noto Naskh Arabic are removed (fewer font downloads). Radius tokens (8 to 30px) replace the
+  square-corner rule; `--radius` is 0.75rem. The type scale gets heavy weights, tight tracking and gentler
+  label tracking; editorial lines are no longer italic. Primitives: rounded buttons whose hover wipe is
+  lime, pill badges (new lime, sale flame, low stock amber, sold out ink), rounded inputs and dialogs,
+  pill filter chips whose selected state is ink, rounded photograph frames, a rounded panel footer.
+- **Kept:** the layouts, the hero (its wordmark is now a heavy grotesque; the WebGL stroke that matched
+  the Didone's hairlines was removed), the category carousel, the Turntable Stage, the clothes rail, The
+  Edit, all behaviour.
+- **Not done:** the hero's own colours, the studio backdrops and the dark Turntable band keep their
+  palette; the product-page plate and rail frames keep their editorial shapes beyond rounded corners.
+- **Date:** 2026-12-21

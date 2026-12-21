@@ -73,7 +73,7 @@ Status legend: **owned** (produced in-repo) · **licensed** · **pending** (plan
 | Product photographs (crops) | `public/assets/images/products/*` | Pexels; the photo id for each file is in `scripts/import-photos.mjs` and on the image record (`attribution`) | Various Pexels photographers | Pexels License | Yes | Yes | **licensed (sample)** |
 | Hero figure | `public/assets/images/hero/hero-figure.webp` | Pexels 7760027, backdrop removed and skirt extended by script | Pexels photographer | Pexels License | Yes | Yes | **licensed (sample)** |
 | Lookbook and editorial photographs | `public/assets/images/{lookbook,editorial}/*` | Pexels (ids in the script) | Various | Pexels License | Yes | Yes | **licensed (sample)** |
-| Fonts: Bodoni Moda, Jost, Vazirmatn, Noto Naskh Arabic | `next/font/google` (self-hosted at build) | Google Fonts | Various | SIL OFL 1.1 | Yes | Yes | licensed |
+| Fonts: Bricolage Grotesque, Instrument Sans, Vazirmatn | `next/font/google` (self-hosted at build) | Google Fonts | Various | SIL OFL 1.1 | Yes | Yes | licensed |
 | Real NØVA product photography | — | Commission | — | — | — | — | **pending** |
 | Rail cut-outs | `public/assets/images/rail/*_front.webp` | Cut from that product's own Pexels photograph by `scripts/make-rail-cutouts.mjs` | Various Pexels photographers | Pexels License | Yes | Yes | **licensed (sample)** |
 

@@ -1,9 +1,9 @@
 # NØVA Design System
 
-The concept behind every rule here: **a quiet atelier with a shop floor.** Warm paper, ink, real
-photographs and one classical typeface doing most of the work. It should read as a fashion store
-first. The new ideas are in how the classic parts combine: the wordmark set behind the figure,
-photographs you can shop by number. Inventory and token mapping: `docs/DESIGN_SYSTEM.md`.
+The concept behind every rule here (D-045): **bold contemporary.** A neutral chalk-and-ink chassis, real
+photographs that carry all the colour, one heavy grotesque for names and headings, soft generous corners
+and three loud accents used sparingly. It should read as a fashion store first. The ideas that stay:
+the wordmark set behind the figure, photographs you can shop by number. Inventory and token mapping: `docs/DESIGN_SYSTEM.md`.
 
 Source of truth for values: `src/styles/tokens.css`. Change values there and here together.
 
@@ -13,40 +13,41 @@ Source of truth for values: `src/styles/tokens.css`. Change values there and her
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--nv-ivory` | `#F6F2EA` | Page background |
-| `--nv-ivory-2` | `#EFE9DD` | Alternate sections |
-| `--nv-linen` | `#E8E1D3` | Image wells, form fields, panels |
-| `--nv-paper` | `#FFFDF8` | Dialogs, sheets |
-| `--nv-sand` | `#E0D8C8` | Hover fill |
+| `--nv-ivory` | `#F4F1EA` | Page background (chalk) |
+| `--nv-ivory-2` | `#ECE8DE` | Alternate sections |
+| `--nv-linen` | `#E6E1D5` | Image wells, form fields, panels |
+| `--nv-paper` | `#FFFDF9` | Dialogs, sheets |
+| `--nv-sand` | `#DDD7C9` | Hover fill |
 | `--nv-backdrop` | `#D6CCBA` | Hero studio backdrop |
-| `--nv-ink` | `#1E1A15` | Primary text, primary button |
-| `--nv-ink-2` | `#665D50` | Secondary text |
+| `--nv-ink` | `#14120E` | Primary text, primary button |
+| `--nv-ink-2` | `#5D574C` | Secondary text |
 | `--nv-ink-3` | `#8F8676` | Decorative text only |
-| `--nv-brass` | `#7F5F31` | The one accent: focus, selected state, hover on links |
-| `--nv-oxblood` | `#6E2A26` | Reserved secondary |
+| `--nv-accent` | `#C2330B` | Accent for text and selected marks (a flame dark enough for 4.5:1 on chalk) |
+| `--nv-flame` | `#FF4A1C` | Sale, saved heart, focus ring (fills, never body text) |
+| `--nv-lime` | `#D4FF3B` | New, hover fill of the primary button, success, accents on dark |
+| `--nv-amber` | `#FFB81F` | Low stock |
 | `--nv-danger` | `#A3302A` | Errors |
 
 ### Semantic tokens (use these, exposed as Tailwind colours)
 
 `background` / `background-alt` · `panel` · `surface` / `surface-raised` · `hero` · `foreground` ·
 `muted-foreground` · `subtle-foreground` · `border` / `border-strong` · `accent` · `stage-accent` ·
-`destructive`. `stage-accent` (brass mixed 55% with ivory, a lit brass) exists only for the dark
-Turntable Stage band, where plain `accent` reaches ~3:1 on ink; nothing else uses it.
+`destructive`. `stage-accent` (lime) exists only for the dark Turntable Stage band, where plain `accent` is too
+dark on ink. `lime`, `flame` and `amber` are also Tailwind colours for badges and hovers.
 
-Colour comes from the photographs. The accent stays small: a focus ring, a selected outline, a link
-on hover. It is never a section background.
+Colour comes from the photographs, and from the tint each product card takes from the colour on show.
+The accents stay small: stickers, a hover fill, a saved heart. They are never a section background.
 
 ## 2. Typography
 
 | Family | Variable | Use |
 | --- | --- | --- |
-| Bodoni Moda | `--font-display` | Wordmark, display, section headings, editorial italics |
-| Jost | `--font-sans` | Body, product names, labels, navigation, prices |
-| Vazirmatn | `--font-persian` | All Persian body and label text |
-| Noto Naskh Arabic | `--font-persian-display` | Persian headings and editorial lines |
+| Bricolage Grotesque | `--font-display` | Wordmark, display, headings, product names, prices, editorial lines (weights 600 to 800, tight tracking) |
+| Instrument Sans | `--font-sans` | Body, labels, navigation |
+| Vazirmatn | `--font-persian` | All Persian text, headings included (heavier weights, no tracking, no capitals) |
 
 Scale classes live in `src/styles/base.css`: `type-display-2xl`, `-xl`, `-lg`, `type-heading`,
-`type-editorial` (serif italic), `type-body-lg`, `type-body`, `type-product`, `type-label`,
+`type-editorial` (display face, medium weight), `type-body-lg`, `type-body`, `type-product`, `type-label`,
 `type-micro`. Headings use sentence case. Only `type-label` and `type-micro` are uppercase and
 tracked. Copy lines stay within `max-w-copy`.
 
@@ -58,8 +59,10 @@ navigation). `.nv-grid` is 4 / 8 / 12 columns. Breakpoints: `xs` 380 · `sm` 640
 
 ## 4. Surfaces
 
-Square corners (tailored, not moulded). No drop shadows and no glass. Depth comes from a change of
-paper tone and 1px hairlines.
+Soft and generous: radii 8, 12, 16, 22 and 30px (`rounded-sm` to `rounded-2xl`), pills and circles for
+chips, badges and round controls, photographs inside rounded frames. The product card is the one
+surface with real depth (tone-tinted shadow, 3D tilt, a glass size tray); elsewhere depth comes from a
+change of paper tone and 1px hairlines.
 
 ## 5. Signature ideas
 
@@ -113,12 +116,11 @@ plinth seen in perspective, with a faint mirrored reflection of the same photogr
 the product's own photographs are the faces of a real 3D object (1 photo = a print, 2 = a slab,
 3 = a triangular prism); turning it shows the next real photograph, and each colour is a face you
 can turn to. Around it: the header (kicker, title, line, a permanent "Sample ranking" note and the
-"See all" link) in columns 1-3, a huge Bodoni ghost word of the category behind the print, an
+"See all" link) in columns 1-3, a huge outlined ghost word of the category behind the print, an
 ivory label card (category, name, price, swatches, one quick-add action, wishlist, "Open product")
 in columns 9-12 overlapping the stage by one column, and a flat strip of the products plus a
 "See all" tile below. The order is the mock popularity score, an invented order, never sales: no
-numbers, ranks, "#1" or urgency anywhere. Ivory matte and card, brass hairlines, square corners,
-no shadows. The server markup is the complete no-JS state; the strip, turn buttons, swatches,
+numbers, ranks, "#1" or urgency anywhere. Chalk matte and card, lime accents, rounded corners. The server markup is the complete no-JS state; the strip, turn buttons, swatches,
 quick add and wishlist come alive after hydration. Tablet: label card below the stage; phone: one
 column, a snap strip. Fewer than two qualifying best sellers falls back to the plain rail. RTL
 mirrors layout and every rotation. Motion: `MOTION.md`.
@@ -158,7 +160,7 @@ pages (`lang="en"`); everything else mirrors in RTL, including the turn directio
 markup carries every chapter and the buy panel. Motion: `MOTION.md`.
 
 **The Index** (withdrawn, D-038; `/shop` is the sidebar and grid again): the catalogue set as a typographic list instead of a wall of
-cards. A slim masthead (kicker, Bodoni "Shop", a one-line brief) with the size of the catalogue as a
+cards. A slim masthead (kicker, "Shop" in the display face, a one-line brief) with the size of the catalogue as a
 ghost numeral; a sticky bar of category links (filters inside the shop, current one underlined),
 the count, Sort and one Filters button that opens the facets in a side drawer (only size, colour and
 the sections in use start open). Below, one line per product: code, name at heading scale, category,

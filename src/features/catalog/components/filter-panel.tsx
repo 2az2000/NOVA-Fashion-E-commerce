@@ -86,8 +86,10 @@ export async function FilterPanel({
                 const active = query.sizes.includes(facet.value);
                 const inert = facet.count === 0 && !active;
                 const className = cn(
-                  "inline-flex h-11 min-w-11 items-center justify-center border px-2 type-label transition-colors",
-                  active ? "border-accent text-foreground" : "border-border-strong",
+                  "inline-flex h-11 min-w-11 items-center justify-center rounded-lg border-2 px-2 type-label transition-colors",
+                  active
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border-strong",
                   inert ? "text-subtle-foreground line-through" : "hover:border-foreground",
                 );
                 return (
@@ -228,14 +230,18 @@ function FacetOption({
       <span
         aria-hidden="true"
         className={cn(
-          "inline-flex size-4 shrink-0 items-center justify-center border",
+          "inline-flex size-4 shrink-0 items-center justify-center rounded-sm border",
           active ? "border-foreground" : "border-border-strong",
         )}
       >
-        {active ? <span className="size-2 bg-foreground" /> : null}
+        {active ? <span className="size-2 rounded-[0.125rem] bg-foreground" /> : null}
       </span>
       {swatch ? (
-        <span aria-hidden="true" className="size-3 shrink-0" style={{ backgroundColor: swatch }} />
+        <span
+          aria-hidden="true"
+          className="size-3 shrink-0 rounded-full"
+          style={{ backgroundColor: swatch }}
+        />
       ) : null}
       <span className="min-w-0 flex-1 type-label">{children}</span>
       {count ? <span className="type-micro text-subtle-foreground">{count}</span> : null}

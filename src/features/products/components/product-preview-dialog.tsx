@@ -88,7 +88,7 @@ function PreviewBody({ product, initialColor }: { product: Product; initialColor
 
   return (
     <div className="grid md:grid-cols-2">
-      <div className="group/frame relative aspect-[4/5] bg-panel md:aspect-auto md:min-h-[36rem]">
+      <div className="group/frame relative aspect-[4/5] overflow-hidden rounded-xl bg-panel md:aspect-auto md:min-h-[36rem]">
         {image ? (
           <MediaImage image={image} sizes="(min-width: 768px) 512px, 100vw" quality={90} />
         ) : null}
@@ -105,9 +105,9 @@ function PreviewBody({ product, initialColor }: { product: Product; initialColor
                 aria-pressed={i === imageIndex}
                 onClick={() => setImageIndex(i)}
                 className={cn(
-                  "h-9 border bg-background/60 px-3 type-label transition-colors",
+                  "h-9 rounded-full border bg-background/60 px-4 type-label transition-colors",
                   i === imageIndex
-                    ? "border-accent text-foreground"
+                    ? "border-foreground bg-foreground text-background"
                     : "border-border-strong text-muted-foreground hover:text-foreground",
                 )}
               >

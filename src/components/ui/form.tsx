@@ -7,13 +7,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Form controls (DESIGN.md §9): 48px, `panel` background, 1px `border-strong`, focus = accent
- * border + ring, label above, error below linked by `aria-describedby`. Square checks/radios.
+ * Form controls (DESIGN.md §9, D-045): 48px, rounded, `panel` background, 1px `border-strong`, focus =
+ * accent border + ring, label above, error below linked by `aria-describedby`. Rounded checks, round radios.
  * No floating labels. Error/hint text arrives already translated (schemas emit message keys).
  */
 
 const controlBase = [
-  "w-full min-w-0 border bg-panel px-4 type-body text-foreground",
+  "w-full min-w-0 rounded-lg border bg-panel px-4 type-body text-foreground",
   "placeholder:text-subtle-foreground transition-colors outline-none",
   "focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-ring",
   "disabled:cursor-not-allowed disabled:opacity-50",
@@ -137,7 +137,7 @@ function Checkbox({
         id={props.id ?? id}
         data-slot="checkbox"
         className={cn(
-          "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center border border-border-strong bg-panel",
+          "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-panel",
           "outline-none focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-ring",
           "data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background",
           "disabled:opacity-50",
@@ -171,7 +171,7 @@ function RadioCardGroup({
   );
 }
 
-/** Selectable card (shipping method, saved address): square indicator + free-form content. */
+/** Selectable card (shipping method, saved address): round indicator + free-form content. */
 function RadioCard({
   className,
   children,
@@ -181,7 +181,7 @@ function RadioCard({
     <RadioGroupPrimitive.Item
       data-slot="radio-card"
       className={cn(
-        "group/radio flex w-full items-start gap-4 border border-border-strong bg-panel p-4 text-start",
+        "group/radio flex w-full items-start gap-4 rounded-xl border border-border-strong bg-panel p-4 text-start",
         "transition-colors outline-none hover:border-foreground",
         "focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-ring",
         "data-[state=checked]:border-foreground data-[state=checked]:bg-surface",
@@ -192,9 +192,9 @@ function RadioCard({
     >
       <span
         aria-hidden="true"
-        className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center border border-border-strong group-data-[state=checked]/radio:border-foreground"
+        className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-border-strong group-data-[state=checked]/radio:border-foreground"
       >
-        <RadioGroupPrimitive.Indicator className="size-2 bg-foreground" />
+        <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-foreground" />
       </span>
       <span className="min-w-0 flex-1">{children}</span>
     </RadioGroupPrimitive.Item>

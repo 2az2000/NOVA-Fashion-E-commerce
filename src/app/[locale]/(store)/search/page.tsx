@@ -73,7 +73,7 @@ async function SearchBody({
               <li key={item.category}>
                 <Link
                   href={item.href}
-                  className="inline-flex h-11 items-center border border-border-strong px-4 type-label transition-colors hover:border-foreground"
+                  className="inline-flex h-11 items-center rounded-full border border-border-strong px-4 type-label transition-colors hover:border-foreground"
                 >
                   {tCategory(item.category)}
                 </Link>

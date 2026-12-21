@@ -30,7 +30,7 @@ export function SortSelect({
             const option = options.find((candidate) => candidate.value === event.target.value);
             if (option) router.push(option.href, { scroll: false });
           }}
-          className="h-10 appearance-none border border-border-strong bg-panel ps-3 pe-9 type-label text-foreground outline-none focus-visible:border-accent"
+          className="h-10 appearance-none rounded-full border border-border-strong bg-panel ps-4 pe-9 type-label text-foreground outline-none focus-visible:border-accent"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>

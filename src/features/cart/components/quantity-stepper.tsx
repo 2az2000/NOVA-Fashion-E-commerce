@@ -23,10 +23,12 @@ export function QuantityStepper({
   const t = useTranslations("Bag");
   const format = useFormatter();
   return (
-    <div className={cn("inline-flex items-center border border-border-strong", className)}>
+    <div
+      className={cn("inline-flex items-center rounded-full border border-border-strong", className)}
+    >
       <button
         type="button"
-        className="inline-flex size-9 items-center justify-center hover:bg-surface-raised disabled:opacity-40"
+        className="inline-flex size-9 items-center justify-center rounded-full hover:bg-surface-raised disabled:opacity-40"
         aria-label={t("decrease", { name: label })}
         disabled={value <= 1}
         onClick={() => onChange(value - 1)}
@@ -38,7 +40,7 @@ export function QuantityStepper({
       </output>
       <button
         type="button"
-        className="inline-flex size-9 items-center justify-center hover:bg-surface-raised disabled:opacity-40"
+        className="inline-flex size-9 items-center justify-center rounded-full hover:bg-surface-raised disabled:opacity-40"
         aria-label={t("increase", { name: label })}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}

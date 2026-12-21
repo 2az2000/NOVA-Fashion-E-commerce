@@ -41,7 +41,7 @@ function SheetContent({
           "fixed inset-y-0 z-50 flex flex-col bg-surface text-foreground duration-300 outline-none",
           "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
           side === "end" &&
-            "end-0 w-full border-s border-border sm:max-w-md data-open:slide-in-from-right-8 rtl:data-open:slide-in-from-left-8 data-closed:slide-out-to-right-8 rtl:data-closed:slide-out-to-left-8",
+            "end-0 w-full rounded-s-2xl border-s border-border sm:max-w-md data-open:slide-in-from-right-8 rtl:data-open:slide-in-from-left-8 data-closed:slide-out-to-right-8 rtl:data-closed:slide-out-to-left-8",
           side === "full" &&
             "inset-x-0 bg-background data-open:slide-in-from-top-4 data-closed:slide-out-to-top-4",
           className,
@@ -51,7 +51,7 @@ function SheetContent({
       >
         {children}
         <SheetPrimitive.Close
-          className="absolute end-[calc(var(--nv-margin)-0.75rem)] top-2.5 inline-flex size-11 items-center justify-center text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
+          className="absolute end-[calc(var(--nv-margin)-0.75rem)] top-2.5 inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
           aria-label={closeLabel}
         >
           <XIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />

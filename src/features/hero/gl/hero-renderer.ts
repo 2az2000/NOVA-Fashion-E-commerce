@@ -14,7 +14,6 @@ interface Program {
 }
 
 const MAX_DPR = 1.75;
-const WORDMARK_STROKE = 0.013;
 
 function compile(gl: WebGL2RenderingContext, vs: string, fs: string): Program {
   const program = gl.createProgram();
@@ -121,11 +120,6 @@ function paintWordmark(letters: HTMLElement[], section: DOMRect, dpr: number): H
     const descent = metrics.fontBoundingBoxDescent;
     const baseline = box.top - section.top + (box.height - (ascent + descent)) / 2 + ascent;
     const x = box.left - section.left;
-    // Same weight as the DOM layer's text stroke (hero-wordmark), so the hand-over does not jump.
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = Number.parseFloat(style.fontSize) * WORDMARK_STROKE;
-    ctx.lineJoin = "round";
-    ctx.strokeText(glyph, x, baseline);
     ctx.fillText(glyph, x, baseline);
   }
   return canvas;

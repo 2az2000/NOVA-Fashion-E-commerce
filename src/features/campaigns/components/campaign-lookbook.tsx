@@ -40,7 +40,7 @@ export function CampaignLookbook({ campaign, limit }: { campaign: Campaign; limi
             )}
           >
             <figure className="flex flex-col gap-3">
-              <div className="relative aspect-[3/4] overflow-hidden bg-panel">
+              <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-panel">
                 <MediaImage
                   image={look.media}
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"

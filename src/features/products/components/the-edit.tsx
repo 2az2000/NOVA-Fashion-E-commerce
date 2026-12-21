@@ -66,7 +66,7 @@ export async function TheEdit({ edit, locale }: { edit: TheEdit; locale: Locale 
           <div data-edit-plate="" className="edit-plate">
             <div
               data-edit-tilt=""
-              className="relative aspect-3/4 edit-tilt overflow-hidden bg-panel"
+              className="relative aspect-3/4 edit-tilt overflow-hidden rounded-2xl bg-panel"
             >
               <MediaImage image={edit.lead.image} sizes={PLATE_SIZES} />
               <span

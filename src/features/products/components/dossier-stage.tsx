@@ -65,7 +65,7 @@ export function DossierStage({
                 style={{ "--k": k } as React.CSSProperties}
                 aria-hidden={face.crop ? true : undefined}
               >
-                <div className="relative size-full overflow-hidden bg-panel">
+                <div className="relative size-full overflow-hidden rounded-md bg-panel">
                   <div className="absolute inset-0" style={cropStyle(face.crop)}>
                     <MediaImage
                       image={face.image}

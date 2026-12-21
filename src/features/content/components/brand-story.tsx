@@ -18,7 +18,7 @@ export function BrandStory({ story }: { story: BrandStoryContent }) {
       className="relative py-section outline-none"
     >
       <div className="nv-grid gap-y-10">
-        <div className="relative col-span-full aspect-[16/9] overflow-hidden bg-panel">
+        <div className="relative col-span-full aspect-[16/9] overflow-hidden rounded-2xl bg-panel">
           <MediaImage image={story.image} sizes="100vw" />
         </div>
         <div className="col-span-full flex flex-col items-start gap-5 md:col-span-4 lg:col-span-5">

@@ -51,13 +51,17 @@ export function VariantPicker({
                 />
                 <span
                   className={cn(
-                    "inline-flex h-11 items-center gap-2 border border-border-strong px-3 type-label transition-colors",
-                    "group-hover/opt:border-foreground peer-checked:border-accent",
+                    "inline-flex h-11 items-center gap-2 rounded-full border-2 border-border-strong px-4 type-label transition-colors",
+                    "group-hover/opt:border-foreground peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background",
                     "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
                     !available && "text-muted-foreground line-through",
                   )}
                 >
-                  <span aria-hidden="true" className="size-3" style={{ backgroundColor: c.hex }} />
+                  <span
+                    aria-hidden="true"
+                    className="size-4 rounded-full ring-1 ring-foreground/20"
+                    style={{ backgroundColor: c.hex }}
+                  />
                   {c.name}
                   {!available ? <span className="sr-only"> — {t("soldOut")}</span> : null}
                 </span>
@@ -93,8 +97,8 @@ export function VariantPicker({
                 <span
                   dir="ltr"
                   className={cn(
-                    "inline-flex h-11 min-w-11 items-center justify-center border border-border-strong px-2 type-label transition-colors",
-                    "peer-checked:border-accent peer-checked:text-foreground hover:border-foreground",
+                    "inline-flex h-11 min-w-11 items-center justify-center rounded-lg border-2 border-border-strong px-2 type-label transition-colors",
+                    "peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background hover:border-foreground",
                     "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent",
                     option.available ? "text-foreground" : "text-subtle-foreground line-through",
                   )}

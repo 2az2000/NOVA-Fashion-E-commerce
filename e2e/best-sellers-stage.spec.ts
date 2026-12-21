@@ -95,8 +95,8 @@ test.describe("The Turntable Stage", () => {
         viewport: document.documentElement.clientWidth,
       };
     });
-    expect(styles.background).toBe("rgb(30, 26, 21)");
-    expect(styles.color).toBe("rgb(246, 242, 234)");
+    expect(styles.background).toBe("rgb(20, 18, 14)");
+    expect(styles.color).toBe("rgb(244, 241, 234)");
     expect(styles.width).toBe(styles.viewport);
   });
 

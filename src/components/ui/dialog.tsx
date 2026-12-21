@@ -51,7 +51,7 @@ function DialogContent({
         className={cn(
           "fixed start-1/2 top-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2",
           "max-h-[calc(100svh-2rem)] overflow-y-auto overscroll-contain",
-          "border border-border bg-surface text-foreground duration-200 outline-none",
+          "rounded-2xl border border-border bg-surface text-foreground duration-200 outline-none",
           "data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-2",
           "data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-2",
           className,
@@ -61,7 +61,7 @@ function DialogContent({
       >
         {children}
         <DialogPrimitive.Close
-          className="absolute end-2 top-2 z-10 inline-flex size-11 items-center justify-center text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
+          className="absolute end-2 top-2 z-10 inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
           aria-label={closeLabel}
         >
           <XIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />

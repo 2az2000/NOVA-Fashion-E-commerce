@@ -4,19 +4,18 @@
  */
 
 :root {
-  /* Raw palette: warm paper, ink and one aged-brass accent */
-  --nv-ivory: #f6f2ea;
-  --nv-ivory-2: #efe9dd;
-  --nv-linen: #e8e1d3;
-  --nv-paper: #fffdf8;
-  --nv-sand: #e0d8c8;
+  /* Raw palette (D-045): a neutral chalk-and-ink chassis; flame orange for emphasis, lime for hover and success */
+  --nv-ivory: #f4f1ea;
+  --nv-ivory-2: #ece8de;
+  --nv-linen: #e6e1d5;
+  --nv-paper: #fffdf9;
+  --nv-sand: #ddd7c9;
   --nv-backdrop-light: #e0d7c6;
   --nv-backdrop: #c4b9a5;
   --nv-backdrop-deep: #978c79;
-  --nv-brass: #7f5f31;
-  --nv-oxblood: #6e2a26;
-  --nv-ink: #1e1a15;
-  --nv-ink-2: #665d50;
+  --nv-accent: #c2330b;
+  --nv-ink: #14120e;
+  --nv-ink-2: #5d574c;
   --nv-ink-3: #8f8676;
   --nv-danger: #a3302a;
   /* Product card palette (D-044): a neutral chassis and three loud accents used sparingly. */
@@ -27,8 +26,8 @@
   --nv-flame: #ff4a1c;
   --nv-amber: #ffb81f;
 
-  --nv-line: rgb(30 26 21 / 0.12);
-  --nv-line-strong: rgb(30 26 21 / 0.3);
+  --nv-line: rgb(20 18 14 / 0.12);
+  --nv-line-strong: rgb(20 18 14 / 0.3);
 
   /* Layout */
   --nv-margin: clamp(1rem, 3vw, 3rem);
@@ -37,7 +36,7 @@
   --nv-header-h: 6.25rem;
   --nv-content-max: 115rem;
 
-  /* shadcn/ui variable contract (mapped to NØVA semantics, radius 0) */
+  /* shadcn/ui variable contract (mapped to NØVA semantics) */
   --background: var(--nv-ivory);
   --foreground: var(--nv-ink);
   --popover: var(--nv-paper);
@@ -46,8 +45,8 @@
   --muted-foreground: var(--nv-ink-2);
   --border: var(--nv-line);
   --input: var(--nv-line-strong);
-  --ring: var(--nv-brass);
-  --radius: 0px;
+  --ring: var(--nv-flame);
+  --radius: 0.75rem;
 
   color-scheme: light;
 }
@@ -70,13 +69,16 @@
   --color-subtle-foreground: var(--nv-ink-3);
   --color-border: var(--nv-line);
   --color-border-strong: var(--nv-line-strong);
-  --color-accent: var(--nv-brass);
-  --color-signal: var(--nv-oxblood);
+  --color-accent: var(--nv-accent);
+  --color-signal: var(--nv-flame);
+  --color-lime: var(--nv-lime);
+  --color-flame: var(--nv-flame);
+  --color-amber: var(--nv-amber);
   --color-metal: var(--nv-ink-2);
   --color-destructive: var(--nv-danger);
-  --color-ring: var(--nv-brass);
-  /* A lit brass for dark grounds (the Turntable Stage); plain accent is only ~3:1 on ink. */
-  --color-stage-accent: color-mix(in srgb, var(--nv-brass) 55%, var(--nv-ivory));
+  --color-ring: var(--nv-flame);
+  /* Lime for dark grounds (the Turntable Stage); plain accent is too dark on ink. */
+  --color-stage-accent: var(--nv-lime);
   /* shadcn names used by restyled primitives */
   --color-popover: var(--nv-paper);
   --color-popover-foreground: var(--nv-ink);
@@ -84,8 +86,8 @@
 
   /* Typography — font variables are injected by next/font (src/styles/fonts.ts) */
   /* Vazirmatn is a per-glyph fallback: Persian characters render in it even inside Latin styles. */
-  --font-display: var(--font-bodoni), var(--font-persian-display), "Times New Roman", serif;
-  --font-sans: var(--font-jost), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-vazirmatn), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-instrument), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-sans);
   --font-persian: var(--font-vazirmatn), "Tahoma", sans-serif;
   --font-heading: var(--font-display);
@@ -94,9 +96,14 @@
   --breakpoint-xs: 23.75rem;
   --breakpoint-3xl: 120rem;
 
-  /* Radius: clean, tailored edges */
+  /* Radius (D-045): soft, generous; pills and circles use rounded-full */
   --radius-*: initial;
   --radius-none: 0px;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
+  --radius-2xl: 1.875rem;
 
   /* Motion: CSS only (MOTION.md) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

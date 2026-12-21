@@ -2,7 +2,7 @@
 
 NØVA is a premium unisex fashion brand. This repo is its storefront prototype: a real-feeling bilingual (English LTR / Persian RTL) store —
 catalog, product pages, cart, wishlist, checkout and account simulation — built on real photography
-and a classic, warm design. **It must look and work like a real fashion store.**
+and a bold contemporary design (D-045). **It must look and work like a real fashion store.**
 
 Prototype boundaries (always disclosed in UI): mock data, simulated auth and orders stored on the
 device, **payment disabled**, sample stock photography (not NØVA's own products, see `ASSETS.md` §7).

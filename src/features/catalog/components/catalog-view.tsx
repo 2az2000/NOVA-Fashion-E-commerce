@@ -237,7 +237,7 @@ async function ActiveFilters({
           href={chip.href}
           scroll={false}
           aria-label={t("remove", { label: chip.label })}
-          className="inline-flex h-9 items-center gap-2 border border-border-strong px-3 type-label transition-colors hover:border-foreground"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-border-strong px-4 type-label transition-colors hover:border-foreground"
         >
           {chip.label}
           <XIcon aria-hidden="true" strokeWidth={1.5} className="size-3" />
@@ -257,7 +257,7 @@ async function ActiveFilters({
 async function EmptyState({ locale, clearHref }: { locale: Locale; clearHref: string }) {
   const t = await getTranslations({ locale, namespace: "Catalog.empty" });
   return (
-    <div className="flex flex-col items-start gap-5 border border-border bg-panel p-8 md:p-12">
+    <div className="flex flex-col items-start gap-5 rounded-2xl border border-border bg-panel p-8 md:p-12">
       <h2 className="type-heading">{t("title")}</h2>
       <p className="max-w-copy text-muted-foreground">{t("body")}</p>
       <Link href={clearHref} className={buttonVariants({ variant: "outline" })}>
@@ -283,7 +283,7 @@ async function Pagination({
   const format = await getFormatter({ locale });
   const pages = Array.from({ length: result.pageCount }, (_, i) => i + 1);
   const cell =
-    "inline-flex h-11 min-w-11 items-center justify-center border px-3 type-label transition-colors";
+    "inline-flex h-11 min-w-11 items-center justify-center rounded-full border px-3 type-label transition-colors";
 
   return (
     <nav aria-label={t("label")} className="flex flex-wrap items-center justify-center gap-2 pt-4">
@@ -304,7 +304,7 @@ async function Pagination({
           href={hrefFor({ ...query, page })}
           aria-label={t("page", { page: format.number(page) })}
           aria-current={page === result.page ? "page" : undefined}
-          className={`${cell} ${page === result.page ? "border-accent text-foreground" : "border-border-strong text-muted-foreground hover:border-foreground"}`}
+          className={`${cell} ${page === result.page ? "border-foreground bg-foreground text-background" : "border-border-strong text-muted-foreground hover:border-foreground"}`}
         >
           {format.number(page)}
         </Link>
@@ -338,8 +338,8 @@ async function CatalogSkeleton({ locale }: { locale: Locale }) {
       >
         {Array.from({ length: 6 }, (_, i) => (
           <li key={i} className="flex flex-col gap-3">
-            <div className="aspect-[4/5] bg-panel" />
-            <div className="h-4 w-2/3 bg-panel" />
+            <div className="aspect-[4/5] rounded-xl bg-panel" />
+            <div className="h-4 w-2/3 rounded-full bg-panel" />
           </li>
         ))}
       </ul>

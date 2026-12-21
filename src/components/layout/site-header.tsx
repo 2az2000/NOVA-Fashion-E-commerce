@@ -94,7 +94,7 @@ export function SiteHeader() {
             <Link
               href="/search"
               aria-label={t("Search.open")}
-              className="inline-flex size-11 items-center justify-center transition-colors hover:text-accent"
+              className="inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-lime"
             >
               <SearchIcon aria-hidden="true" strokeWidth={1.5} className="size-5" />
             </Link>

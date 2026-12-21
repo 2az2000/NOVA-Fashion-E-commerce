@@ -510,8 +510,10 @@ export function ProductDossier({
                         } else showFace(k);
                       }}
                       className={cn(
-                        "relative block aspect-4/5 w-11 overflow-hidden border bg-panel transition-colors",
-                        k === faceIndex ? "border-accent" : "border-border hover:border-foreground",
+                        "relative block aspect-4/5 w-11 overflow-hidden rounded-md border-2 bg-panel transition-colors",
+                        k === faceIndex
+                          ? "border-foreground"
+                          : "border-border hover:border-foreground",
                       )}
                     >
                       <span

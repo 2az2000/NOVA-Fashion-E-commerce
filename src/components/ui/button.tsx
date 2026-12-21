@@ -5,12 +5,12 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * NØVA button (DESIGN.md §6). Cut corners, mono labels. The `signal` variant's cyan wipe is a
+ * NØVA button (DESIGN.md §6, D-045). Rounded, bold labels. The `signal` variant's lime wipe is a
  * ::before layer behind the content (`isolate` + `-z-10`), so plain text children work.
  */
 const buttonVariants = cva(
   [
-    "group/button relative isolate inline-flex shrink-0 items-center justify-center gap-3 overflow-hidden",
+    "group/button relative isolate inline-flex shrink-0 items-center justify-center gap-3 overflow-hidden rounded-lg",
     "type-label whitespace-nowrap outline-none select-none",
     "transition-colors duration-300 ease-out-soft active:translate-y-px",
     "disabled:pointer-events-none disabled:opacity-40",
@@ -21,12 +21,12 @@ const buttonVariants = cva(
       variant: {
         signal: [
           "bg-foreground text-background",
-          "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-accent",
+          "before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-lime",
           "before:transition-transform before:duration-300 before:ease-out-soft rtl:before:origin-right",
-          "hover:before:scale-x-100 focus-visible:before:scale-x-100",
+          "hover:text-foreground hover:before:scale-x-100 focus-visible:text-foreground focus-visible:before:scale-x-100",
         ],
         outline:
-          "border border-border-strong text-foreground hover:border-foreground hover:bg-surface-raised",
+          "border-2 border-border-strong text-foreground hover:border-foreground hover:bg-surface-raised",
         ghost: "text-foreground hover:bg-surface-raised",
         link: [
           "px-0 text-foreground",
