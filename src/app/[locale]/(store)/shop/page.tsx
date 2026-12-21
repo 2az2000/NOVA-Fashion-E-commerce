@@ -24,12 +24,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[lo
   const t = await getTranslations({ locale, namespace: "Catalog.shop" });
   return (
     <div className="pb-section">
-      <PageHeader
-        kicker={t("kicker")}
-        title={t("title")}
-        description={t("description")}
-        className="pt-[calc(var(--nv-header-h)+clamp(1.5rem,3vw,2.5rem))] pb-6 lg:pb-8"
-      />
+      <PageHeader kicker={t("kicker")} title={t("title")} description={t("description")} />
       <CatalogView locale={locale} searchParams={searchParams} basePath="/shop" />
     </div>
   );

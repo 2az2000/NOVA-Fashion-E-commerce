@@ -11,8 +11,6 @@ import { useCartStore } from "@/features/cart/store/cart-store";
 import { defaultColorId, getQuickAddVariant } from "@/features/catalog/lib/availability";
 import { getProductBadges, type ProductBadge } from "@/features/catalog/lib/badges";
 import { cardImages } from "@/features/catalog/lib/gallery";
-import { fitFor } from "@/features/catalog/lib/size-fit";
-import { useSizePreferenceStore } from "@/features/catalog/store/size-preference-store";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -32,17 +30,14 @@ export const CARD_SIZES = "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 50
  */
 export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product; sizes?: string }) {
   const t = useTranslations("Product");
-  const tCatalog = useTranslations("Catalog");
   const add = useCartStore((state) => state.add);
   const [colorId, setColorId] = useState(() => defaultColorId(product) ?? "");
   const [added, setAdded] = useState(false);
   const [recoloured, setRecoloured] = useState(false);
-  const sizePref = useSizePreferenceStore((state) => state.pref);
 
   const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
   const { primary, secondary } = cardImages(product, colorId);
   const badges = getProductBadges(product);
-  const { fit, size: yourSize } = fitFor(product, colorId, sizePref);
   const quickAdd = getQuickAddVariant(product, colorId);
   const href = {
     pathname: `/product/${product.slug}`,
@@ -50,18 +45,10 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
   };
 
   return (
-    <article
-      data-fit={fit}
-      className="group/card relative flex flex-col gap-3 [@media(hover:hover)]:hover:z-20"
-    >
+    <article className="group/card relative flex flex-col gap-3 [@media(hover:hover)]:hover:z-20">
       <div className="relative aspect-[4/5]">
         {/* The perspective lives on its own layer so the overlays below stay in the card's stacking context, above the stretched link. */}
-        <div
-          className={cn(
-            "absolute inset-0 transition-[opacity,transform] duration-500 ease-out-soft [perspective:90rem]",
-            fit === "out" && "scale-[0.96] opacity-50",
-          )}
-        >
+        <div className="absolute inset-0 [perspective:90rem]">
           <div
             key={colorId}
             className={cn(
@@ -99,11 +86,6 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
             </div>
           </div>
         </div>
-        {fit === "out" && yourSize ? (
-          <p className="absolute start-3 bottom-3 z-10 bg-background px-2 py-1 type-label text-muted-foreground">
-            {tCatalog("size.notIn", { size: yourSize })}
-          </p>
-        ) : null}
         {badges.length > 0 ? (
           <div className="absolute start-3 top-3 z-20 flex flex-wrap gap-1">
             {badges.map((badge) => (
@@ -134,7 +116,6 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
           colorId={colorId}
           colorName={color?.name ?? ""}
           oneSizeVariant={quickAdd}
-          yourSize={yourSize}
         />
       </div>
 

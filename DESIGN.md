@@ -172,14 +172,6 @@ Names stay Latin on Persian pages; the print swings the mirrored way in RTL. The
 collections and search keep the sidebar and grid (category pages the parallax header, D-036).
 Motion: `MOTION.md`.
 
-**The shop floor** (`/shop`, `/search`): a compact page header; category tabs with live counts
-(links, the current one underlined by a bar that grows in); "My size", a tailor's rule with a clothing
-row and a shoe row where a brass needle slides to the chosen size, the in-stock count under each size, and
-one line that says what it does (saved on this device, "Only in M", "Forget my size"); then the count,
-Sort and the grid. Pieces that are out of the saved size step back (smaller, half opacity, "Not in M")
-and the size strip on every card offers that size first. The filter sidebar stays for colour, price
-and collection. Category pages keep their own header and have no tabs.
-
 **Product card:** 4:5 photograph on `panel`, a two-sided print: on hover (pointer devices) it turns
 over in 3D to the second photograph, and choosing another colour swings that colour's photograph in
 from the side. Badges top-start; wishlist top-end. On hover or focus a size strip rises over the bottom of the photograph: "Add to bag" and Quick view

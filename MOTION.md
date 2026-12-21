@@ -158,14 +158,6 @@ entrance or inertia: the face simply changes with the chapter. Arrow keys, Home 
 chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
 chapter and plate. Opacity and transform only.
 
-## My size and category tabs (D-041)
-
-The needle (`ruler-needle`) is a segment as wide as one size that moves with `translateX` over 500 ms
-(mirrored in RTL through `--sign`); the chosen size scales to 125 % and the others to 110 % on hover.
-A card whose piece is out of the saved size eases to 96 % scale and half opacity over 500 ms. The current
-tab's bar grows from the inline start over 300 ms. Opacity and transform only; reduced motion makes all of
-it instant.
-
 ## Card turn (D-040)
 
 The photograph of a product card is a two-sided print (`CSS perspective` on its box, `preserve-3d`, both

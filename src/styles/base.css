@@ -1954,27 +1954,3 @@
 @utility card-swing {
   animation: card-swing 0.7s var(--ease-out-expo) both;
 }
-
-/* "My size" rule: a strip of fine ticks and a needle that slides to the chosen size. */
-@utility ruler-ticks {
-  height: 0.75rem;
-  border-bottom: 1px solid var(--color-border-strong);
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--color-border-strong) 0 1px,
-    transparent 1px 0.5rem
-  );
-  background-size: 100% 0.4rem;
-  background-repeat: no-repeat;
-}
-
-@utility ruler-needle {
-  transform: translateX(calc(var(--i) * 100% * var(--sign, 1)));
-  transition:
-    transform 0.5s var(--ease-out-expo),
-    opacity 0.3s;
-
-  &:where([dir="rtl"], [dir="rtl"] *) {
-    --sign: -1;
-  }
-}

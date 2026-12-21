@@ -426,7 +426,7 @@ add a new one that supersedes it.
 - **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
 - **Date:** 2026-12-21
 
-### D-041 — The shop floor: "My size" and category tabs
+### D-041 — The shop floor: "My size" and category tabs (withdrawn by D-042)
 - **Why:** the owner released the design system's limits and asked for a more modern, much more
   user-friendly shop with attractive, smart effects, while the page stays a product listing.
 - **What:** `SizeRuler` (`features/catalog/components`): a clothing row and a shoe row, a saved choice per
@@ -438,4 +438,14 @@ add a new one that supersedes it.
   against the other active filters. The shop header is shorter so products start higher.
 - **Not done:** a sticky bar, sorting available pieces first (the server does not know the size), a
   count of pieces in the saved size.
+- **Date:** 2026-12-21
+
+### D-042 — "My size" and the category tabs are withdrawn
+- **Why:** the owner asked for the product cards to be improved, not for new features; D-041 added a
+  feature (a saved size that reshapes the page) and a new bar. The card changes that came with it (cards
+  stepping back, the saved size on the strip) went too.
+- **What:** D-041 reverted: `SizeRuler`, `size-fit`, the size store and its storage key, the tabs, the
+  messages and styles; the shop header is back to `PageHeader` defaults. The card size strip (D-039) and
+  the turning photograph (D-040) stay. The Edit test now counts direct list children, because the strip
+  is a list inside a card.
 - **Date:** 2026-12-21

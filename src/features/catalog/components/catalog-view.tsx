@@ -18,13 +18,11 @@ import {
 import { ProductCard } from "@/features/products/components/product-card";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import { queryCatalog } from "@/services/catalog";
-import { type ProductCategory, productCategories } from "@/types/catalog";
+import type { ProductCategory } from "@/types/catalog";
 
 import { FilterPanel } from "./filter-panel";
 import { FilterSheet } from "./filter-sheet";
-import { SizeRuler } from "./size-ruler";
 import { SortSelect } from "./sort-select";
 
 export interface CatalogViewProps {
@@ -108,20 +106,6 @@ export async function CatalogBody({
       </aside>
 
       <div className="col-span-full flex flex-col gap-6 lg:col-span-9">
-        {scope.category ? null : (
-          <CategoryTabs locale={locale} query={query} result={result} hrefFor={hrefFor} />
-        )}
-        <SizeRuler
-          sizes={result.facets.sizes}
-          activeSizes={query.sizes}
-          onlyHrefs={Object.fromEntries(
-            result.facets.sizes.map((size) => [
-              size.value,
-              hrefFor({ ...query, sizes: [size.value], page: 1 }),
-            ]),
-          )}
-          allHref={hrefFor({ ...query, sizes: [], page: 1 })}
-        />
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
           <p className="type-label text-muted-foreground" role="status">
             {resultsLabel}
@@ -174,68 +158,6 @@ export async function CatalogBody({
         )}
       </div>
     </div>
-  );
-}
-
-async function CategoryTabs({
-  locale,
-  query,
-  result,
-  hrefFor,
-}: {
-  locale: Locale;
-  query: CatalogQuery;
-  result: CatalogResult;
-  hrefFor: (next: CatalogQuery) => string;
-}) {
-  const t = await getTranslations({ locale, namespace: "Catalog.tabs" });
-  const tCategory = await getTranslations({ locale, namespace: "Categories" });
-  const format = await getFormatter({ locale });
-  const counts = new Map<ProductCategory, number>(
-    result.facets.categories.map((category) => [category.value, category.count]),
-  );
-  const tabs: { key: string; label: string; count: number; href: string; current: boolean }[] = [
-    {
-      key: "all",
-      label: t("all"),
-      count: [...counts.values()].reduce((sum, count) => sum + count, 0),
-      href: hrefFor({ ...query, categories: [], page: 1 }),
-      current: query.categories.length === 0,
-    },
-    ...productCategories
-      .filter((category) => (counts.get(category) ?? 0) > 0)
-      .map((category) => ({
-        key: category,
-        label: tCategory(category),
-        count: counts.get(category) ?? 0,
-        href: hrefFor({ ...query, categories: [category], page: 1 }),
-        current: query.categories.length === 1 && query.categories[0] === category,
-      })),
-  ];
-
-  return (
-    <nav aria-label={t("label")} className="-mx-1 overflow-x-auto px-1">
-      <ul className="flex min-w-max items-center gap-1 border-b border-border">
-        {tabs.map((tab) => (
-          <li key={tab.key}>
-            <Link
-              href={tab.href}
-              scroll={false}
-              aria-current={tab.current ? "page" : undefined}
-              className={cn(
-                "relative flex h-12 items-baseline gap-1.5 px-3 pt-4 type-label transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 after:ease-out-expo rtl:after:origin-right",
-                tab.current
-                  ? "text-foreground after:scale-x-100"
-                  : "text-muted-foreground hover:text-foreground hover:after:scale-x-100 hover:after:bg-border-strong",
-              )}
-            >
-              {tab.label}
-              <span className="type-micro text-subtle-foreground">{format.number(tab.count)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 

@@ -269,23 +269,7 @@
       "next": "Next page",
       "page": "Page {page}"
     },
-    "loading": "Loading products…",
-    "size": {
-      "title": "My size",
-      "clothing": "Clothing",
-      "shoes": "Shoes (EU)",
-      "choose": "Size",
-      "hint": "Choose your size once. Pieces that are out of it step back, and the size strip offers it first.",
-      "saved": "Saved on this device",
-      "only": "Only in {size}",
-      "showAll": "Showing only {size}: show all",
-      "clear": "Forget my size",
-      "notIn": "Not in {size}"
-    },
-    "tabs": {
-      "label": "Categories",
-      "all": "All"
-    }
+    "loading": "Loading products…"
   },
   "Collections": {
     "title": "Collections",

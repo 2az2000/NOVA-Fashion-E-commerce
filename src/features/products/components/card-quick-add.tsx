@@ -24,15 +24,12 @@ export function CardQuickAdd({
   colorId,
   colorName,
   oneSizeVariant,
-  yourSize,
 }: {
   product: Product;
   colorId: string;
   colorName: string;
   /** The only variant of a one-size piece in this colour, when it can be bought. */
   oneSizeVariant: ProductVariant | null;
-  /** The visitor's saved size for this piece, offered first. */
-  yourSize: string | null;
 }) {
   const t = useTranslations("Product");
   const add = useCartStore((state) => state.add);
@@ -105,9 +102,7 @@ export function CardQuickAdd({
                   "h-9 w-full border type-label transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                   done === size
                     ? "border-foreground bg-foreground text-background"
-                    : size === yourSize
-                      ? "border-accent text-foreground hover:bg-foreground hover:text-background"
-                      : "border-border-strong hover:bg-foreground hover:text-background",
+                    : "border-border-strong hover:bg-foreground hover:text-background",
                   "disabled:border-border disabled:text-subtle-foreground disabled:line-through disabled:hover:bg-transparent disabled:hover:text-subtle-foreground",
                 )}
               >
