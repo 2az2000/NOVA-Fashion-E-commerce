@@ -1,0 +1,1086 @@
+/*
+ * Homepage tail — Lookbook, Brand story, Newsletter (D-046, DESIGN.md §6, MOTION.md "Homepage tail").
+ *
+ * Same language as the product card (card.css): rounded paper tiles, overhanging stickers with a
+ * lime / ink fill, round controls, a glass panel that rises on hover or focus. Opacity and transform
+ * (and the individual `translate` / `rotate` / `scale` properties) only; hover only on
+ * `(hover: hover)`; reduced motion is instant (base.css collapses durations) and nothing arrives.
+ * Direction: `--lb-sign`, `--bs-sign` and `--nl-sign` flip every rotation and slide in RTL.
+ */
+
+/* ───────────────────────────── Lookbook ───────────────────────────── */
+
+.lb {
+  --lb-sign: 1;
+  --lb-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding-block: clamp(3rem, 5vw, 5rem);
+}
+
+[dir="rtl"] .lb {
+  --lb-sign: -1;
+}
+
+.lb-inner {
+  row-gap: 2.5rem;
+  align-items: center;
+}
+
+.lb-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.lb-title {
+  text-wrap: balance;
+}
+
+.lb-statement {
+  max-width: 24ch;
+  color: var(--color-muted-foreground);
+}
+
+.lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-block-start: 0.5rem;
+}
+
+.lb-note {
+  max-width: 30ch;
+  color: var(--color-subtle-foreground);
+}
+
+/* A lime roundel, like the card's Sale sticker. */
+.lb-stamp {
+  display: inline-grid;
+  place-items: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  padding: 0.5rem;
+  border: 0.1875rem solid var(--nv-card-paper);
+  border-radius: 50%;
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+  rotate: calc(-9deg * var(--lb-sign));
+  box-shadow: 0 0.5rem 1rem -0.375rem color-mix(in srgb, var(--nv-ink) 45%, transparent);
+}
+
+.lb-looks {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The tile every look sits on, like the product card's tinted tile. */
+.lb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0.875rem;
+  border-radius: var(--radius-2xl);
+  background: var(--nv-card-paper);
+  box-shadow:
+    inset 0 0.0625rem 0 color-mix(in srgb, white 70%, transparent),
+    0 1.25rem 2.25rem -1.5rem color-mix(in srgb, var(--nv-ink) 38%, transparent);
+}
+
+.lb-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-panel);
+  isolation: isolate;
+}
+
+.lb-img {
+  transition: scale 1.2s var(--ease-out-expo);
+}
+
+.lb-chip {
+  position: absolute;
+  z-index: 3;
+  top: 1.5rem;
+  inset-inline-start: -0.625rem;
+  padding: 0.4375rem 0.8125rem;
+  border: 0.1875rem solid var(--nv-card-paper);
+  border-radius: 999px;
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  rotate: calc(-6deg * var(--lb-sign));
+  box-shadow: 0 0.5rem 1rem -0.375rem color-mix(in srgb, var(--nv-ink) 45%, transparent);
+  transition:
+    rotate 0.5s var(--lb-spring),
+    scale 0.5s var(--lb-spring);
+}
+
+/* Caption: name on top, then the sentence and the pieces as pill links. */
+.lb-cap {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.75rem;
+  padding: 0.25rem 0.375rem 0.375rem;
+}
+
+.lb-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+}
+
+.lb-name-text {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.lb-count {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--color-panel);
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+.lb-pieces {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.lb-caption {
+  margin: 0;
+  color: var(--color-muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.lb-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  background: var(--color-panel);
+  color: var(--nv-ink);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.lb-link-arrow {
+  display: inline-block;
+  transition: transform 0.4s var(--lb-spring);
+}
+
+[dir="rtl"] .lb-link-arrow {
+  scale: -1 1;
+}
+
+.lb-link:hover,
+.lb-link:focus-visible {
+  background: var(--nv-lime);
+}
+
+.lb-link:hover .lb-link-arrow,
+.lb-link:focus-visible .lb-link-arrow {
+  transform: translateX(calc(0.25rem * var(--lb-sign)));
+}
+
+/* ── Strip on narrow / touch screens: a snap scroller, every piece visible. ── */
+.lb[data-layout="strip"] .lb-looks {
+  display: flex;
+  gap: 1.25rem;
+  margin-inline: calc(var(--nv-margin) * -1);
+  padding: 1rem var(--nv-margin) 1.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--nv-margin);
+  scrollbar-width: none;
+}
+
+.lb[data-layout="strip"] .lb-looks::-webkit-scrollbar {
+  display: none;
+}
+
+.lb[data-layout="strip"] .lb-look {
+  flex: 0 0 min(78vw, 19rem);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 48rem) {
+  .lb[data-layout="strip"] .lb-look {
+    flex-basis: 19rem;
+  }
+}
+
+/* ── Grid (the lookbook page): an offset grid of the same cards. ── */
+.lb[data-layout="grid"] .lb-looks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem var(--nv-gutter);
+}
+
+@media (min-width: 40rem) {
+  .lb[data-layout="grid"] .lb-looks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .lb[data-layout="grid"] .lb-looks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lb[data-layout="grid"] .lb-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+  }
+
+  .lb[data-layout="grid"] .lb-head > :is(p:first-child, .lb-title) {
+    flex-basis: 100%;
+  }
+
+  .lb[data-layout="grid"] .lb-look:nth-child(3n + 2) {
+    translate: 0 -2rem;
+  }
+}
+
+.lb[data-layout="grid"] .lb-look {
+  rotate: calc(var(--lb-sign) * 0.75deg);
+  transition:
+    rotate 0.8s var(--ease-out-expo),
+    scale 0.8s var(--ease-out-expo);
+}
+
+.lb[data-layout="grid"] .lb-look:nth-child(even) {
+  rotate: calc(var(--lb-sign) * -0.75deg);
+}
+
+@media (hover: hover) {
+  .lb[data-layout="grid"] .lb-look:hover {
+    rotate: 0deg;
+    scale: 1.02;
+  }
+
+  .lb .lb-card:hover .lb-img {
+    scale: 1.06;
+  }
+
+  .lb .lb-card:hover .lb-chip {
+    rotate: calc(-12deg * var(--lb-sign));
+    scale: 1.1;
+  }
+}
+
+/* ── The fan: wide screens with a mouse. Overlapping, staggered, rotated prints. ── */
+@media (min-width: 64rem) {
+  .lb[data-layout="strip"] .lb-head {
+    grid-column: 1 / span 4;
+  }
+
+  .lb[data-layout="strip"] .lb-looks {
+    grid-column: 5 / -1;
+  }
+}
+
+@media (min-width: 64rem) and (hover: hover) {
+  .lb[data-layout="strip"] .lb-looks {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    margin-inline: 0;
+    padding: 0 0 1rem;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .lb[data-layout="strip"] .lb-look {
+    --tx: 0rem;
+    --ty: 0rem;
+    --r: 0deg;
+    --z: 1;
+    --nudge: 0rem;
+    position: relative;
+    z-index: var(--z);
+    flex: 1 1 0;
+    min-width: 0;
+    margin-inline-start: -2.25rem;
+    translate: calc((var(--tx) + var(--nudge)) * var(--lb-sign)) var(--ty);
+    rotate: calc(var(--r) * var(--lb-sign));
+    scale: 1;
+    transition:
+      translate 0.8s var(--ease-out-expo),
+      rotate 0.8s var(--ease-out-expo),
+      scale 0.8s var(--ease-out-expo);
+  }
+
+  .lb[data-layout="strip"] .lb-look:first-child {
+    margin-inline-start: 0;
+  }
+
+  .lb[data-layout="strip"] .lb-look:nth-child(1) {
+    --ty: 3.5rem;
+    --r: -3deg;
+    --from: 7rem;
+  }
+
+  .lb[data-layout="strip"] .lb-look:nth-child(2) {
+    --ty: 0rem;
+    --r: 1.5deg;
+    --from: 0rem;
+    --z: 2;
+    flex-grow: 1.12;
+  }
+
+  .lb[data-layout="strip"] .lb-look:nth-child(3) {
+    --ty: 2.25rem;
+    --r: -2.5deg;
+    --from: -7rem;
+  }
+
+  /* The print under the pointer (or in focus) squares up and steps forward; the others make room. */
+  .lb[data-layout="strip"] .lb-look:is(:hover, :focus-within) {
+    --z: 10;
+    rotate: 0deg;
+    scale: 1.06;
+  }
+
+  .lb[data-layout="strip"] .lb-look:is(:hover, :focus-within) ~ .lb-look {
+    --nudge: 3rem;
+  }
+
+  .lb[data-layout="strip"] .lb-look:has(~ .lb-look:is(:hover, :focus-within)) {
+    --nudge: -3rem;
+  }
+
+  /* On the fan the caption floats on the photograph: name in a glass chip, pieces above it. */
+  .lb[data-layout="strip"] .lb-card {
+    gap: 0;
+    padding: 0.5rem;
+  }
+
+  .lb[data-layout="strip"] .lb-cap {
+    position: absolute;
+    inset-inline: 1rem;
+    bottom: 1rem;
+    display: block;
+    padding: 0;
+  }
+
+  .lb[data-layout="strip"] .lb-name {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, white 72%, transparent);
+    backdrop-filter: blur(0.75rem) saturate(1.4);
+    box-shadow:
+      0 0.375rem 1rem -0.375rem color-mix(in srgb, var(--nv-ink) 40%, transparent),
+      inset 0 0 0 0.0625rem color-mix(in srgb, white 60%, transparent);
+  }
+
+  .lb[data-layout="strip"] .lb-count {
+    padding: 0;
+    background: none;
+    color: var(--color-muted-foreground);
+  }
+
+  .lb[data-layout="strip"] .lb-pieces {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% + 0.5rem);
+    padding: 0.75rem;
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, white 82%, transparent);
+    backdrop-filter: blur(0.75rem) saturate(1.4);
+    box-shadow:
+      0 0.5rem 1.25rem -0.5rem color-mix(in srgb, var(--nv-ink) 45%, transparent),
+      inset 0 0 0 0.0625rem color-mix(in srgb, white 60%, transparent);
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity 0.4s var(--ease-out-expo),
+      transform 0.6s var(--ease-out-expo);
+  }
+
+  .lb[data-layout="strip"] .lb-look:is(:hover, :focus-within) .lb-pieces {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .lb[data-layout="strip"] .lb-caption {
+    font-size: 0.875rem;
+  }
+
+  .lb[data-layout="strip"] .lb-links {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .lb[data-layout="strip"] .lb-link {
+    justify-content: space-between;
+    background: color-mix(in srgb, var(--color-panel) 80%, white);
+  }
+
+  .lb[data-layout="strip"] .lb-link:is(:hover, :focus-visible) {
+    background: var(--nv-lime);
+  }
+}
+
+/* Arrival: the prints fan out from the middle as the row scrolls into view (scroll timeline). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .lb[data-layout="strip"] .lb-card {
+      animation: lb-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+  }
+}
+
+@keyframes lb-arrive {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--from, 0rem) * var(--lb-sign)), 3rem) rotate(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───────────────────────────── Brand story ───────────────────────────── */
+
+.bs {
+  --bs-sign: 1;
+  --bs-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding-block: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 2.5vw, 2.5rem);
+}
+
+[dir="rtl"] .bs {
+  --bs-sign: -1;
+}
+
+.bs-inner {
+  row-gap: 3rem;
+  align-items: center;
+}
+
+.bs-copy {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.bs-title {
+  max-width: 11ch;
+  text-wrap: balance;
+}
+
+.bs-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 44ch;
+}
+
+.bs-text p {
+  margin: 0;
+}
+
+.bs-principles {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding-block-start: 1.25rem;
+  border-block-start: 0.125rem solid var(--nv-ink);
+}
+
+@media (min-width: 40rem) {
+  .bs-principles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.bs-principle {
+  margin: 0;
+}
+
+.bs-principle dt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.bs-no {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--nv-lime);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.bs-principle dd {
+  margin: 0.375rem 0 0;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (hover: hover) {
+  .bs-principle:hover .bs-no {
+    background: var(--nv-ink);
+    color: var(--nv-lime);
+  }
+}
+
+/* The print: a paper-matted photograph, taped on, slightly crooked until you look at it. */
+.bs-plate {
+  grid-column: 1 / -1;
+  position: relative;
+  margin: 0;
+  padding-block-start: 0.5rem;
+}
+
+.bs-print {
+  position: relative;
+  padding: 0.75rem 0.75rem 0.5rem;
+  border-radius: var(--radius-2xl);
+  background: var(--nv-card-paper);
+  rotate: calc(1.75deg * var(--bs-sign));
+  box-shadow:
+    inset 0 0.0625rem 0 color-mix(in srgb, white 70%, transparent),
+    0 1.75rem 3rem -1.75rem color-mix(in srgb, var(--nv-ink) 45%, transparent);
+  transition:
+    rotate 1.1s var(--ease-out-expo),
+    translate 1.1s var(--ease-out-expo),
+    scale 1.1s var(--ease-out-expo);
+}
+
+.bs-print::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -0.875rem;
+  inset-inline-start: calc(50% - 3.25rem);
+  width: 6.5rem;
+  height: 1.875rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--nv-lime) 80%, transparent);
+  box-shadow: inset 0 0 0 0.0625rem color-mix(in srgb, var(--nv-ink) 8%, transparent);
+  rotate: calc(-4deg * var(--bs-sign));
+}
+
+.bs-photo {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-panel);
+  isolation: isolate;
+}
+
+.bs-img {
+  object-position: 42% 50%;
+  transition: scale 1.6s var(--ease-out-expo);
+}
+
+.bs-caption {
+  padding: 0.625rem 0.5rem 0.375rem;
+  color: var(--color-muted-foreground);
+}
+
+.bs-roundel {
+  position: absolute;
+  z-index: 3;
+  top: 3rem;
+  inset-inline-start: -1.25rem;
+  display: grid;
+  place-items: center;
+  width: 6.25rem;
+  height: 6.25rem;
+  padding: 0.75rem;
+  border: 0.25rem solid var(--nv-card-paper);
+  border-radius: 50%;
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-align: center;
+  rotate: calc(-12deg * var(--bs-sign));
+  box-shadow: 0 0.625rem 1.25rem -0.5rem color-mix(in srgb, var(--nv-ink) 50%, transparent);
+  transition:
+    rotate 0.7s var(--bs-spring),
+    scale 0.7s var(--bs-spring);
+}
+
+@media (hover: hover) {
+  .bs-plate:hover .bs-print {
+    rotate: 0deg;
+    translate: 0 -0.5rem;
+    scale: 1.015;
+  }
+
+  .bs-plate:hover .bs-img {
+    scale: 1.07;
+  }
+
+  .bs-plate:hover .bs-roundel {
+    rotate: calc(7deg * var(--bs-sign));
+    scale: 1.1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .bs-copy {
+    grid-column: 1 / span 7;
+  }
+
+  .bs-plate {
+    grid-column: 8 / -1;
+  }
+
+  .bs-photo {
+    aspect-ratio: 11 / 10;
+  }
+}
+
+/* ───────────────────────────── Newsletter ───────────────────────────── */
+
+.nl {
+  --nl-sign: 1;
+  --nl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding-block: clamp(1.5rem, 2.5vw, 2.5rem) clamp(3rem, 5vw, 5rem);
+}
+
+[dir="rtl"] .nl {
+  --nl-sign: -1;
+}
+
+.nl-tile {
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 2rem;
+  padding: clamp(1.5rem, 3.5vw, 3.5rem);
+  border-radius: var(--radius-2xl);
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+}
+
+/* A ghost "@" clipped to the tile: it squares up while the form is in use. */
+.nl-ghost {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.nl-ghost span {
+  position: absolute;
+  inset-inline-end: 1rem;
+  bottom: -5.5rem;
+  font-family: var(--font-display);
+  font-size: 26rem;
+  font-weight: 800;
+  line-height: 1;
+  color: color-mix(in srgb, var(--nv-ink) 8%, transparent);
+  rotate: calc(14deg * var(--nl-sign));
+  transition:
+    rotate 1.2s var(--ease-out-expo),
+    scale 1.2s var(--ease-out-expo);
+}
+
+.nl-tile:focus-within .nl-ghost span {
+  rotate: 0deg;
+  scale: 1.06;
+}
+
+.nl-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.nl-kicker {
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: var(--nv-ink);
+  color: var(--nv-lime);
+}
+
+.nl-title {
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+/* The last word wears an ink pill, like a price tag on the line. */
+.nl-mark {
+  display: inline-block;
+  padding: 0.02em 0.16em 0.1em;
+  border-radius: 0.24em;
+  background: var(--nv-ink);
+  color: var(--nv-lime);
+  rotate: calc(-2.5deg * var(--nl-sign));
+  transition: rotate 0.8s var(--nl-spring);
+}
+
+.nl-tile:is(:hover, :focus-within) .nl-mark {
+  rotate: calc(1.5deg * var(--nl-sign));
+}
+
+.nl-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-self: end;
+}
+
+.nl-body {
+  max-width: 34ch;
+  margin: 0;
+  color: color-mix(in srgb, var(--nv-ink) 80%, transparent);
+}
+
+.nl-stamp {
+  position: absolute;
+  z-index: 2;
+  top: -1.5rem;
+  inset-inline-end: clamp(1.25rem, 4vw, 3.5rem);
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  padding: 0.5rem;
+  border: 0.25rem solid var(--nv-card-paper);
+  border-radius: 50%;
+  background: var(--nv-ink);
+  color: var(--nv-lime);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-align: center;
+  rotate: calc(12deg * var(--nl-sign));
+  box-shadow: 0 0.625rem 1.25rem -0.5rem color-mix(in srgb, var(--nv-ink) 55%, transparent);
+  transition:
+    rotate 0.7s var(--nl-spring),
+    scale 0.7s var(--nl-spring);
+}
+
+.nl-tile:is(:hover, :focus-within) .nl-stamp {
+  rotate: calc(-6deg * var(--nl-sign));
+  scale: 1.08;
+}
+
+@media (min-width: 64rem) {
+  .nl-tile {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: end;
+  }
+}
+
+/* Form: a pill field with a round send button inside it. */
+.nl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.nl-label {
+  color: var(--nv-ink);
+}
+
+.nl-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4375rem;
+  border-radius: 999px;
+  background: var(--nv-card-paper);
+  box-shadow:
+    0 0 0 0.1875rem transparent,
+    0 0.75rem 1.5rem -1rem color-mix(in srgb, var(--nv-ink) 55%, transparent);
+  transition: box-shadow 0.25s;
+}
+
+.nl-field:focus-within {
+  box-shadow:
+    0 0 0 0.1875rem var(--nv-ink),
+    0 0.75rem 1.5rem -1rem color-mix(in srgb, var(--nv-ink) 55%, transparent);
+}
+
+.nl-field[data-state="error"] {
+  box-shadow:
+    0 0 0 0.1875rem var(--nv-danger),
+    0 0.75rem 1.5rem -1rem color-mix(in srgb, var(--nv-ink) 55%, transparent);
+}
+
+.nl-field[data-state="error"][data-tick="0"] {
+  animation: nl-nudge-a 0.5s var(--ease-out-expo);
+}
+
+.nl-field[data-state="error"][data-tick="1"] {
+  animation: nl-nudge-b 0.5s var(--ease-out-expo);
+}
+
+@keyframes nl-nudge-a {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-0.5rem);
+  }
+  45% {
+    transform: translateX(0.5rem);
+  }
+  70% {
+    transform: translateX(-0.25rem);
+  }
+}
+
+@keyframes nl-nudge-b {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-0.5rem);
+  }
+  45% {
+    transform: translateX(0.5rem);
+  }
+  70% {
+    transform: translateX(-0.25rem);
+  }
+}
+
+.nl-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 3.5rem;
+  padding-inline: 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nv-ink);
+  outline: none;
+}
+
+.nl-input::placeholder {
+  color: var(--nv-ink-3);
+}
+
+.nl-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nv-ink);
+  color: var(--nv-lime);
+  font-size: 1.5rem;
+  line-height: 1;
+  transition:
+    transform 0.45s var(--nl-spring),
+    background-color 0.25s;
+}
+
+.nl-send:hover {
+  transform: scale(1.08);
+  background: var(--nv-flame);
+  color: var(--nv-ink);
+}
+
+.nl-send:active {
+  transform: scale(0.92);
+}
+
+.nl-field[data-state="success"] .nl-send {
+  animation: nl-pop 0.6s var(--nl-spring);
+}
+
+@keyframes nl-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* One live region: hint (quiet), error (red pill), success (ink pill). */
+.nl-status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: fit-content;
+  min-height: 2.5rem;
+  padding-block: 0.375rem;
+  color: color-mix(in srgb, var(--nv-ink) 78%, transparent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.nl-status-icon {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.nl-status[data-kind="error"],
+.nl-status[data-kind="success"] {
+  padding-block: 0.375rem;
+  padding-inline: 0.5rem 1rem;
+  border-radius: 999px;
+  animation: nl-status-in 0.5s var(--nl-spring);
+}
+
+.nl-status[data-kind="error"] {
+  background: var(--nv-danger);
+  color: white;
+}
+
+.nl-status[data-kind="success"] {
+  background: var(--nv-ink);
+  color: var(--nv-lime);
+}
+
+.nl-status[data-kind="error"] .nl-status-icon,
+.nl-status[data-kind="success"] .nl-status-icon {
+  display: grid;
+}
+
+.nl-status[data-kind="error"] .nl-status-icon {
+  background: white;
+  color: var(--nv-danger);
+}
+
+.nl-status[data-kind="success"] .nl-status-icon {
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+}
+
+@keyframes nl-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[dir="rtl"] .nl-input::placeholder {
+  text-align: start;
+}
+
+/* ───────────────────────────── Persian ───────────────────────────── */
+
+/* Vazirmatn runs taller than the Latin display face: smaller display lines, snugger body lines. */
+:lang(fa) :is(.lb-title, .bs-title, .nl-title) {
+  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  line-height: 1.3;
+}
+
+:lang(fa) :is(.bs-lead, .lb-statement) {
+  line-height: 1.7;
+}
+
+:lang(fa) .nl-body {
+  line-height: 1.75;
+}
+
+/* The lookbook page lifts the middle column; leave room under the header for it. */
+@media (min-width: 64rem) {
+  .lb[data-layout="grid"] .lb-inner {
+    row-gap: 4rem;
+  }
+}
