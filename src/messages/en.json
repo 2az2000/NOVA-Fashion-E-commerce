@@ -229,7 +229,11 @@
     "shop": {
       "title": "Shop",
       "kicker": "All pieces",
-      "description": "The full NØVA catalogue: coats and jackets, hoodies, T-shirts, trousers, shoes and accessories."
+      "description": "The full NØVA catalogue: coats and jackets, hoodies, T-shirts, trousers, shoes and accessories.",
+      "catalogue": "{count, plural, one {# piece} other {# pieces}} in the catalogue",
+      "doorsLabel": "Shop by category",
+      "doorAll": "All",
+      "doorCount": "{count, plural, =0 {none} one {# piece} other {# pieces}}"
     },
     "categoryKicker": "Category",
     "categoryDescription": "{category} by NØVA: considered unisex pieces, made to last.",
@@ -261,7 +265,15 @@
       "priceOver": "{amount} and over",
       "active": "Active filters",
       "remove": "Remove filter: {label}",
-      "clear": "Clear all"
+      "clear": "Clear all",
+      "groupActive": "{count, number} selected",
+      "activeCount": "{count, plural, one {# filter on} other {# filters on}}",
+      "noneActive": "No filters on",
+      "priceMin": "Minimum price",
+      "priceMax": "Maximum price",
+      "priceApply": "Apply price",
+      "priceChart": "Pieces at each price",
+      "priceHint": "Drag the handles. Bars show how many pieces sit at each price."
     },
     "empty": {
       "title": "Nothing matches.",
@@ -274,7 +286,10 @@
       "next": "Next page",
       "page": "Page {page}"
     },
-    "loading": "Loading products…"
+    "loading": "Loading products…",
+    "resultsUnit": "{count, plural, one {product} other {products}}",
+    "resultsOf": "of {total, number}",
+    "resultsShare": "Showing {count, number} of {total, number} pieces"
   },
   "Collections": {
     "title": "Collections",

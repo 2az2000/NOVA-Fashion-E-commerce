@@ -229,7 +229,11 @@
     "shop": {
       "title": "فروشگاه",
       "kicker": "همه‌ی قطعه‌ها",
-      "description": "کاتالوگ کامل NØVA: پالتو و کت، هودی، تی‌شرت، شلوار، کفش و اکسسوری."
+      "description": "کاتالوگ کامل NØVA: پالتو و کت، هودی، تی‌شرت، شلوار، کفش و اکسسوری.",
+      "catalogue": "{count, number} قطعه در کاتالوگ",
+      "doorsLabel": "خرید بر اساس دسته",
+      "doorAll": "همه",
+      "doorCount": "{count, plural, =0 {هیچ} other {# قطعه}}"
     },
     "categoryKicker": "دسته",
     "categoryDescription": "{category} از NØVA: قطعه‌های بدون جنسیت با برشی سنجیده، برای ماندن.",
@@ -261,7 +265,15 @@
       "priceOver": "{amount} و بیشتر",
       "active": "فیلترهای فعال",
       "remove": "حذف فیلتر: {label}",
-      "clear": "پاک کردن همه"
+      "clear": "پاک کردن همه",
+      "groupActive": "{count, number} انتخاب",
+      "activeCount": "{count, number} فیلتر فعال",
+      "noneActive": "فیلتری فعال نیست",
+      "priceMin": "کمترین قیمت",
+      "priceMax": "بیشترین قیمت",
+      "priceApply": "اعمال قیمت",
+      "priceChart": "تعداد قطعه در هر قیمت",
+      "priceHint": "دسته‌ها را بکشید. ستون‌ها نشان می‌دهند در هر قیمت چند قطعه هست."
     },
     "empty": {
       "title": "چیزی پیدا نشد.",
@@ -274,7 +286,10 @@
       "next": "صفحه‌ی بعد",
       "page": "صفحه‌ی {page}"
     },
-    "loading": "در حال بارگذاری محصولات…"
+    "loading": "در حال بارگذاری محصولات…",
+    "resultsUnit": "محصول",
+    "resultsOf": "از {total, number}",
+    "resultsShare": "نمایش {count, number} از {total, number} قطعه"
   },
   "Collections": {
     "title": "کالکشن‌ها",

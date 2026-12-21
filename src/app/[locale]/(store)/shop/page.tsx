@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { PageHeader } from "@/components/shared/page-header";
 import { isLocale } from "@/config/i18n";
 import { CatalogView } from "@/features/catalog/components/catalog-view";
+import { ShopHeader } from "@/features/catalog/components/shop-header";
 import { localizedAlternates } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop">): Promise<Metadata> {
@@ -21,11 +21,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/shop">):
 export default async function ShopPage({ params, searchParams }: PageProps<"/[locale]/shop">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = await getTranslations({ locale, namespace: "Catalog.shop" });
   return (
     <div className="pb-section">
-      <PageHeader kicker={t("kicker")} title={t("title")} description={t("description")} />
-      <CatalogView locale={locale} searchParams={searchParams} basePath="/shop" />
+      <ShopHeader locale={locale} />
+      <CatalogView locale={locale} searchParams={searchParams} basePath="/shop" doors />
     </div>
   );
 }
