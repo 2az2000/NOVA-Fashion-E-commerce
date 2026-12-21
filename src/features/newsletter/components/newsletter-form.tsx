@@ -3,8 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
-import { Button, ButtonArrow } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { ButtonArrow } from "@/components/ui/button";
 
 import { isNewsletterErrorKey, type NewsletterErrorKey, newsletterSchema } from "../schema";
 
@@ -14,22 +13,27 @@ type Status =
 /**
  * Newsletter UI placeholder (FR-7). Validates with Zod; does NOT send anywhere yet and says so.
  * Swap the submit handler for a Server Action when an email provider is chosen.
+ * Styled as a pill field with a round send button (`nl-*` in `home-editorial.css`); the status line
+ * is the one live region for hint, error and success.
  */
 export function NewsletterForm() {
   const id = useId();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  // Counts invalid submits so the field's nudge replays each time (parity picks the keyframe name).
+  const [attempts, setAttempts] = useState(0);
   const t = useTranslations("Newsletter");
 
   return (
     <form
       noValidate
-      className="flex flex-col gap-3"
+      className="nl-form"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         const result = newsletterSchema.safeParse({ email: data.get("email") });
         if (!result.success) {
           const key = result.error.issues[0]?.message;
+          setAttempts((n) => n + 1);
           setStatus({
             kind: "error",
             messageKey: isNewsletterErrorKey(key) ? key : "invalidEmail",
@@ -40,10 +44,10 @@ export function NewsletterForm() {
         event.currentTarget.reset();
       }}
     >
-      <label htmlFor={`${id}-email`} className="type-label text-muted-foreground">
+      <label htmlFor={`${id}-email`} className="nl-label type-label">
         {t("email")}
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="nl-field" data-state={status.kind} data-tick={attempts % 2}>
         <input
           id={`${id}-email`}
           name="email"
@@ -55,32 +59,30 @@ export function NewsletterForm() {
           aria-invalid={status.kind === "error"}
           aria-describedby={`${id}-status`}
           onChange={() => status.kind !== "idle" && setStatus({ kind: "idle" })}
-          className={cn(
-            "h-12 min-w-0 flex-1 rounded-lg border bg-transparent px-4 type-body text-foreground placeholder:text-subtle-foreground",
-            "transition-colors outline-none focus-visible:border-accent",
-            status.kind === "error" ? "border-destructive" : "border-border-strong",
-          )}
+          className="nl-input type-body-lg"
         />
-        <Button type="submit">
-          {t("submit")} <ButtonArrow />
-        </Button>
+        <button type="submit" className="nl-send group/button">
+          <span className="sr-only">{t("submit")}</span>
+          <ButtonArrow />
+        </button>
       </div>
       <p
         id={`${id}-status`}
         role="status"
         aria-live="polite"
-        className={cn(
-          "min-h-4 type-label",
-          status.kind === "error" && "text-destructive",
-          status.kind === "success" && "text-accent",
-          status.kind === "idle" && "text-subtle-foreground",
-        )}
+        className="nl-status type-label"
+        data-kind={status.kind}
       >
-        {status.kind === "error"
-          ? t(`errors.${status.messageKey}`)
-          : status.kind === "success"
-            ? t("success")
-            : t("hint")}
+        <span className="nl-status-icon" aria-hidden="true">
+          {status.kind === "error" ? "!" : status.kind === "success" ? "✓" : ""}
+        </span>
+        <span>
+          {status.kind === "error"
+            ? t(`errors.${status.messageKey}`)
+            : status.kind === "success"
+              ? t("success")
+              : t("hint")}
+        </span>
       </p>
     </form>
   );

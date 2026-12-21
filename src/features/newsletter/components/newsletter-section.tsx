@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl";
 
-import { TechLabel } from "@/components/shared/tech-label";
-
 import { NewsletterForm } from "./newsletter-form";
 
-/** Newsletter (FR-7). The form is honest: nothing is sent or stored. */
+/**
+ * Newsletter (FR-7, D-046): one lime tile on the chalk page, a big line with its last word marked
+ * in ink, and the form. The form is honest: nothing is sent or stored. Styles: `home-editorial.css`.
+ */
 export function NewsletterSection() {
   const t = useTranslations("Home.newsletter");
   return (
@@ -12,18 +13,26 @@ export function NewsletterSection() {
       id="newsletter"
       tabIndex={-1}
       aria-labelledby="newsletter-title"
-      className="relative border-t border-border bg-background-alt py-section outline-none"
+      className="nl relative outline-none"
     >
-      <div className="nv-grid gap-y-8">
-        <div className="col-span-full flex flex-col gap-6 lg:col-span-6">
-          <TechLabel as="p">{t("kicker")}</TechLabel>
-          <h2 id="newsletter-title" className="max-w-statement type-display-lg">
-            {t("title")}
-          </h2>
-        </div>
-        <div className="col-span-full flex flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:justify-end">
-          <p className="max-w-copy text-muted-foreground">{t("body")}</p>
-          <NewsletterForm />
+      <div className="nl-inner nv-grid">
+        <div className="nl-tile">
+          <span className="nl-ghost" aria-hidden="true">
+            <span>@</span>
+          </span>
+          <div className="nl-copy">
+            <p className="nl-kicker type-label">{t("kicker")}</p>
+            <h2 id="newsletter-title" className="nl-title type-display-xl">
+              {t.rich("title", { mark: (chunks) => <mark className="nl-mark">{chunks}</mark> })}
+            </h2>
+          </div>
+          <div className="nl-panel">
+            <p className="nl-body type-body-lg">{t("body")}</p>
+            <NewsletterForm />
+          </div>
+          <span className="nl-stamp" aria-hidden="true">
+            {t("stamp")}
+          </span>
         </div>
       </div>
     </section>

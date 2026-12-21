@@ -168,8 +168,9 @@
     },
     "newsletter": {
       "kicker": "Newsletter",
-      "title": "New arrivals and restocks, first.",
-      "body": "An occasional note when something new lands. Nothing else."
+      "title": "New arrivals and restocks, <mark>first.</mark>",
+      "body": "An occasional note when something new lands. Nothing else.",
+      "stamp": "Prototype"
     },
     "shopTheLook": {
       "pin": "{index}: {name}"
@@ -223,7 +224,10 @@
   },
   "Lookbook": {
     "lookLabel": "Look {index}: ",
-    "viewAll": "View the lookbook"
+    "viewAll": "View the lookbook",
+    "count": "{count, plural, one {# look} other {# looks}}",
+    "pieces": "{count, plural, one {# piece} other {# pieces}}",
+    "piecesLabel": "Pieces in this look"
   },
   "Catalog": {
     "shop": {
