@@ -458,3 +458,27 @@ add a new one that supersedes it.
   name; round swatches; a frosted size strip; a sold-out piece recedes. The heart is the shared
   `WishlistButton`, so it applies wherever that is used.
 - **Date:** 2026-12-21
+
+### D-044 — Product card: "bold contemporary" (supersedes the card parts of D-039, D-040, D-043)
+- **Why:** the owner was not satisfied with the polished card and allowed a better, more modern design
+  system, even if it replaces the project's. Three directions were mocked up; the owner chose the bold one.
+- **What:** the card is a rounded tile tinted by the colour on show (`toneFor` derives a pastel from the
+  swatch hex, no data change; the tint animates through a registered `@property --tone`). It tilts toward
+  the mouse in real CSS 3D with parallax and a moving glare. The photograph and the name are separate
+  links (no stretched overlay). Stickers overhang the photograph (New lime, Sale a round "−N%" in signal
+  orange, Low stock amber, Sold out ink). The heart is a round control that fills with the signal colour
+  and bursts a ring once. Quick view sits under it. A glass size tray replaces the strip: choose a size,
+  then "Add to bag · M" (a size is never guessed; a one-size piece is preselected); touch opens it from a
+  "+". The D-040 turn and swing are gone: hover crossfades to the second photograph and a colour change
+  fades and retints.
+- **Design system (card scope for now):** a neutral chassis plus lime, signal orange and amber as accents;
+  Bricolage Grotesque for names and prices and Instrument Sans for labels (Vazirmatn for both in Persian);
+  radii 30/22/12px, no hairlines, tone-tinted shadows. Tokens in `tokens.css` (`--nv-card-*`, `--nv-lime`,
+  `--nv-flame`, `--nv-amber`), styles in `src/styles/card.css`. Rolling it out to the whole project is a
+  separate decision, taken only if the owner likes the card.
+- **Motion exception:** the tilt is one shared rAF loop (`features/products/lib/card-tilt.ts`) that writes
+  CSS variables. It exists only for a mouse and without `prefers-reduced-motion`, sleeps when every card has
+  settled, and never touches layout. CLAUDE.md rule 6 lists it.
+- **Not done:** the add-to-bag flying dot (the bag sheet already confirms), a third sticker (the badge rule
+  still allows two), the product-page rails and the homepage stages keep their own cards.
+- **Date:** 2026-12-21

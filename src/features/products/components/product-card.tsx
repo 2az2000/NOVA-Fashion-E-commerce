@@ -1,13 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { MaximizeIcon, PlusIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/shared/badge";
 import { MediaImage } from "@/components/shared/media-image";
-import { Price } from "@/components/shared/price";
-import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/features/cart/store/cart-store";
+import { getIntlLocale } from "@/config/i18n";
 import {
   defaultColorId,
   getProductAvailability,
@@ -15,171 +14,214 @@ import {
 } from "@/features/catalog/lib/availability";
 import { getProductBadges, type ProductBadge } from "@/features/catalog/lib/badges";
 import { cardImages } from "@/features/catalog/lib/gallery";
+import { toneCss } from "@/features/catalog/lib/tone";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
+import { formatMoney } from "@/lib/format";
 import type { Product } from "@/types/catalog";
 
-import { CardQuickAdd } from "./card-quick-add";
-import { ColorSwatches } from "./color-swatches";
+import { attachCardTilt } from "../lib/card-tilt";
+import { usePreviewStore } from "../store/preview-store";
+import { CardSizeTray } from "./card-size-tray";
+import { CardSwatches } from "./card-swatches";
 
 export const CARD_SIZES = "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 50vw";
 
+/** How long the outgoing photograph fades before the new colour's photograph appears. */
+const SWAP_MS = 170;
+
 /**
- * Commerce product card (DESIGN.md §9). The name is a link stretched over the card (one primary
- * target → the product page); wishlist, swatches, quick view and quick add sit above it. The
- * photograph is a two-sided print: on pointer devices hover turns it over (CSS 3D) to the second
- * photograph and raises the size strip (`CardQuickAdd`), and choosing another colour swings the new
- * photograph in. Touch keeps the corner Add for one-size pieces only.
+ * Commerce product card (DESIGN.md §9, D-044): a rounded tile tinted by the colour on show, tilting
+ * toward the pointer in real CSS 3D (`card-tilt.ts`). The photograph and the name are separate links
+ * to the product page; the heart, quick view, colour dots and size tray (`CardSizeTray`) are controls
+ * floating in front. Hover shows the second photograph and the tray; touch opens the tray from "+".
+ * Choosing another colour recolours the tile and swaps the photograph.
  */
 export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product; sizes?: string }) {
   const t = useTranslations("Product");
-  const add = useCartStore((state) => state.add);
+  const tCategories = useTranslations("Categories");
+  const openPreview = usePreviewStore((state) => state.open);
+  const cardRef = useRef<HTMLElement>(null);
+  const swapTimer = useRef<number | undefined>(undefined);
   const [colorId, setColorId] = useState(() => defaultColorId(product) ?? "");
-  const [added, setAdded] = useState(false);
-  const [recoloured, setRecoloured] = useState(false);
+  // The photograph lags the colour by one short fade, so the swap reads as a change of print.
+  const [shownId, setShownId] = useState(colorId);
+  const [swapping, setSwapping] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const element = cardRef.current;
+    return element ? attachCardTilt(element) : undefined;
+  }, []);
+  useEffect(() => () => window.clearTimeout(swapTimer.current), []);
+
+  const closeTray = useCallback(() => setOpen(false), []);
+  const chooseColor = (id: string) => {
+    if (id === colorId) return;
+    setColorId(id);
+    setSwapping(true);
+    window.clearTimeout(swapTimer.current);
+    swapTimer.current = window.setTimeout(() => {
+      setShownId(id);
+      setSwapping(false);
+    }, SWAP_MS);
+  };
 
   const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
-  const { primary, secondary } = cardImages(product, colorId);
+  const { primary, secondary } = cardImages(product, shownId);
   const badges = getProductBadges(product);
   const soldOut = getProductAvailability(product) === "sold_out";
-  const quickAdd = getQuickAddVariant(product, colorId);
   const href = {
     pathname: `/product/${product.slug}`,
     query: colorId && colorId !== product.colors[0]?.id ? { color: colorId } : {},
   };
 
   return (
-    <article className="group/card relative flex flex-col gap-3 [@media(hover:hover)]:hover:z-20">
-      <div className="relative aspect-[4/5]">
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-6 -bottom-2 h-6 bg-foreground/35 opacity-0 blur-xl transition-opacity duration-500 ease-out-soft [@media(hover:hover)]:group-hover/card:opacity-100"
-        />
-        {/* The perspective lives on its own layer so the overlays below stay in the card's stacking context, above the stretched link. */}
-        <div
-          className={cn(
-            "absolute inset-0 transition-opacity duration-500 [perspective:90rem]",
-            soldOut && "opacity-60",
-          )}
-        >
-          <div
-            key={colorId}
-            className={cn(
-              "relative size-full [transform-style:preserve-3d]",
-              recoloured && "card-swing",
-            )}
-          >
-            <div
-              data-card-turn
-              className={cn(
-                "relative size-full transition-transform duration-700 ease-in-out-nv [transform-style:preserve-3d]",
-                secondary && "[@media(hover:hover)]:group-hover/card:[transform:rotateY(180deg)]",
-              )}
+    <article
+      ref={cardRef}
+      className="pc"
+      data-open={open ? "true" : undefined}
+      data-sold-out={soldOut ? "true" : undefined}
+      style={color ? ({ "--tone": toneCss(color.hex) } as React.CSSProperties) : undefined}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false);
+      }}
+    >
+      <div className="pc-tilt">
+        <div className="pc-media">
+          {badges.length > 0 ? (
+            <ul className="pc-stickers">
+              {badges.map((badge) => (
+                <li key={badge.kind}>
+                  <ProductSticker badge={badge} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <div className="pc-ctl">
+            <WishlistButton
+              variant="card"
+              productId={product.id}
+              productName={product.name}
+              colorId={colorId}
+            />
+            <button
+              type="button"
+              className="pc-round pc-quickview"
+              aria-label={t("quickViewLabel", { name: product.name })}
+              onClick={() => openPreview(product.slug, colorId)}
             >
-              <div className="absolute inset-0 overflow-hidden bg-panel [backface-visibility:hidden]">
-                {primary ? (
-                  <MediaImage
-                    image={primary}
-                    sizes={sizes}
-                    className={cn(
-                      !secondary &&
-                        "transition-transform duration-700 ease-out-expo group-hover/card:scale-[1.02]",
-                    )}
-                  />
-                ) : null}
-                {secondary ? (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-foreground/35 opacity-0 transition-opacity duration-700 ease-in-out-nv [@media(hover:hover)]:group-hover/card:opacity-100"
-                  />
-                ) : null}
+              <MaximizeIcon aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="pc-stage" data-swap={swapping ? "true" : undefined}>
+            <Link href={href} tabIndex={-1} aria-hidden="true" className="pc-photo">
+              <div className="pc-img pc-img-a">
+                {primary ? <MediaImage image={{ ...primary, alt: "" }} sizes={sizes} /> : null}
               </div>
               {secondary ? (
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 [transform:rotateY(180deg)] overflow-hidden bg-panel [backface-visibility:hidden]"
-                >
+                <div className="pc-img pc-img-b">
                   <MediaImage image={{ ...secondary, alt: "" }} sizes={sizes} />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-foreground/35 transition-opacity duration-700 ease-in-out-nv [@media(hover:hover)]:group-hover/card:opacity-0"
-                  />
                 </div>
               ) : null}
-            </div>
-          </div>
-        </div>
-        {badges.length > 0 ? (
-          <div className="absolute start-3 top-3 z-20 flex flex-wrap gap-1">
-            {badges.map((badge) => (
-              <ProductBadgeLabel key={badge.kind} badge={badge} />
-            ))}
-          </div>
-        ) : null}
-        <WishlistButton
-          productId={product.id}
-          productName={product.name}
-          colorId={colorId}
-          className="absolute end-2 top-2 z-30 size-10 rounded-full bg-background/75 backdrop-blur-sm hover:bg-background"
-        />
-        {quickAdd ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={t("quickAddLabel", { name: product.name, color: color?.name ?? "" })}
-            onClick={() => setAdded(add(product, quickAdd))}
-            className="absolute end-2 bottom-2 z-20 bg-background hover:bg-surface-raised [@media(hover:hover)]:hidden"
-          >
-            {added ? t("added") : t("quickAdd")}
-          </Button>
-        ) : null}
-        <CardQuickAdd
-          key={colorId}
-          product={product}
-          colorId={colorId}
-          colorName={color?.name ?? ""}
-          oneSizeVariant={quickAdd}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="type-product">
-            <Link
-              href={href}
-              className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
-            >
-              <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_0.0625rem] bg-bottom-left bg-no-repeat pb-0.5 transition-[background-size] duration-500 ease-out-expo group-hover/card:bg-[length:100%_0.0625rem] rtl:bg-bottom-right">
-                {product.name}
+            </Link>
+            <span aria-hidden="true" className="pc-glare" />
+            {secondary ? (
+              <span aria-hidden="true" className="pc-pager">
+                <i />
+                <i />
               </span>
+            ) : null}
+          </div>
+
+          {soldOut ? null : (
+            <>
+              <button
+                type="button"
+                className="pc-plus"
+                aria-label={t("chooseSize", { name: product.name })}
+                onClick={() => setOpen(true)}
+              >
+                <PlusIcon aria-hidden="true" />
+              </button>
+              <CardSizeTray
+                key={colorId}
+                product={product}
+                colorId={colorId}
+                oneSizeVariant={getQuickAddVariant(product, colorId)}
+                onClose={closeTray}
+              />
+            </>
+          )}
+        </div>
+
+        <div className="pc-cap">
+          <p className="pc-cat">{tCategories(product.category)}</p>
+          <h3 className="pc-title">
+            <Link href={href} className="pc-name">
+              {product.name}
             </Link>
           </h3>
-          <Price
-            price={product.price}
-            compareAt={product.compareAtPrice}
-            size="sm"
-            className="shrink-0"
-          />
-        </div>
-        {product.colors.length > 1 ? (
-          <div className="relative z-20 -my-1">
-            <ColorSwatches
-              colors={product.colors}
-              selected={colorId}
-              onSelect={(id) => {
-                setColorId(id);
-                setAdded(false);
-                setRecoloured(true);
-              }}
-              productName={product.name}
-            />
+          <div className="pc-row">
+            <CardPrice product={product} />
+            {product.colors.length > 1 ? (
+              <CardSwatches
+                colors={product.colors}
+                selected={colorId}
+                onSelect={chooseColor}
+                productName={product.name}
+              />
+            ) : color ? (
+              <p className="pc-colour-name">{color.name}</p>
+            ) : null}
           </div>
-        ) : color ? (
-          <p className="text-xs text-muted-foreground">{color.name}</p>
-        ) : null}
+        </div>
       </div>
     </article>
+  );
+}
+
+function CardPrice({ product }: { product: Product }) {
+  const t = useTranslations("Price");
+  const intl = getIntlLocale(useLocale());
+  const price = product.price;
+  const compareAt = product.compareAtPrice;
+  const discounted =
+    compareAt !== undefined &&
+    compareAt.currency === price.currency &&
+    compareAt.amountMinor > price.amountMinor;
+  return (
+    <p className="pc-price" data-sale={discounted ? "true" : undefined}>
+      {discounted ? <span className="sr-only">{t("now")} </span> : null}
+      <span data-price>{formatMoney(price, intl)}</span>
+      {discounted ? (
+        <>
+          <span className="sr-only"> {t("was")} </span>
+          <s>{formatMoney(compareAt, intl)}</s>
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+function ProductSticker({ badge }: { badge: ProductBadge }) {
+  const t = useTranslations("Badges");
+  if (badge.kind === "sale") {
+    return (
+      <span className="pc-sticker" data-kind="sale">
+        <span aria-hidden="true" dir="ltr">
+          {t("saleShort", { percent: badge.percent })}
+        </span>
+        <span className="sr-only">{t("sale", { percent: badge.percent })}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="pc-sticker" data-kind={badge.kind}>
+      {t(badge.kind)}
+    </span>
   );
 }
 

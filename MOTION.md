@@ -158,7 +158,21 @@ entrance or inertia: the face simply changes with the chapter. Arrow keys, Home 
 chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
 chapter and plate. Opacity and transform only.
 
-## Card polish (D-043)
+## Card system (D-044)
+
+Supersedes "Card polish", "Card turn" and "Card size strip" below. One shared rAF loop eases each card's
+tilt toward the mouse (lerp 0.16, lift 0.12; at most 7 degrees about X and 8.5 about Y, calmer over the
+size tray) and writes `--rx --ry --lift --mx --my --px --py` on the card; CSS turns them into rotation,
+a 0.75rem lift with a 2.5 % scale, a larger tinted shadow, a parallax shift of the photograph (up to
+0.625rem against the tilt) and the glare. The loop sleeps when every card has settled. Mouse only, and
+not under reduced motion; touch cards are flat. Hover crossfades to the second photograph (550 ms, scale
+1.12 to 1) and the pager dots swap; choosing a colour fades the photograph out (170 ms), swaps it and
+animates the tint (800 ms, `@property --tone`). The size tray rises 1.6rem and fades in (550 ms) with a
+blur only while it is open. The heart scales 0.4 to 1.3 to 1 and a ring bursts once on save. Springs
+(`cubic-bezier(.34,1.56,.64,1)`) for small controls, `ease-out-expo` for the rest. Opacity and transform
+only; reduced motion is instant and the tilt is off.
+
+## Card polish (D-043, superseded by D-044)
 
 While a card's print turns, the face turning away darkens and the face arriving lightens (35 % ink,
 700 ms, same easing), so the turn has light. A soft contact shadow fades in under the photograph on hover.

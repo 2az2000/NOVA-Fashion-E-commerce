@@ -88,16 +88,23 @@ test.describe("variants and bag", () => {
     await page.goto("/en/product/n29-drawstring-pouch");
     await expect(page.getByRole("button", { name: "Sold out" })).toBeDisabled();
     await page.goto("/en/shop/accessories");
-    await expect(
-      page.getByRole("button", { name: "Add Drawstring Pouch, Ecru to bag" }),
-    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Choose a size: Drawstring Pouch" })).toHaveCount(
+      0,
+    );
   });
 
-  test("quick add works for an unambiguous one-size product and persists", async ({ page }) => {
+  test("quick add works for an unambiguous one-size product and persists", async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto("/en/shop/accessories");
     const bagButton = page.getByRole("button", { name: "Bag, 1 item" });
+    const card = page.locator("article").filter({ hasText: "Canvas Tote" });
     await expect(async () => {
-      await page.getByRole("button", { name: "Add Canvas Tote, Black to bag" }).click();
+      // Pointer devices raise the tray on hover; touch opens it from the "+".
+      if (isMobile) await card.getByRole("button", { name: "Choose a size: Canvas Tote" }).tap();
+      else await card.hover();
+      await card.getByRole("button", { name: "Add to bag" }).click({ timeout: 1500 });
       await expect(bagButton).toBeVisible({ timeout: 1000 });
     }).toPass();
 

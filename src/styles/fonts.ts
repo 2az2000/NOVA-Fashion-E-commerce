@@ -1,4 +1,11 @@
-import { Bodoni_Moda, Jost, Noto_Naskh_Arabic, Vazirmatn } from "next/font/google";
+import {
+  Bodoni_Moda,
+  Bricolage_Grotesque,
+  Instrument_Sans,
+  Jost,
+  Noto_Naskh_Arabic,
+  Vazirmatn,
+} from "next/font/google";
 
 import { cn } from "@/lib/utils";
 
@@ -8,6 +15,18 @@ const display = Bodoni_Moda({
   style: ["normal", "italic"],
   axes: ["opsz"],
   variable: "--font-bodoni",
+  display: "swap",
+});
+// The product card's faces (D-044): a bold grotesque for names and prices, a clean UI sans for labels.
+const cardDisplay = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+const cardUi = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
   display: "swap",
 });
 const sans = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
@@ -32,4 +51,6 @@ export const fontVariables = cn(
   sans.variable,
   persian.variable,
   persianDisplay.variable,
+  cardDisplay.variable,
+  cardUi.variable,
 );

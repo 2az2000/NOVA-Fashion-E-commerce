@@ -186,6 +186,7 @@
   "Badges": {
     "new": "New",
     "sale": "−{percent}%",
+    "saleShort": "−{percent}%",
     "soldOut": "Sold out",
     "lowStock": "Low stock"
   },
@@ -196,6 +197,10 @@
     "quickAdd": "Add",
     "quickAddLabel": "Add {name}, {color} to bag",
     "quickAddSizeLabel": "Add {name}, {color}, size {size} to bag",
+    "addToBagSize": "Add to bag · {size}",
+    "chooseSize": "Choose a size: {name}",
+    "closeSizes": "Close size picker",
+    "oneSize": "One size",
     "added": "Added",
     "wishlistAdd": "Save {name} to wishlist",
     "wishlistRemove": "Remove {name} from wishlist",

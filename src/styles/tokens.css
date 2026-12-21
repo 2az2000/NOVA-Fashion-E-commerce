@@ -19,6 +19,14 @@
   --nv-ink-2: #665d50;
   --nv-ink-3: #8f8676;
   --nv-danger: #a3302a;
+  /* Product card palette (D-044): a neutral chassis and three loud accents used sparingly. */
+  --nv-card-ink: #14120e;
+  --nv-card-ink-2: #5d574c;
+  --nv-card-paper: #fffdf9;
+  --nv-lime: #d4ff3b;
+  --nv-flame: #ff4a1c;
+  --nv-amber: #ffb81f;
+
   --nv-line: rgb(30 26 21 / 0.12);
   --nv-line-strong: rgb(30 26 21 / 0.3);
 

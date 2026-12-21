@@ -186,6 +186,7 @@
   "Badges": {
     "new": "جدید",
     "sale": "{percent, number}٪ تخفیف",
+    "saleShort": "−{percent, number}٪",
     "soldOut": "ناموجود",
     "lowStock": "موجودی محدود"
   },
@@ -196,6 +197,10 @@
     "quickAdd": "افزودن",
     "quickAddLabel": "افزودن {name}، {color} به سبد",
     "quickAddSizeLabel": "افزودن {name}، {color}، سایز {size} به سبد",
+    "addToBagSize": "افزودن به سبد · {size}",
+    "chooseSize": "انتخاب سایز: {name}",
+    "closeSizes": "بستن انتخاب سایز",
+    "oneSize": "تک‌سایز",
     "added": "اضافه شد",
     "wishlistAdd": "ذخیره‌ی {name} در علاقه‌مندی‌ها",
     "wishlistRemove": "حذف {name} از علاقه‌مندی‌ها",
