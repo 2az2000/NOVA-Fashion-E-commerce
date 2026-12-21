@@ -151,7 +151,9 @@
     },
     "collection": {
       "label": "Featured collection",
-      "cta": "Shop {collection}"
+      "cta": "Shop {collection}",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}",
+      "list": "Pieces in this collection"
     },
     "categories": {
       "kicker": "Browse",
@@ -172,7 +174,10 @@
       "body": "An occasional note when something new lands. Nothing else."
     },
     "shopTheLook": {
-      "pin": "{index}: {name}"
+      "pin": "{index}: {name}",
+      "list": "Pieces in this look",
+      "count": "{count, plural, one {# piece} other {# pieces}}",
+      "view": "View piece"
     }
   },
   "Categories": {

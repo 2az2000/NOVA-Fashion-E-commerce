@@ -151,7 +151,9 @@
     },
     "collection": {
       "label": "کالکشن منتخب",
-      "cta": "خرید از {collection}"
+      "cta": "خرید از {collection}",
+      "pieces": "{count, plural, one {# قطعه} other {# قطعه}}",
+      "list": "قطعه‌های این کالکشن"
     },
     "categories": {
       "kicker": "مرور",
@@ -172,7 +174,10 @@
       "body": "یک یادداشت گاه‌به‌گاه وقتی چیز تازه‌ای می‌رسد. نه بیشتر."
     },
     "shopTheLook": {
-      "pin": "{index}: {name}"
+      "pin": "{index}: {name}",
+      "list": "قطعه‌های این استایل",
+      "count": "{count, plural, one {# قطعه} other {# قطعه}}",
+      "view": "مشاهده قطعه"
     }
   },
   "Categories": {
