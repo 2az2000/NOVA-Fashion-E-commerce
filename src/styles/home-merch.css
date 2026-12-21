@@ -1,0 +1,729 @@
+/*
+ * Homepage merchandising sections (D-046): the featured collection ("cs-") and Shop the look ("lk-").
+ * Both reuse the product card's language: tinted tiles, spring easing, overhanging stickers, lime for
+ * the new and the active, flame for focus. Opacity and transform only; hover rules sit behind
+ * (hover: hover) where they would otherwise stick on touch; reduced motion gets the same layouts
+ * without movement.
+ */
+
+@property --cs-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* ═════════════════ Featured collection ═════════════════ */
+
+.cs {
+  --cs-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --d: 1;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+[dir="rtl"] .cs {
+  --d: -1;
+}
+
+.cs-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.cs-chapter {
+  padding: 0.1875rem 0.625rem;
+  border: 0.125rem solid var(--nv-ink);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.cs-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.cs-specs > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--nv-linen) 55%, var(--nv-paper) 45%);
+  box-shadow: inset 0 0 0 0.0625rem color-mix(in srgb, var(--nv-ink) 10%, transparent);
+}
+
+.cs-specs dt {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--nv-ink-2);
+}
+
+.cs-specs dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+:lang(fa) .cs-specs dt {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The stage as a swipeable row: photograph first, then every card. */
+.cs-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--nv-gutter);
+  margin-inline: calc(var(--nv-margin) * -1);
+  padding: 1rem var(--nv-margin) 1.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--nv-margin);
+  scrollbar-width: none;
+}
+
+.cs-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-photo {
+  position: relative;
+  flex: none;
+  width: min(56vw, 16rem);
+  scroll-snap-align: start;
+  outline: none;
+  transition: transform 0.9s var(--cs-spring);
+}
+
+.cs-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 0.5rem solid var(--nv-paper);
+  border-radius: 1.875rem;
+  background: var(--nv-linen);
+  box-shadow: 0 1.5rem 2.5rem -1.5rem color-mix(in srgb, var(--nv-ink) 55%, transparent);
+}
+
+.cs-img {
+  transition: scale 1s var(--ease-out-expo);
+}
+
+.cs-photo:hover .cs-img {
+  scale: 1.05;
+}
+
+.cs-photo:focus-visible .cs-frame {
+  outline: 0.1875rem solid var(--nv-flame);
+  outline-offset: 0.25rem;
+}
+
+.cs-tag {
+  position: absolute;
+  z-index: 2;
+  bottom: 1.5rem;
+  inset-inline-start: -0.75rem;
+  padding: 0.4375rem 0.8125rem;
+  border: 0.1875rem solid var(--nv-paper);
+  border-radius: 999px;
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: calc(var(--d) * -7deg);
+  box-shadow: 0 0.5rem 1rem -0.375rem color-mix(in srgb, var(--nv-ink) 45%, transparent);
+  transition: rotate 0.6s var(--cs-spring);
+}
+
+:lang(fa) .cs-tag {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cs-cards {
+  display: contents;
+}
+
+.cs-slot {
+  flex: none;
+  width: min(58vw, 16rem);
+  scroll-snap-align: start;
+}
+
+/* ───────── Wide screens: the hand of cards ───────── */
+@media (min-width: 80rem) {
+  .cs-stage {
+    --step: 16.5;
+    --n: 4;
+    container-type: inline-size;
+    position: relative;
+    display: block;
+    aspect-ratio: 1.72;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .cs-stage[data-count="3"] {
+    --step: 18;
+    --n: 3;
+  }
+
+  .cs-stage[data-count="2"] {
+    --step: 21;
+    --n: 2;
+  }
+
+  .cs-stage[data-count="1"] {
+    --n: 1;
+  }
+
+  .cs-photo {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    width: 28cqw;
+    transform: translateY(-50%) rotate(calc(var(--d) * -3deg));
+  }
+
+  .cs-cards {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .cs-slot {
+    --o: calc(var(--i) - (var(--n) - 1) / 2);
+    position: absolute;
+    top: 50%;
+    z-index: calc(var(--i) + 1);
+    width: 24cqw;
+    /* The slot is the pointer's fixed target; the card moves inside it (.cs-lift). */
+    inset-inline-start: calc(62.5cqw - 12cqw + var(--o) * var(--step) * var(--cs-open) * 1cqw);
+    transform: translateY(calc(-50% + var(--o) * var(--o) * 1.1cqw))
+      rotate(calc(var(--d) * var(--o) * 5deg * var(--cs-open)));
+  }
+
+  .cs-lift {
+    transition: transform 0.7s var(--cs-spring);
+  }
+
+  .cs-slot:is(:hover, :focus-within) {
+    z-index: 20;
+  }
+
+  /* The lifted card straightens against the fan's rotation, rises and grows; neighbours part. */
+  .cs-slot:is(:hover, :focus-within) .cs-lift {
+    transform: translateY(-2.4cqw) rotate(calc(var(--d) * var(--o) * -5deg)) scale(1.07);
+  }
+
+  .cs-slot:is(:hover, :focus-within) ~ .cs-slot .cs-lift {
+    transform: translateX(calc(var(--d) * 4.5cqw)) rotate(calc(var(--d) * 2deg));
+  }
+
+  .cs-slot:has(~ .cs-slot:is(:hover, :focus-within)) .cs-lift {
+    transform: translateX(calc(var(--d) * -3cqw)) rotate(calc(var(--d) * -2deg));
+  }
+
+  /* The photograph steps aside and its sticker swings. */
+  .cs-stage:has(.cs-slot:is(:hover, :focus-within)) .cs-photo {
+    transform: translateY(-50%) translateX(calc(var(--d) * -2cqw)) rotate(calc(var(--d) * -7deg));
+  }
+
+  .cs-stage:has(.cs-slot:is(:hover, :focus-within)) .cs-tag {
+    rotate: calc(var(--d) * 8deg);
+  }
+}
+
+/* The deck opens as the stage scrolls into view (scroll-driven, no script). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 80rem) and (prefers-reduced-motion: no-preference) {
+    .cs-stage {
+      animation: cs-open linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+
+@keyframes cs-open {
+  from {
+    --cs-open: 0;
+  }
+  to {
+    --cs-open: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-photo,
+  .cs-lift,
+  .cs-tag,
+  .cs-img {
+    transition: none;
+  }
+}
+
+/* ═════════════════ Shop the look ═════════════════ */
+
+.lk {
+  --lk-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.lk-photo-col {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.lk-count {
+  display: inline-flex;
+  padding: 0.3125rem 0.75rem;
+  border-radius: 999px;
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+:lang(fa) .lk-count {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ───────── The framed photograph ───────── */
+.lk-frame {
+  position: relative;
+  aspect-ratio: 87 / 100;
+  overflow: hidden;
+  border: 0.5rem solid var(--nv-paper);
+  border-radius: 1.875rem;
+  background: var(--nv-linen);
+  box-shadow: 0 1.75rem 3rem -1.75rem color-mix(in srgb, var(--nv-ink) 55%, transparent);
+}
+
+/* Photograph, scrim, pins and tiles zoom as one toward the pin that is in use. */
+.lk-zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+  transition: transform 1s var(--ease-out-expo);
+}
+
+.lk-frame[data-active="true"] .lk-zoom {
+  transform: scale(1.14);
+}
+
+.lk-scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--nv-ink) 30%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+.lk-frame[data-active="true"] .lk-scrim {
+  opacity: 1;
+}
+
+.lk-spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lk-spot[data-on="true"] {
+  z-index: 3;
+}
+
+/* ───────── Pins ───────── */
+.lk-pin {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  outline: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.4s,
+    scale 0.5s var(--lk-spring);
+}
+
+.lk-pin-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0.1875rem solid var(--nv-paper);
+  border-radius: 50%;
+  background: var(--nv-ink);
+  color: var(--nv-paper);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 800;
+  box-shadow: 0 0.5rem 1rem -0.25rem color-mix(in srgb, var(--nv-ink) 60%, transparent);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.lk-pin-ring {
+  position: absolute;
+  inset: 0.25rem;
+  border-radius: 50%;
+  border: 0.1875rem solid var(--nv-lime);
+  background: color-mix(in srgb, var(--nv-lime) 35%, transparent);
+  animation: lk-pulse 2.4s var(--ease-out-expo) infinite;
+  animation-delay: calc(var(--i) * 0.55s);
+}
+
+@keyframes lk-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  70%,
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+.lk-pin:focus-visible .lk-pin-dot {
+  outline: 0.1875rem solid var(--nv-flame);
+  outline-offset: 0.1875rem;
+}
+
+.lk-spot[data-on="true"] .lk-pin {
+  scale: 1.18;
+}
+
+.lk-spot[data-on="true"] .lk-pin-dot {
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+}
+
+.lk-spot[data-on="true"] .lk-pin-ring {
+  animation: none;
+  opacity: 0;
+}
+
+.lk-spot[data-dim="true"] .lk-pin {
+  opacity: 0.55;
+}
+
+/* ───────── The product tile that rises beside a pin ───────── */
+.lk-tile {
+  --lk-w: min(15.5rem, calc(100% - 1.5rem));
+  position: absolute;
+  z-index: 4;
+  width: var(--lk-w);
+  /* Near the pin, but never past the photograph's edge. */
+  left: clamp(0.75rem, calc(var(--x) * 1% - 1.75rem), calc(100% - var(--lk-w) - 0.75rem));
+  perspective: 40rem;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s,
+    translate 0.6s var(--lk-spring),
+    scale 0.6s var(--lk-spring),
+    rotate 0.6s var(--lk-spring);
+  scale: 0.9;
+  rotate: calc(var(--tilt, 1) * 5deg);
+}
+
+.lk-tile[data-side="start"] {
+  left: clamp(
+    0.75rem,
+    calc(var(--x) * 1% - var(--lk-w) + 1.75rem),
+    calc(100% - var(--lk-w) - 0.75rem)
+  );
+  --tilt: -1;
+}
+
+.lk-tile[data-level="below"] {
+  top: calc(var(--y) * 1% + 2.25rem);
+  translate: 0 1rem;
+}
+
+.lk-tile[data-level="above"] {
+  bottom: calc((100 - var(--y)) * 1% + 2.25rem);
+  translate: 0 -1rem;
+}
+
+.lk-tile[data-on="true"] {
+  opacity: 1;
+  scale: 1;
+  rotate: 0deg;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.lk-tile-in {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+  padding: 0.625rem;
+  border-radius: 1.375rem;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--nv-ink);
+  outline: none;
+  background: color-mix(in oklab, var(--tone, hsl(38 24% 78%)) 55%, var(--nv-paper));
+  box-shadow:
+    inset 0 0.0625rem 0 color-mix(in srgb, white 70%, transparent),
+    0 1.5rem 2rem -1rem color-mix(in srgb, var(--nv-ink) 60%, transparent);
+  transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) translateZ(0);
+  will-change: transform;
+}
+
+.lk-tile-in:focus-visible {
+  outline: 0.1875rem solid var(--nv-flame);
+  outline-offset: 0.1875rem;
+}
+
+.lk-tile-photo {
+  position: relative;
+  flex: none;
+  width: 4.75rem;
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--tone, hsl(38 24% 78%)) 40%, var(--nv-paper));
+}
+
+.lk-tile-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+}
+
+.lk-tile-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.lk-tile-color {
+  font-size: 0.75rem;
+  color: var(--nv-ink-2);
+}
+
+.lk-tile-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+:lang(fa) .lk-tile-go {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lk-tile-arrow {
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0.1875rem;
+  border-radius: 50%;
+  background: var(--nv-lime);
+}
+
+[dir="rtl"] .lk-tile-arrow {
+  scale: -1 1;
+}
+
+.lk-tile-glare {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%),
+    color-mix(in srgb, white 45%, transparent),
+    transparent 55%
+  );
+  transition: opacity 0.4s;
+}
+
+.lk-tile-in:hover .lk-tile-glare {
+  opacity: 1;
+}
+
+/* ───────── The plain list, mirrored ───────── */
+.lk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lk-row {
+  border-radius: 1.375rem;
+  background: color-mix(in oklab, var(--tone, hsl(38 24% 78%)) 35%, var(--nv-paper));
+  transition:
+    translate 0.5s var(--lk-spring),
+    background 0.4s,
+    box-shadow 0.4s;
+}
+
+.lk-row-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding-inline: 0.5rem 1rem;
+  border-radius: inherit;
+  outline: none;
+}
+
+.lk-row-link:focus-visible {
+  outline: 0.1875rem solid var(--nv-flame);
+  outline-offset: 0.1875rem;
+}
+
+.lk-row-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--nv-ink);
+  color: var(--nv-paper);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 800;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    scale 0.5s var(--lk-spring);
+}
+
+.lk-row-photo {
+  position: relative;
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--tone, hsl(38 24% 78%)) 40%, var(--nv-paper));
+}
+
+.lk-row-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.lk-row-name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.lk-row-color {
+  font-size: 0.8125rem;
+  color: var(--nv-ink-2);
+}
+
+.lk-row-arrow {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0.35;
+  transition:
+    opacity 0.3s,
+    translate 0.4s var(--lk-spring);
+}
+
+[dir="rtl"] .lk-row-arrow {
+  scale: -1 1;
+}
+
+.lk-row[data-on="true"] {
+  translate: calc(var(--d, 1) * 0.5rem) 0;
+  box-shadow: 0 1.25rem 1.75rem -1.25rem color-mix(in srgb, var(--nv-ink) 55%, transparent);
+  background: color-mix(in oklab, var(--tone, hsl(38 24% 78%)) 60%, var(--nv-paper));
+}
+
+[dir="rtl"] .lk-row[data-on="true"] {
+  --d: -1;
+}
+
+.lk-row[data-on="true"] .lk-row-num {
+  background: var(--nv-lime);
+  color: var(--nv-ink);
+  scale: 1.18;
+}
+
+.lk-row[data-on="true"] .lk-row-arrow {
+  opacity: 1;
+  translate: 0.25rem -0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-pin-ring {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .lk-zoom,
+  .lk-scrim,
+  .lk-tile,
+  .lk-pin,
+  .lk-row,
+  .lk-row-num,
+  .lk-row-arrow {
+    transition: none;
+  }
+
+  .lk-frame[data-active="true"] .lk-zoom {
+    transform: none;
+  }
+}
