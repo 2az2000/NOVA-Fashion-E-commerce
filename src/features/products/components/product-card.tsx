@@ -8,7 +8,11 @@ import { MediaImage } from "@/components/shared/media-image";
 import { Price } from "@/components/shared/price";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/features/cart/store/cart-store";
-import { defaultColorId, getQuickAddVariant } from "@/features/catalog/lib/availability";
+import {
+  defaultColorId,
+  getProductAvailability,
+  getQuickAddVariant,
+} from "@/features/catalog/lib/availability";
 import { getProductBadges, type ProductBadge } from "@/features/catalog/lib/badges";
 import { cardImages } from "@/features/catalog/lib/gallery";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
@@ -38,6 +42,7 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
   const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
   const { primary, secondary } = cardImages(product, colorId);
   const badges = getProductBadges(product);
+  const soldOut = getProductAvailability(product) === "sold_out";
   const quickAdd = getQuickAddVariant(product, colorId);
   const href = {
     pathname: `/product/${product.slug}`,
@@ -47,8 +52,17 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
   return (
     <article className="group/card relative flex flex-col gap-3 [@media(hover:hover)]:hover:z-20">
       <div className="relative aspect-[4/5]">
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-6 -bottom-2 h-6 bg-foreground/35 opacity-0 blur-xl transition-opacity duration-500 ease-out-soft [@media(hover:hover)]:group-hover/card:opacity-100"
+        />
         {/* The perspective lives on its own layer so the overlays below stay in the card's stacking context, above the stretched link. */}
-        <div className="absolute inset-0 [perspective:90rem]">
+        <div
+          className={cn(
+            "absolute inset-0 transition-opacity duration-500 [perspective:90rem]",
+            soldOut && "opacity-60",
+          )}
+        >
           <div
             key={colorId}
             className={cn(
@@ -74,6 +88,12 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
                     )}
                   />
                 ) : null}
+                {secondary ? (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-foreground/35 opacity-0 transition-opacity duration-700 ease-in-out-nv [@media(hover:hover)]:group-hover/card:opacity-100"
+                  />
+                ) : null}
               </div>
               {secondary ? (
                 <div
@@ -81,6 +101,10 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
                   className="absolute inset-0 [transform:rotateY(180deg)] overflow-hidden bg-panel [backface-visibility:hidden]"
                 >
                   <MediaImage image={{ ...secondary, alt: "" }} sizes={sizes} />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-foreground/35 transition-opacity duration-700 ease-in-out-nv [@media(hover:hover)]:group-hover/card:opacity-0"
+                  />
                 </div>
               ) : null}
             </div>
@@ -97,7 +121,7 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
           productId={product.id}
           productName={product.name}
           colorId={colorId}
-          className="absolute end-1 top-1 z-30"
+          className="absolute end-2 top-2 z-30 size-10 rounded-full bg-background/75 backdrop-blur-sm hover:bg-background"
         />
         {quickAdd ? (
           <Button
@@ -126,7 +150,9 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
               href={href}
               className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
             >
-              {product.name}
+              <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_0.0625rem] bg-bottom-left bg-no-repeat pb-0.5 transition-[background-size] duration-500 ease-out-expo group-hover/card:bg-[length:100%_0.0625rem] rtl:bg-bottom-right">
+                {product.name}
+              </span>
             </Link>
           </h3>
           <Price

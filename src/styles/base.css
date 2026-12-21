@@ -1954,3 +1954,23 @@
 @utility card-swing {
   animation: card-swing 0.7s var(--ease-out-expo) both;
 }
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.45);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The heart pops once when a piece is saved (not on load). */
+@utility heart-pop {
+  animation: heart-pop 0.5s var(--ease-out-expo);
+}

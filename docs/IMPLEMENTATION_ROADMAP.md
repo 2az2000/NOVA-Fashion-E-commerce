@@ -92,3 +92,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-21 | 4 (catalogue) | Product card photograph turns over in 3D on hover and swings in on colour change (D-040). Tests in `e2e/card-quick-add.spec.ts`. |
 | 2026-12-21 | 4 (catalogue) | Shop floor (D-041): category tabs with counts, "My size" tailor's rule saved on the device, cards step back when out of it, compact header. `e2e/shop-size.spec.ts`, `size-fit.test.ts`. |
 | 2026-12-21 | 4 (catalogue) | D-041 withdrawn (D-042): no saved size, no tabs; the work goes into the product card itself. |
+| 2026-12-21 | 4 (catalogue) | Product card polish (D-043): frosted round heart with pop, light on the turn, contact shadow, name underline, round swatches, sold-out recedes. |

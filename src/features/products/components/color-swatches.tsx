@@ -49,7 +49,7 @@ export function ColorSwatches({
             >
               <span
                 className={cn(
-                  "size-4 outline outline-offset-2 transition-[outline-color] duration-150",
+                  "size-4 rounded-full outline outline-offset-2 transition-[outline-color] duration-150",
                   active
                     ? "outline-accent"
                     : "outline-border-strong group-hover/swatch:outline-foreground",

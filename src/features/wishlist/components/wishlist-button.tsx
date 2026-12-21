@@ -2,6 +2,7 @@
 
 import { HeartIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ export function WishlistButton({
     state.items.some((item) => item.productId === productId),
   );
   const toggle = useWishlistStore((state) => state.toggle);
+  const [popped, setPopped] = useState(false);
   return (
     <button
       type="button"
@@ -31,7 +33,7 @@ export function WishlistButton({
       aria-label={
         saved ? t("wishlistRemove", { name: productName }) : t("wishlistAdd", { name: productName })
       }
-      onClick={() => toggle(productId, colorId)}
+      onClick={() => setPopped(toggle(productId, colorId))}
       className={cn(
         "inline-flex size-11 items-center justify-center text-foreground transition-colors hover:text-accent",
         className,
@@ -40,7 +42,11 @@ export function WishlistButton({
       <HeartIcon
         aria-hidden="true"
         strokeWidth={1.5}
-        className={cn("size-4", saved && "fill-current text-accent")}
+        className={cn(
+          "size-4",
+          saved && "fill-current text-accent",
+          saved && popped && "heart-pop",
+        )}
       />
     </button>
   );

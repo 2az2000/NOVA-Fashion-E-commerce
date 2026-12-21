@@ -174,7 +174,7 @@ Motion: `MOTION.md`.
 
 **Product card:** 4:5 photograph on `panel`, a two-sided print: on hover (pointer devices) it turns
 over in 3D to the second photograph, and choosing another colour swings that colour's photograph in
-from the side. Badges top-start; wishlist top-end. On hover or focus a size strip rises over the bottom of the photograph: "Add to bag" and Quick view
+from the side. Badges top-start; the wishlist heart top-end is a round frosted button, so it reads on any photograph, and it pops once when a piece is saved. A sold-out piece's photograph recedes (60 % opacity). The name draws an underline on hover; swatches are round. On hover or focus a size strip rises over the bottom of the photograph: "Add to bag" and Quick view
 on one line, then the sizes as equal cells; a size goes straight to the bag, sold-out sizes are struck
 through and disabled, a one-size piece gets one Add button (touch keeps a corner Add for one-size
 pieces only, and the card is a link). Below: name and price on one line, then the swatches when there

@@ -85,4 +85,34 @@ test.describe("Card size strip", () => {
     }).toPass();
     await expect(card.locator("img").first()).toHaveAttribute("src", /blush/);
   });
+
+  test("saving a piece pops its heart once, and a reload does not pop it again", async ({
+    page,
+  }) => {
+    await page.goto("/en/shop");
+    const card = page.locator("article").filter({ hasText: "Garment-Dyed Hoodie" });
+    const heart = card.getByRole("button", { name: "Save Garment-Dyed Hoodie to wishlist" });
+    await expect(async () => {
+      await heart.click();
+      await expect(
+        card.getByRole("button", { name: "Remove Garment-Dyed Hoodie from wishlist" }),
+      ).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await expect(card.locator("svg.heart-pop")).toHaveCount(1);
+    await page.reload();
+    const saved = page
+      .locator("article")
+      .filter({ hasText: "Garment-Dyed Hoodie" })
+      .getByRole("button", { name: "Remove Garment-Dyed Hoodie from wishlist" });
+    await expect(saved).toBeVisible();
+    await expect(saved.locator("svg.heart-pop")).toHaveCount(0);
+  });
+
+  test("a sold-out piece recedes", async ({ page }) => {
+    await page.goto("/en/shop/accessories");
+    const card = page.locator("article").filter({ hasText: "Drawstring Pouch" });
+    await expect(card.locator("span", { hasText: "Sold out" })).toBeVisible();
+    const photo = card.locator("[data-card-turn]").locator("xpath=../..");
+    await expect.poll(() => photo.evaluate((el) => getComputedStyle(el).opacity)).toBe("0.6");
+  });
 });

@@ -449,3 +449,12 @@ add a new one that supersedes it.
   the turning photograph (D-040) stay. The Edit test now counts direct list children, because the strip
   is a list inside a card.
 - **Date:** 2026-12-21
+
+### D-043 — Product card polish (no new behaviour)
+- **Why:** the owner asked for the card itself to be better, without new features, and freed the design
+  system from its limits.
+- **What:** a round frosted wishlist heart that is visible on dark photographs, with a one-time pop;
+  light and shade on the two faces during the turn; a contact shadow; an underline that draws under the
+  name; round swatches; a frosted size strip; a sold-out piece recedes. The heart is the shared
+  `WishlistButton`, so it applies wherever that is used.
+- **Date:** 2026-12-21

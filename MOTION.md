@@ -158,6 +158,13 @@ entrance or inertia: the face simply changes with the chapter. Arrow keys, Home 
 chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
 chapter and plate. Opacity and transform only.
 
+## Card polish (D-043)
+
+While a card's print turns, the face turning away darkens and the face arriving lightens (35 % ink,
+700 ms, same easing), so the turn has light. A soft contact shadow fades in under the photograph on hover.
+The name's underline draws in from the inline start (500 ms). The heart pops once (scale 1.45 then back,
+500 ms) when a piece is saved, never on load. Opacity and transform only; reduced motion is instant.
+
 ## Card turn (D-040)
 
 The photograph of a product card is a two-sided print (`CSS perspective` on its box, `preserve-3d`, both

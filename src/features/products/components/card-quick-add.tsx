@@ -50,7 +50,7 @@ export function CardQuickAdd({
   return (
     <div
       className={cn(
-        "absolute inset-x-0 bottom-0 z-20 hidden flex-col gap-2 bg-background/95 p-2.5 pt-2",
+        "absolute inset-x-0 bottom-0 z-20 hidden flex-col gap-2 bg-background/80 p-2.5 pt-2 backdrop-blur-md",
         "translate-y-2 opacity-0 transition-[transform,opacity] duration-300 ease-out-soft",
         "group-focus-within/card:translate-y-0 group-focus-within/card:opacity-100",
         "[@media(hover:hover)]:flex [@media(hover:hover)]:group-hover/card:translate-y-0",
