@@ -425,3 +425,17 @@ add a new one that supersedes it.
   a single photograph keep the old subtle scale. `data-card-turn` marks the turning element for tests.
 - **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
 - **Date:** 2026-12-21
+
+### D-041 — The shop floor: "My size" and category tabs
+- **Why:** the owner released the design system's limits and asked for a more modern, much more
+  user-friendly shop with attractive, smart effects, while the page stays a product listing.
+- **What:** `SizeRuler` (`features/catalog/components`): a clothing row and a shoe row, a saved choice per
+  kind (`size-preference-store`, key `nova.size.v1`, rehydrated by `StoreHydrator`, parsed by
+  `parseSizePreference`, never trusted). Rules in `features/catalog/lib/size-fit.ts` (tested):
+  `fitFor` answers fits, out or unknown per card and colour. Cards step back when out, and
+  `CardQuickAdd` marks the saved size. "Only in M" is a server-built link to the existing `size` filter,
+  so filtering stays in the URL. Category tabs are links on the existing `category` key, counted
+  against the other active filters. The shop header is shorter so products start higher.
+- **Not done:** a sticky bar, sorting available pieces first (the server does not know the size), a
+  count of pieces in the saved size.
+- **Date:** 2026-12-21

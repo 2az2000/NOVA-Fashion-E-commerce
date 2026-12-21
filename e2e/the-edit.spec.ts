@@ -28,9 +28,8 @@ test.describe("The Edit", () => {
       page.getByRole("heading", { level: 2, name: "The Edit", exact: true }),
     ).toBeAttached();
     await expect(section.getByText("Just in", { exact: true })).toBeAttached();
-    const items = section
-      .getByRole("list", { name: "The pieces in this edit" })
-      .getByRole("listitem");
+    // Direct children only: a card's size strip is a list too.
+    const items = section.getByRole("list", { name: "The pieces in this edit" }).locator("> li");
     await expect(items).toHaveCount(4);
     for (const [index, [role, name, slug]] of PIECES.entries()) {
       const item = items.nth(index);

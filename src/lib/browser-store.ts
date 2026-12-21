@@ -19,6 +19,8 @@ export const storageKeys = {
   cart: "nova.cart.v2",
   /** Wishlist: product IDs (+ colour) (zustand persist envelope). */
   wishlist: "nova.wishlist.v1",
+  /** The visitor's clothing and shoe size (zustand persist envelope). */
+  size: "nova.size.v1",
   /** Recently viewed product IDs, newest first (JSON array). */
   recent: "nova.recent.v1",
 } as const;
