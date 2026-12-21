@@ -158,6 +158,15 @@ entrance or inertia: the face simply changes with the chapter. Arrow keys, Home 
 chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
 chapter and plate. Opacity and transform only.
 
+## Card turn (D-040)
+
+The photograph of a product card is a two-sided print (`CSS perspective` on its box, `preserve-3d`, both
+faces `backface-visibility: hidden`). Hover on a pointer device turns it 180 degrees about the vertical
+axis in 700 ms (`ease-in-out-nv`) to the second photograph; the hovered card rises above its neighbours
+while it turns. A piece with one photograph keeps the earlier 2 % scale. Choosing another swatch swings the
+new colour's photograph in from -75 degrees in 700 ms (`card-swing`, once per change, not on load). Touch
+never turns; reduced motion makes both instant. Transform and opacity only, no rAF.
+
 ## Card size strip (D-039)
 
 The strip on a product card (`CardQuickAdd`) rises 0.5rem and fades in over 300 ms on hover or focus

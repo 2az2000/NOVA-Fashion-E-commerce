@@ -415,3 +415,13 @@ add a new one that supersedes it.
   recently viewed get the same card. Touch is unchanged.
 - **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
 - **Date:** 2026-12-21
+
+### D-040 — Product cards: the photograph turns over
+- **Why:** the owner wanted a more creative card than D-039 while keeping the page a normal product
+  listing. Earlier mock-ups were rejected, so this changes one thing the visitor sees every time: the
+  card photograph.
+- **What:** the cross-fade to the second photograph becomes a 3D turn (hover, pointer devices), and a
+  colour change swings the new photograph in. Real photographs on both faces; no new asset. Pieces with
+  a single photograph keep the old subtle scale. `data-card-turn` marks the turning element for tests.
+- **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
+- **Date:** 2026-12-21

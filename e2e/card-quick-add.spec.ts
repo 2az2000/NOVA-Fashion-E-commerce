@@ -59,4 +59,30 @@ test.describe("Card size strip", () => {
     ]);
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
+
+  test("hover turns the photograph over to the second one", async ({ page }) => {
+    await page.goto("/en/shop/jackets");
+    const card = page.locator("article").filter({ hasText: "Drape Trench Coat" });
+    const turn = card.locator("[data-card-turn]");
+    expect(await turn.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    await card.hover();
+    // rotateY(180deg): the first matrix element is -1.
+    await expect
+      .poll(() => turn.evaluate((el) => getComputedStyle(el).transform))
+      .toMatch(/^matrix3d\(-1,/);
+  });
+
+  test("choosing another colour swings that colour's photograph in", async ({ page }) => {
+    await page.goto("/en/shop");
+    const card = page.locator("article").filter({ hasText: "Garment-Dyed Hoodie" });
+    const front = card.locator("img").first();
+    const before = await front.getAttribute("src");
+    await expect(async () => {
+      await card.getByRole("button", { name: "Colour: Blush" }).click();
+      await expect(card.locator("img").first()).not.toHaveAttribute("src", before ?? "", {
+        timeout: 1000,
+      });
+    }).toPass();
+    await expect(card.locator("img").first()).toHaveAttribute("src", /blush/);
+  });
 });

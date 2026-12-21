@@ -13,6 +13,7 @@ import { getProductBadges, type ProductBadge } from "@/features/catalog/lib/badg
 import { cardImages } from "@/features/catalog/lib/gallery";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import type { Product } from "@/types/catalog";
 
 import { CardQuickAdd } from "./card-quick-add";
@@ -22,15 +23,17 @@ export const CARD_SIZES = "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 50
 
 /**
  * Commerce product card (DESIGN.md §9). The name is a link stretched over the card (one primary
- * target → the product page); wishlist, swatches, quick view and quick add sit above it. On pointer
- * devices hover cross-fades to the second photograph and raises the size strip (`CardQuickAdd`);
- * touch keeps the corner Add for one-size pieces only.
+ * target → the product page); wishlist, swatches, quick view and quick add sit above it. The
+ * photograph is a two-sided print: on pointer devices hover turns it over (CSS 3D) to the second
+ * photograph and raises the size strip (`CardQuickAdd`), and choosing another colour swings the new
+ * photograph in. Touch keeps the corner Add for one-size pieces only.
  */
 export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product; sizes?: string }) {
   const t = useTranslations("Product");
   const add = useCartStore((state) => state.add);
   const [colorId, setColorId] = useState(() => defaultColorId(product) ?? "");
   const [added, setAdded] = useState(false);
+  const [recoloured, setRecoloured] = useState(false);
 
   const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
   const { primary, secondary } = cardImages(product, colorId);
@@ -42,23 +45,47 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
   };
 
   return (
-    <article className="group/card relative flex flex-col gap-3">
-      <div className="relative aspect-[4/5] overflow-hidden bg-panel">
-        {primary ? (
-          <MediaImage
-            image={primary}
-            sizes={sizes}
-            className="transition-transform duration-700 ease-out-expo group-hover/card:scale-[1.02]"
-          />
-        ) : null}
-        {secondary ? (
+    <article className="group/card relative flex flex-col gap-3 [@media(hover:hover)]:hover:z-20">
+      <div className="relative aspect-[4/5]">
+        {/* The perspective lives on its own layer so the overlays below stay in the card's stacking context, above the stretched link. */}
+        <div className="absolute inset-0 [perspective:90rem]">
           <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-0 transition-opacity duration-500 ease-out-soft [@media(hover:hover)]:group-hover/card:opacity-100"
+            key={colorId}
+            className={cn(
+              "relative size-full [transform-style:preserve-3d]",
+              recoloured && "card-swing",
+            )}
           >
-            <MediaImage image={{ ...secondary, alt: "" }} sizes={sizes} />
+            <div
+              data-card-turn
+              className={cn(
+                "relative size-full transition-transform duration-700 ease-in-out-nv [transform-style:preserve-3d]",
+                secondary && "[@media(hover:hover)]:group-hover/card:[transform:rotateY(180deg)]",
+              )}
+            >
+              <div className="absolute inset-0 overflow-hidden bg-panel [backface-visibility:hidden]">
+                {primary ? (
+                  <MediaImage
+                    image={primary}
+                    sizes={sizes}
+                    className={cn(
+                      !secondary &&
+                        "transition-transform duration-700 ease-out-expo group-hover/card:scale-[1.02]",
+                    )}
+                  />
+                ) : null}
+              </div>
+              {secondary ? (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 [transform:rotateY(180deg)] overflow-hidden bg-panel [backface-visibility:hidden]"
+                >
+                  <MediaImage image={{ ...secondary, alt: "" }} sizes={sizes} />
+                </div>
+              ) : null}
+            </div>
           </div>
-        ) : null}
+        </div>
         {badges.length > 0 ? (
           <div className="absolute start-3 top-3 z-20 flex flex-wrap gap-1">
             {badges.map((badge) => (
@@ -117,6 +144,7 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
               onSelect={(id) => {
                 setColorId(id);
                 setAdded(false);
+                setRecoloured(true);
               }}
               productName={product.name}
             />

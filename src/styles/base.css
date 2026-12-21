@@ -1938,3 +1938,19 @@
     }
   }
 }
+
+@keyframes card-swing {
+  from {
+    opacity: 0;
+    transform: rotateY(-75deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotateY(0);
+  }
+}
+
+/* A product card's photograph swings in from the side when its colour is changed. */
+@utility card-swing {
+  animation: card-swing 0.7s var(--ease-out-expo) both;
+}

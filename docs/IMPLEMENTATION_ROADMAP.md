@@ -89,3 +89,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-19 | 4 (catalogue) | `/shop` becomes The Index (D-037): typographic list with a swinging print, slim bar, filter drawer; plain grid below 64rem or without hover. Category pages unchanged. `e2e/shop-index.spec.ts`. |
 | 2026-12-21 | 4 (catalogue) | The Index withdrawn (D-038): `/shop` is the plain header, sidebar and grid again; category pages keep the D-036 header. Next: improve this page step by step with the owner. |
 | 2026-12-21 | 4 (catalogue) | Product cards (D-039): a size strip rises on hover or focus (a size goes straight to the bag, sold-out sizes disabled), name and price on one line, the colour named. `e2e/card-quick-add.spec.ts`. |
+| 2026-12-21 | 4 (catalogue) | Product card photograph turns over in 3D on hover and swings in on colour change (D-040). Tests in `e2e/card-quick-add.spec.ts`. |
