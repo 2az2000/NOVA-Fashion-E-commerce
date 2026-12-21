@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-/** The shop header's category doors and the filter tool (D-046). Everything is URL state. */
+/** The shop header's category doors and the filter tool (D-047). Everything is URL state. */
 
 test.describe("shop floor", () => {
   test("category doors are the category filter: real links with live counts", async ({ page }) => {

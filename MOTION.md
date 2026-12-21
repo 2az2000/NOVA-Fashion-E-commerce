@@ -219,3 +219,31 @@ The index shows only where `(min-width: 64rem) and (hover: hover)`; otherwise th
 depends on hover alone. Reduced motion: the prints cross-fade and nothing turns, rows do not rise.
 Opacity and transform only; cards and rows stay flat, so no click is ever blocked.
 
+
+## Homepage sections (D-046)
+
+All CSS; no new rAF loop and no new JS animation. Reduced motion: no pulse, zoom, deck opening or fan
+transitions, same layouts. Hover effects are gated by `(hover: hover)`; touch gets the simple version.
+
+| Piece | How |
+| --- | --- |
+| Collection deck | Cards are rotated along a slight arc; hover or `:focus-within` lifts, straightens and scales the card to 1.07 while neighbours part. The photograph steps aside. First sight: the deck opens from a stack, a `view()` scroll timeline animating a registered `--cs-open` property, behind `@supports (animation-timeline: view())`. The card tilt is the existing shared rAF loop |
+| Shop the look | Pins pulse lime (staggered). The active pin scales and turns lime; a tile rises beside it (tilt via the existing card tilt); photograph, pins and tile zoom 1.14x toward the pin under a scrim; the list row lights. Touch: first tap opens, second follows (`hover: none`). The only JS is one `useState` for the active pin (`look-board.tsx`) |
+| Lookbook | Cards use the individual `translate`, `rotate`, `scale` properties: on hover or focus the card straightens and steps forward, neighbours slide apart (mirrored in RTL), a glass panel rises. Arrival fan: `view()` timeline, gated by `@supports`, `(hover: hover)` and no-preference. Below `lg` a snap row |
+| Brand story | The taped print squares up slowly on hover (`rotate`) |
+| Newsletter | The ink pill turns slightly on hover or focus; the send button turns flame on hover; an error nudges and rings the field |
+| Rhythm | The Edit, category carousel and Turntable Stage keep their behaviour; only sizes changed (see D-046). The Stage has no pinned scroll mode |
+
+## Shop floor (D-047)
+
+CSS only; the only JS is the price slider's debounced router push (state, not animation). Everything
+animated sits inside `prefers-reduced-motion: no-preference`; origins are mirrored in RTL.
+
+| Piece | How |
+| --- | --- |
+| Coin | The catalogue size counts up from 0 on load: a registered `@property --sf-n` integer and a CSS counter |
+| Doors | Stagger in on load; hover pops and tilts the photograph; the active door fills with ink |
+| Chips, badges | Pop in (scale and opacity) when added |
+| Groups | `<details>` open and close smoothly through `::details-content` (height; Chrome-class browsers, others toggle instantly); options, size washes and histogram bars re-play their entrance when a group opens |
+| Result count | Ticks on every change; the share meter's width transitions |
+| Filter sheet | Slides up from the bottom (transform) |

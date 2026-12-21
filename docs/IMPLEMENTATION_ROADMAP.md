@@ -95,3 +95,5 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-21 | 4 (catalogue) | Product card polish (D-043): frosted round heart with pop, light on the turn, contact shadow, name underline, round swatches, sold-out recedes. |
 | 2026-12-21 | 4 (catalogue) | Product card "bold contemporary" (D-044): tinted tile, 3D tilt (one shared rAF), stickers, glass size tray, new card faces and tokens. `tone.test.ts`, `e2e/card-quick-add.spec.ts`. |
 | 2026-12-21 | 1 (foundation) | Design system rolled out project-wide (D-045): chalk/ink chassis, flame/lime/amber accents, Bricolage Grotesque + Instrument Sans, radius tokens, rounded primitives and frames. |
+| 2026-12-21 | 2 (homepage) | Homepage sections and rhythm (D-046): collection as a dealt hand of cards, Shop the look with answering pins, fanned lookbook, taped brand story, lime newsletter tile, tighter carousel / The Edit / Stage. `e2e/home.spec.ts` unchanged. |
+| 2026-12-21 | 4 (catalogue) | `/shop` header and sidebar (D-047): count-up coin, category doors, sticky filter tool with chips, histogram price range, bottom filter sheet. `shop-floor.test.ts`, `e2e/shop-floor.spec.ts`. |

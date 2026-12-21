@@ -6,7 +6,7 @@ import type { Locale } from "@/config/i18n";
 import { getCatalogSize } from "@/services/catalog";
 
 /**
- * The shop's header (D-046): a kicker, the title in the display face with the size of the catalogue
+ * The shop's header (D-047): a kicker, the title in the display face with the size of the catalogue
  * counting up beside it, and one line about the range. The category doors that complete it live in
  * `CategoryDoors`, inside the results, because they follow the filters. Static: it prerenders.
  */

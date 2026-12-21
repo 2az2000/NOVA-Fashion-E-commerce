@@ -12,7 +12,7 @@ import { Link } from "@/i18n/navigation";
 const DOOR_SIZES = "64px";
 
 /**
- * The shop header's category doors (D-046): one pill per category with a real photograph from it
+ * The shop header's category doors (D-047): one pill per category with a real photograph from it
  * and the live count of pieces left by the other filters. They are the `category` filter itself:
  * links that add or drop the category in the URL (several can be on), so the header and the
  * sidebar always agree and nothing is hidden. "All" clears the category filter.

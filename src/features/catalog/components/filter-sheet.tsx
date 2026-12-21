@@ -8,7 +8,7 @@ import type * as React from "react";
 import { Button } from "@/components/ui/button";
 
 /**
- * Phone filters (D-046): a bottom sheet that rises over the page. The same panel as the sidebar
+ * Phone filters (D-047): a bottom sheet that rises over the page. The same panel as the sidebar
  * (chips, groups, price) sits inside it, and the apply bar at the foot always says what the filters
  * leave: "Show 12 products". Filters are links, so the count updates while the sheet stays open.
  */

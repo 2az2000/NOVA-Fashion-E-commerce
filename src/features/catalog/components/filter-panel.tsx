@@ -15,7 +15,7 @@ import { PriceRange } from "./price-range";
 const index = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 /**
- * The filter tool (D-046): a status line with a prominent "Clear all", the filters that are on as
+ * The filter tool (D-047): a status line with a prominent "Clear all", the filters that are on as
  * removable chips, then rounded groups that open and close (native details, so they work without
  * JavaScript). Every option is a real link (FR-3): filters work without JS, are shareable and are
  * crawlable-safe through the canonical on each page. `aria-current` marks applied values; options

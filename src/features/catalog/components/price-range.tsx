@@ -11,7 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 const COMMIT_MS = 450;
 
 /**
- * The price control (D-046): a histogram of the pieces at each price over a two-handle range. The
+ * The price control (D-047): a histogram of the pieces at each price over a two-handle range. The
  * readout and the highlighted bars follow the handles live; the page follows a beat after they
  * stop. It is a real GET form, so without JavaScript the handles still submit `min` and `max` with
  * every other filter carried along as hidden fields (the noscript button applies them).

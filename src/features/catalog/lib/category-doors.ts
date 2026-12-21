@@ -6,7 +6,7 @@ import { isListed } from "./filter";
 import { cardImages } from "./gallery";
 
 /**
- * The shop header's category doors (D-046): one real product photograph per category, from the
+ * The shop header's category doors (D-047): one real product photograph per category, from the
  * most popular piece that has a front photograph, with the colour it is shown in (the door's
  * tone). Never an editorial photograph. A category with no photographed piece still gets a door
  * (`image: null`), so the row always lists every category the catalogue has.

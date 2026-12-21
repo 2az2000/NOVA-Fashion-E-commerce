@@ -32,7 +32,7 @@ export interface CatalogViewProps {
   /** Locale-free path of the page, e.g. `/shop/hoodies`. */
   basePath: string;
   scope?: { category?: ProductCategory; collection?: string };
-  /** The shop's header strip of category doors (D-046); only `/shop` has it. */
+  /** The shop's header strip of category doors (D-047); only `/shop` has it. */
   doors?: boolean;
 }
 

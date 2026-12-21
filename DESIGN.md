@@ -68,8 +68,9 @@ change of paper tone and 1px hairlines.
 
 1. **The figure stands inside the word.** NØ and VA are set edge to edge on either side of a
    cut-out photograph, like a magazine cover you can walk into.
-2. **Shop the look.** A photograph with numbered pins, always mirrored by a plain list of the same
-   links, so nobody has to aim at a picture.
+2. **Shop the look.** A framed photograph with numbered pins that answer (a lime pulse, a tinted
+   product tile that rises and tilts, the photograph zooms toward the pin), always mirrored by a plain
+   list of the same links that lights up in step, so nobody has to aim at a picture.
 3. **Hover to the next photograph.** Cards cross-fade to the product's second image.
 
 ## 6. Components
@@ -107,7 +108,9 @@ in `features/products/lib/edit.ts` (photographed, in stock, a stand-in from the 
 never more than four). Cards are the unchanged `ProductCard`; the photograph is not a link and has
 no pins; only the lead piece is claimed as worn. Tablet and phone stack: masthead, photograph,
 cards 2 × 2, one outline button. With fewer than two pieces the section falls back to the plain
-new-arrivals rail. RTL mirrors the rails. Arrival and tilt: `MOTION.md`.
+new-arrivals rail. RTL mirrors the rails. Arrival and tilt: `MOTION.md`. Since D-046 the lg layout is
+one fanned row (a compact masthead; two caption cards either side of a four-column plate, the outer
+pieces lower than the inner ones) about 860px tall; tablet and phone are unchanged.
 
 **The Turntable Stage** (homepage, replaces the Best sellers rail): the one dark moment in the
 ivory page, a full-bleed ink band (`bg-foreground text-background`, hard top and bottom edges; the
@@ -124,6 +127,39 @@ numbers, ranks, "#1" or urgency anywhere. Chalk matte and card, lime accents, ro
 quick add and wishlist come alive after hydration. Tablet: label card below the stage; phone: one
 column, a snap strip. Fewer than two qualifying best sellers falls back to the plain rail. RTL
 mirrors layout and every rotation. Motion: `MOTION.md`.
+
+**Featured collection** (homepage, D-046): "the dealt hand". Statement, story, the collection's spec
+pills and the CTA on the inline start; on the end one framed, slightly tilted photograph (3:4, paper mat,
+a lime "N pieces" sticker) beside up to four real `ProductCard`s fanned like a hand of cards. Below `xl`
+and on touch it is a snap-scrolling row. At most one viewport tall.
+
+**Shop the look** (homepage, D-046): a framed photograph (max 34rem wide) with pins that are real focusable
+links; the active pin (hover, focus, or its list row) turns lime, a tone-tinted product tile rises beside
+it and tilts to the pointer, the photograph zooms toward the pin under a scrim, and the matching row of the
+mirrored list lights up. Touch: the first tap opens the tile, the second follows the link.
+
+**Lookbook, Brand story, Newsletter** (homepage tail, D-046): the lookbook is three overlapping, rotated,
+white-framed photographs with lime number stickers and a "N looks" roundel; the active one straightens and
+steps forward while a glass panel rises with the caption and the piece links (a snap row on touch and
+below `lg`; `/lookbook` shows the same cards in an offset grid). The brand story is a big display
+statement with numbered principle chips beside a taped, crooked print of the boutique photograph with an
+overhanging "No logos" roundel. The newsletter is a lime tile (a deliberate exception to "accents are never
+a section background" for this one band) with a large ink line whose last word sits in an ink pill, a pill
+field with a round ink send button, and an ink "Prototype" roundel. Soft card-style shadows on these tiles
+are allowed (the owner's brief overrides the old no-shadow note).
+
+**Shop header and filter tool** (`/shop`, D-047): a display-face title with a tilted lime coin holding the
+catalogue size (it counts up in CSS), then "category doors": one pill per category with a tinted real
+product photograph and a live count, as real links to the `category` filter (several can be on; nothing is
+hidden; a category left with no pieces is an inert dashed door). The sidebar is a sticky tool: status line,
+a loud "Clear all", active filters as ink chips with one-tap removal, native `<details>` groups with count
+badges (category and collection as ink rows with a lime tick, sizes as an even chip grid whose lime wash
+rises with the number of pieces, colours as tinted pill swatches, price as a histogram over a two-handle
+range with a live readout and a GET-form fallback, availability as a switch). The toolbar's result count is
+large and ticks on change ("of N" and a share meter appear once filtered). On phones the filters open in a
+bottom sheet with the same panel and a sticky "Show N products" bar, and the chips also sit in a row under
+the toolbar. Category, collection and search pages share the sidebar and toolbar; only `/shop` has the
+header and doors.
 
 **The Rail** (product page, replaces "You may also like" when at least three pieces qualify): a
 port of the reference "Product Rail Gallery" (`docs/prompt/ProductRailGalleryPrompt.md`) with real
@@ -209,7 +245,7 @@ components (catalogue swatch data excepted).
 | **Price** | Tabular digits. Compare-at follows in muted text with line-through and an sr-only "was". The sale price is never red; the `Sale` badge signals it |
 | **Badges** | `type-micro`, 1px outline. `Sale` is the only filled badge. Max two per card |
 | **Form controls** | 48px, `panel` background, 1px `border-strong`, accent focus; label above; error below with `aria-describedby` |
-| **Filter rail** | Desktop: sticky start column with accordions and removable chips. Mobile: full-height sheet with sticky "Show N results" |
+| **Filter rail** | Desktop: sticky start column: status, "Clear all", removable ink chips, rounded `<details>` groups with badges, histogram price range. Mobile: bottom sheet with the same panel and a sticky "Show N products" bar (D-047) |
 | **Variant picker** | Colour chips with swatch; 44px size squares; unavailable = line-through + `aria-disabled`, still focusable to explain why |
 | **Plate (product page)** | Three-sided turntable of the product's photographs, thumbnail strip, full-screen zoom dialog, "Plate n of 3" caption with the sample-photography note; see The Turntable Dossier |
 | **Cart drawer** | Inline-end sheet with 80px thumbnails, sticky totals, free-shipping progress |

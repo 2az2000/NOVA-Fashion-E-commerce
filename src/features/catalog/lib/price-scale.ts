@@ -1,5 +1,5 @@
 /**
- * The price control's scale (shop filter panel, D-046): round bounds for a slider and a small
+ * The price control's scale (shop filter panel, D-047): round bounds for a slider and a small
  * histogram of how many pieces sit in each slice, so the control shows where the range is.
  * Pure; the figures are major units (dollars) of the pieces the other filters leave in play.
  */

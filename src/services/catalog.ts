@@ -81,7 +81,7 @@ export async function queryCatalog(
   return { ...result, universe };
 }
 
-/** The shop header's category doors: a real photograph per category (D-046). */
+/** The shop header's category doors: a real photograph per category (D-047). */
 export async function getCategoryDoors(locale: Locale): Promise<CategoryDoor[]> {
   return categoryDoors(await getAllProducts(locale));
 }

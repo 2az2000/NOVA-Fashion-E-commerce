@@ -500,3 +500,46 @@ add a new one that supersedes it.
 - **Not done:** the hero's own colours, the studio backdrops and the dark Turntable band keep their
   palette; the product-page plate and rail frames keep their editorial shapes beyond rounded corners.
 - **Date:** 2026-12-21
+
+### D-046 — Homepage sections and rhythm
+- **Why:** the owner found some homepage sections far too big and others still plain, not built with the
+  creative mindset of the hero, the category carousel, The Edit and the Turntable Stage. A manager agent
+  split the work between three workers; the manager reviewed and merged.
+- **What:** (1) Featured collection: "the dealt hand", a fan of real `ProductCard`s beside one framed
+  photograph (was a full-column 3/4 photograph). (2) Shop the look: a framed photograph with pins that
+  pulse, a rising tilting product tile, zoom and scrim, active state shared with the mirrored list, a
+  first-tap rule on touch; one small client leaf (`look-board.tsx`), pin geometry in
+  `campaigns/lib/look-pins.ts` (tested). (3) Lookbook: overlapping rotated photographs that straighten and
+  reveal the pieces; Brand story: a statement beside a taped print; Newsletter: a lime tile (an explicit
+  exception to "accents are never a section background"); `Home.newsletter.title` now carries a
+  `<mark>` rendered with `t.rich`. (4) The category carousel, The Edit (one fanned row at lg) and the
+  Turntable Stage are tighter (`home-rhythm.css` scale: `rhythm-tight/base/categories/edit`; a few lines
+  in `base.css` for the stage). The Stage has no pinned scroll mode; the earlier description of one was
+  wrong.
+- **Motion:** CSS only (scroll-driven `view()` openings behind `@supports`); no new rAF. CLAUDE.md
+  rule 6 is unchanged. See `MOTION.md`.
+- **Not done:** hover and touch feel on real devices, Safari and Firefox, reduced-motion rendering of the
+  new sections, tablet widths of the collection and lookbook rows.
+- **Date:** 2026-12-21
+
+### D-047 — The /shop header and sidebar
+- **Why:** the owner asked for the /shop header and sidebar to be improved with a creative, smart mindset.
+  Still rejected: parallax header copy, The Index, anything that hides products.
+- **What:** a shop-specific `ShopHeader` (the shared `PageHeader` is untouched): a count-up coin and
+  "category doors", the `category` filter as real links with live counts and tinted product photographs.
+  The sidebar and phone sheet are one filter tool (chips with one-tap removal, "Clear all", native
+  `<details>` groups, a size grid, colour pills, a histogram price range that is a real GET form without
+  JS, availability switch); the toolbar shows a large ticking count with "of N" and a share meter.
+  Filters stay URL-driven. The bottom sheet uses the Radix Dialog primitive directly (`SheetContent` has
+  no bottom variant).
+- **Rules (`filter.ts`, services):** `facets.price` is a scale (round bounds, step, 12 buckets, widened to
+  include a range already in the URL); `facets.categories` lists every category with count 0 when the other
+  filters leave none; `CatalogResult.universe` (pieces in the page's scope) feeds "of N"; new
+  `getCategoryDoors` and `getCatalogSize`. Tests: `shop-floor.test.ts`, `e2e/shop-floor.spec.ts`.
+- **Notes:** `shop-floor.css` is unlayered, so a Tailwind utility like `lg:hidden` loses to it on the same
+  element (`.sf-chips-row` states its breakpoint in CSS). Two quiet exceptions to opacity/transform only:
+  the group height animation and the registered integer of the coin. Category, collection and search pages
+  also get the new sidebar and toolbar.
+- **Not done:** Firefox and Safari (no `::details-content`, different range thumbs), screen-reader testing,
+  the no-JS price form rendered by hand, a door scrolled into view on phones.
+- **Date:** 2026-12-21
