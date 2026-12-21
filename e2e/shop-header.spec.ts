@@ -1,6 +1,6 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-/** The category header (D-036): the collections parallax, short, with rising cards. The shop itself is the Index (D-037). */
+/** The category header (D-036): the collections parallax, short, with rising cards. The shop itself keeps the plain header (D-038). */
 
 const offset = (layer: Locator) =>
   layer.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
@@ -64,8 +64,17 @@ test.describe("Category header", () => {
     await expect(page.locator(".parallax-hero-short img").first()).toBeAttached();
   });
 
+  test("the shop keeps the plain page header and its cards still rise", async ({ page }) => {
+    await page.goto("/en/shop");
+    await expect(page.getByRole("heading", { level: 1, name: "Shop" })).toBeVisible();
+    await expect(page.locator(".parallax-hero-short")).toHaveCount(0);
+    const card = page.locator("li.shop-reveal").first();
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  });
+
   test("never scrolls sideways, in either language", async ({ page }) => {
-    for (const url of ["/en/shop/jackets", "/fa/shop/shoes"]) {
+    for (const url of ["/en/shop", "/fa/shop", "/en/shop/jackets", "/fa/shop/shoes"]) {
       await page.goto(url);
       const [scrollWidth, innerWidth] = await page.evaluate(() => [
         document.documentElement.scrollWidth,

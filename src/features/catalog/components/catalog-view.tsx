@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { type Locale } from "@/config/i18n";
 import type { CatalogResult } from "@/features/catalog/lib/filter";
-import { categoryLinkQuery, isCategoryCurrent } from "@/features/catalog/lib/index-view";
 import {
   activeFilterCount,
   type CatalogQuery,
@@ -20,11 +19,10 @@ import { ProductCard } from "@/features/products/components/product-card";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
 import { Link } from "@/i18n/navigation";
 import { queryCatalog } from "@/services/catalog";
-import { type ProductCategory, productCategories } from "@/types/catalog";
+import type { ProductCategory } from "@/types/catalog";
 
 import { FilterPanel } from "./filter-panel";
 import { FilterSheet } from "./filter-sheet";
-import { ShopIndex } from "./shop-index";
 import { SortSelect } from "./sort-select";
 
 export interface CatalogViewProps {
@@ -33,8 +31,6 @@ export interface CatalogViewProps {
   /** Locale-free path of the page, e.g. `/shop/hoodies`. */
   basePath: string;
   scope?: { category?: ProductCategory; collection?: string };
-  /** `index` is the shop's typographic Index (D-037); the default is the sidebar and grid. */
-  layout?: "grid" | "index";
 }
 
 /** Listing with URL-driven filters. The heading is static; results stream (FR-3). */
@@ -55,7 +51,6 @@ export async function CatalogBody({
   locale,
   basePath,
   scope = {},
-  layout = "grid",
   query,
 }: Omit<CatalogViewProps, "searchParams"> & { query: CatalogQuery }) {
   const result = await queryCatalog(locale, query, scope);
@@ -76,7 +71,6 @@ export async function CatalogBody({
       facets={result.facets}
       hrefFor={hrefFor}
       hide={{ categories: Boolean(scope.category), collections: Boolean(scope.collection) }}
-      compact={layout === "index"}
     />
   );
 
@@ -96,104 +90,6 @@ export async function CatalogBody({
       href: hrefFor({ ...query, sort: value, page: 1 }),
     })),
   ];
-
-  if (layout === "index") {
-    const tCategory = await getTranslations({ locale, namespace: "Categories" });
-    const categoryNames = Object.fromEntries(productCategories.map((c) => [c, tCategory(c)]));
-    const filterSheet = (
-      <FilterSheet
-        triggerLabel={
-          filterCount > 0 ? t("filters.openCount", { count: filterCount }) : t("filters.open")
-        }
-        title={t("filters.title")}
-        description={t("filters.description")}
-        closeLabel={t("filters.close")}
-        showLabel={t("filters.show", { results: resultsLabel })}
-      >
-        {panel}
-      </FilterSheet>
-    );
-    const cards = (
-      <ul className="grid grid-cols-2 gap-x-[var(--nv-gutter)] gap-y-12 md:grid-cols-3" role="list">
-        {result.items.map((product) => (
-          <li key={product.id}>
-            <ProductCard product={product} sizes="(min-width: 768px) 30vw, 50vw" />
-          </li>
-        ))}
-      </ul>
-    );
-    return (
-      <div className="shop-scope">
-        <div className="shop-bar">
-          <div className="nv-grid">
-            <div className="col-span-full flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between md:gap-8">
-              <nav
-                aria-label={t("index.categories")}
-                className="-mx-(--nv-margin) [scrollbar-width:none] overflow-x-auto px-(--nv-margin)"
-              >
-                <ul className="flex gap-6 whitespace-nowrap" role="list">
-                  {[null, ...productCategories].map((category) => (
-                    <li key={category ?? "all"}>
-                      <Link
-                        href={hrefFor(categoryLinkQuery(query, category))}
-                        scroll={false}
-                        aria-current={isCategoryCurrent(query, category) ? "page" : undefined}
-                        className="shop-cat type-label"
-                      >
-                        {category ? categoryNames[category] : t("index.all")}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <div className="flex shrink-0 flex-col gap-3 md:flex-row md:items-center">
-                <p className="type-label text-muted-foreground md:me-2" role="status">
-                  {resultsLabel}
-                </p>
-                <div className="flex items-center gap-3">
-                  <SortSelect
-                    className="max-md:flex-1"
-                    label={t("sort.label")}
-                    value={result.sort}
-                    options={sorts}
-                  />
-                  {filterSheet}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="nv-grid gap-y-6 pt-6">
-          <div className="col-span-full empty:hidden">
-            <ActiveFilters
-              locale={locale}
-              query={query}
-              result={result}
-              hrefFor={hrefFor}
-              scope={scope}
-            />
-          </div>
-          {result.items.length === 0 ? (
-            <div className="col-span-full">
-              <EmptyState locale={locale} clearHref={hrefFor({ ...emptyQuery, q: query.q })} />
-            </div>
-          ) : (
-            <>
-              <div className="col-span-full shop-grid-only">{cards}</div>
-              <div className="col-span-full shop-index-only">
-                <ShopIndex products={result.items} categoryNames={categoryNames} />
-              </div>
-              <div className="col-span-full">
-                <Pagination locale={locale} query={query} result={result} hrefFor={hrefFor} />
-              </div>
-              <ProductPreviewDialog products={result.items} />
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="nv-grid gap-y-8">

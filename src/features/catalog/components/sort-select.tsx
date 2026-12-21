@@ -4,16 +4,13 @@ import { ChevronDownIcon } from "lucide-react";
 import { useId } from "react";
 
 import { useRouter } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 
 /** Sort control: a native select; each option carries its server-built URL. */
 export function SortSelect({
   label,
   value,
   options,
-  className,
 }: {
-  className?: string;
   label: string;
   value: string;
   options: { value: string; label: string; href: string }[];
@@ -21,11 +18,11 @@ export function SortSelect({
   const router = useRouter();
   const id = useId();
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div className="flex items-center gap-2">
       <label htmlFor={id} className="sr-only sm:not-sr-only sm:type-label sm:text-muted-foreground">
         {label}
       </label>
-      <div className="relative max-md:flex-1">
+      <div className="relative">
         <select
           id={id}
           value={value}
@@ -33,7 +30,7 @@ export function SortSelect({
             const option = options.find((candidate) => candidate.value === event.target.value);
             if (option) router.push(option.href, { scroll: false });
           }}
-          className="h-10 w-full appearance-none border border-border-strong bg-panel ps-3 pe-9 type-label text-foreground outline-none focus-visible:border-accent md:w-auto"
+          className="h-10 appearance-none border border-border-strong bg-panel ps-3 pe-9 type-label text-foreground outline-none focus-visible:border-accent"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>

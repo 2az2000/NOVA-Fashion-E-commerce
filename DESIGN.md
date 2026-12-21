@@ -157,7 +157,7 @@ Zoom opens the full-screen photograph dialog. The product name is set in English
 pages (`lang="en"`); everything else mirrors in RTL, including the turn direction. The server
 markup carries every chapter and the buy panel. Motion: `MOTION.md`.
 
-**The Index** (the shop, `/shop`): the catalogue set as a typographic list instead of a wall of
+**The Index** (withdrawn, D-038; `/shop` is the sidebar and grid again): the catalogue set as a typographic list instead of a wall of
 cards. A slim masthead (kicker, Bodoni "Shop", a one-line brief) with the size of the catalogue as a
 ghost numeral; a sticky bar of category links (filters inside the shop, current one underlined),
 the count, Sort and one Filters button that opens the facets in a side drawer (only size, colour and

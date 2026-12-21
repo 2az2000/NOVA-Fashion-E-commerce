@@ -87,3 +87,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-19 | 4 (collections) | Collections index: four-layer scroll parallax header (native scroll timeline, no GSAP/Lenis) and compact chapters (D-035). e2e: `collections.spec.ts`. |
 | 2026-12-19 | 4 (catalogue) | `/shop` and `/shop/[category]`: short four-layer parallax header with real product photographs, rising cards (D-036). `e2e/shop-header.spec.ts`. |
 | 2026-12-19 | 4 (catalogue) | `/shop` becomes The Index (D-037): typographic list with a swinging print, slim bar, filter drawer; plain grid below 64rem or without hover. Category pages unchanged. `e2e/shop-index.spec.ts`. |
+| 2026-12-21 | 4 (catalogue) | The Index withdrawn (D-038): `/shop` is the plain header, sidebar and grid again; category pages keep the D-036 header. Next: improve this page step by step with the owner. |

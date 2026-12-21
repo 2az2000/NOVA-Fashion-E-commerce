@@ -167,7 +167,9 @@ Product cards (`shop-reveal`) rise 2.5rem and fade in as their row enters, each 
 after the one before (a slightly later `animation-range`). Without `animation-timeline` support or under
 reduced motion nothing moves and every card is simply visible. Transform and opacity only.
 
-## The shop Index (D-037)
+## The shop Index (D-037, withdrawn by D-038)
+
+No longer in the code; kept as a record.
 
 | Piece | How |
 | --- | --- |

@@ -372,7 +372,7 @@ add a new one that supersedes it.
 - **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
 - **Date:** 2026-12-19
 
-### D-037 — The shop becomes "The Index" (supersedes D-036 for `/shop`)
+### D-037 — The shop becomes "The Index" (supersedes D-036 for `/shop`; withdrawn by D-038)
 - **Why:** the owner pointed out that D-036 copied the collections header onto `/shop` without being
   asked, and that the page did not fit the site. Three parallel reviews (an audit, a design strategist,
   a 3D feasibility study) preceded the redesign; the owner chose the Index concept, a slim bar with a
@@ -391,3 +391,15 @@ add a new one that supersedes it.
   markup is complete; the page is not usable with scripts off. Not fixed here.
 - **Date:** 2026-12-19
 
+### D-038 — The Index is withdrawn; `/shop` returns to its original layout
+- **Why:** the owner rejected the Index: a typographic list shows one photograph at a time, so it did
+  not read as a clothing store. A second round of three mock-ups (a size-aware floor, an editorial
+  floor, a CSS 3D wall) and six motion ideas was also declined. The owner asked for a normal page close
+  to the original, to be improved step by step.
+- **What:** `/shop` is the page before D-036 again: `PageHeader`, the filter sidebar, the toolbar and
+  the card grid (`CatalogView`, grid layout). The Index code, its messages, styles, tests and e2e spec
+  were removed (reverting D-037). Product cards keep the rising entrance from D-036; `/shop/[category]`
+  keeps the D-036 parallax header.
+- **Lesson:** show a visual, not a description, before building; keep the nature of the page (a product
+  listing) and avoid effects the visitor would not notice.
+- **Date:** 2026-12-21
