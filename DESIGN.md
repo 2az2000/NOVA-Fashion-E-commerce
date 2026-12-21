@@ -172,9 +172,12 @@ Names stay Latin on Persian pages; the print swings the mirrored way in RTL. The
 collections and search keep the sidebar and grid (category pages the parallax header, D-036).
 Motion: `MOTION.md`.
 
-**Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end; quick view and
-quick add appear on hover or focus at the bottom end (touch shows quick add only). Below: name,
-price, and swatches when there is more than one colour.
+**Product card:** 4:5 photograph on `panel`; badges top-start; wishlist top-end. On hover or focus
+(pointer devices) a size strip rises over the bottom of the photograph: "Add to bag" and Quick view
+on one line, then the sizes as equal cells; a size goes straight to the bag, sold-out sizes are struck
+through and disabled, a one-size piece gets one Add button (touch keeps a corner Add for one-size
+pieces only, and the card is a link). Below: name and price on one line, then the swatches when there
+is more than one colour, or the colour's name when there is one.
 
 **Footer:** shop and site links, the prototype disclosure, a large serif wordmark.
 

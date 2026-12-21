@@ -15,19 +15,19 @@ import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/types/catalog";
 
-import { usePreviewStore } from "../store/preview-store";
+import { CardQuickAdd } from "./card-quick-add";
 import { ColorSwatches } from "./color-swatches";
 
 export const CARD_SIZES = "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 50vw";
 
 /**
  * Commerce product card (DESIGN.md §9). The name is a link stretched over the card (one primary
- * target → the product page); wishlist, swatches, quick view and quick add sit above it. Hover
- * (pointer devices) cross-fades to the second photograph.
+ * target → the product page); wishlist, swatches, quick view and quick add sit above it. On pointer
+ * devices hover cross-fades to the second photograph and raises the size strip (`CardQuickAdd`);
+ * touch keeps the corner Add for one-size pieces only.
  */
 export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product; sizes?: string }) {
   const t = useTranslations("Product");
-  const openPreview = usePreviewStore((state) => state.open);
   const add = useCartStore((state) => state.add);
   const [colorId, setColorId] = useState(() => defaultColorId(product) ?? "");
   const [added, setAdded] = useState(false);
@@ -72,42 +72,45 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
           colorId={colorId}
           className="absolute end-1 top-1 z-30"
         />
-        <div className="absolute end-2 bottom-2 z-20 flex gap-1 transition-opacity duration-300 group-focus-within/card:opacity-100 group-hover/card:opacity-100 [@media(hover:hover)]:opacity-0">
+        {quickAdd ? (
           <Button
             variant="ghost"
             size="sm"
-            aria-label={t("quickViewLabel", { name: product.name })}
-            onClick={() => openPreview(product.slug, colorId)}
-            className="hidden bg-background hover:bg-surface-raised [@media(hover:hover)]:inline-flex"
+            aria-label={t("quickAddLabel", { name: product.name, color: color?.name ?? "" })}
+            onClick={() => setAdded(add(product, quickAdd))}
+            className="absolute end-2 bottom-2 z-20 bg-background hover:bg-surface-raised [@media(hover:hover)]:hidden"
           >
-            {t("quickView")}
+            {added ? t("added") : t("quickAdd")}
           </Button>
-          {quickAdd ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={t("quickAddLabel", { name: product.name, color: color?.name ?? "" })}
-              onClick={() => setAdded(add(product, quickAdd))}
-              className="bg-background hover:bg-surface-raised"
-            >
-              {added ? t("added") : t("quickAdd")}
-            </Button>
-          ) : null}
-        </div>
+        ) : null}
+        <CardQuickAdd
+          key={colorId}
+          product={product}
+          colorId={colorId}
+          colorName={color?.name ?? ""}
+          oneSizeVariant={quickAdd}
+        />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <h3 className="type-product">
-          <Link
-            href={href}
-            className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
-          >
-            {product.name}
-          </Link>
-        </h3>
-        <Price price={product.price} compareAt={product.compareAtPrice} size="sm" />
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="type-product">
+            <Link
+              href={href}
+              className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+            >
+              {product.name}
+            </Link>
+          </h3>
+          <Price
+            price={product.price}
+            compareAt={product.compareAtPrice}
+            size="sm"
+            className="shrink-0"
+          />
+        </div>
         {product.colors.length > 1 ? (
-          <div className="relative z-20 mt-1">
+          <div className="relative z-20 -my-1">
             <ColorSwatches
               colors={product.colors}
               selected={colorId}
@@ -118,6 +121,8 @@ export function ProductCard({ product, sizes = CARD_SIZES }: { product: Product;
               productName={product.name}
             />
           </div>
+        ) : color ? (
+          <p className="text-xs text-muted-foreground">{color.name}</p>
         ) : null}
       </div>
     </article>

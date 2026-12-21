@@ -195,6 +195,7 @@
     "quickViewLabel": "Quick view: {name}",
     "quickAdd": "Add",
     "quickAddLabel": "Add {name}, {color} to bag",
+    "quickAddSizeLabel": "Add {name}, {color}, size {size} to bag",
     "added": "Added",
     "wishlistAdd": "Save {name} to wishlist",
     "wishlistRemove": "Remove {name} from wishlist",

@@ -403,3 +403,15 @@ add a new one that supersedes it.
 - **Lesson:** show a visual, not a description, before building; keep the nature of the page (a product
   listing) and avoid effects the visitor would not notice.
 - **Date:** 2026-12-21
+
+### D-039 — Product cards: size strip and a clearer caption
+- **Why:** after D-038 the owner asked to improve the product cards, step by step. Before, a sized piece
+  could only be added through quick view (quick add existed for one-size pieces only), and a single-colour
+  piece showed no colour at all.
+- **What:** `CardQuickAdd` (`features/products/components`): on pointer devices a size strip rises over the
+  photograph; a size adds that variant (`findVariant`, `sizeOptions`, the cart's own availability check);
+  sold-out sizes are disabled; Quick view moves into the strip. The caption shows name and price on one
+  line and the colour name when there is one colour. The component is shared, so rails, the Edit and
+  recently viewed get the same card. Touch is unchanged.
+- **Motion:** CSS only, `MOTION.md`. No new exception to CLAUDE.md rule 6.
+- **Date:** 2026-12-21

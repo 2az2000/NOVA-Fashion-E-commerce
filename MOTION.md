@@ -158,6 +158,12 @@ entrance or inertia: the face simply changes with the chapter. Arrow keys, Home 
 chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
 chapter and plate. Opacity and transform only.
 
+## Card size strip (D-039)
+
+The strip on a product card (`CardQuickAdd`) rises 0.5rem and fades in over 300 ms on hover or focus
+within the card, pointer devices only (`(hover: hover)`); a chosen size turns solid for about 2 s and the
+label reads "Added". Opacity and transform only; reduced motion shows it without the rise.
+
 ## Shop header and rising cards (D-036)
 
 `/shop` and `/shop/[category]` use the collections header mechanism (same four depths, same named

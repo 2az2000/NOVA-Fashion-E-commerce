@@ -195,6 +195,7 @@
     "quickViewLabel": "نمای سریع: {name}",
     "quickAdd": "افزودن",
     "quickAddLabel": "افزودن {name}، {color} به سبد",
+    "quickAddSizeLabel": "افزودن {name}، {color}، سایز {size} به سبد",
     "added": "اضافه شد",
     "wishlistAdd": "ذخیره‌ی {name} در علاقه‌مندی‌ها",
     "wishlistRemove": "حذف {name} از علاقه‌مندی‌ها",
