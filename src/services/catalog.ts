@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/config/i18n";
 import { getRepositories } from "@/data/repositories";
 import { getProductAvailability } from "@/features/catalog/lib/availability";
+import { type CategoryDoor, categoryDoors } from "@/features/catalog/lib/category-doors";
 import {
   type CatalogResult,
   isListed,
@@ -68,7 +69,26 @@ export async function queryCatalog(
     categories: scope.category ? [scope.category] : query.categories,
     collections: scope.collection ? [scope.collection] : query.collections,
   };
-  return queryProducts(products, scoped, { collections });
+  const result = queryProducts(products, scoped, { collections });
+  const collectionId = collections.find((collection) => collection.slug === scope.collection)?.id;
+  const universe = products.filter(
+    (product) =>
+      isListed(product) &&
+      (!scope.category || product.category === scope.category) &&
+      (!scope.collection ||
+        (collectionId !== undefined && product.collectionIds.includes(collectionId))),
+  ).length;
+  return { ...result, universe };
+}
+
+/** The shop header's category doors: a real photograph per category (D-046). */
+export async function getCategoryDoors(locale: Locale): Promise<CategoryDoor[]> {
+  return categoryDoors(await getAllProducts(locale));
+}
+
+/** Listed pieces in the whole catalogue, for the shop header's count. */
+export async function getCatalogSize(locale: Locale): Promise<number> {
+  return (await getAllProducts(locale)).filter(isListed).length;
 }
 
 /** Photographs for the shop header's parallax layers (D-036). */

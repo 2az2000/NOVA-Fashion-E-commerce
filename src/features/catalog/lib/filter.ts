@@ -1,7 +1,9 @@
 import type { Collection, Product, ProductCategory } from "@/types/catalog";
+import { productCategories } from "@/types/catalog";
 
 import { getProductAvailability, isVariantAvailable } from "./availability";
 import { type CatalogQuery, effectiveSort, type EffectiveSort, PAGE_SIZE } from "./query";
+import { type PriceScale, priceScale } from "./price-scale";
 import { scoreProduct, tokenize } from "./search";
 
 /**
@@ -107,7 +109,8 @@ export interface CatalogFacets {
   sizes: FacetValue[];
   colors: (FacetValue & { name: string; hex: string })[];
   collections: (FacetValue & { name: string })[];
-  price: { min: number; max: number };
+  /** Slider bounds and a histogram of the pieces the other filters leave in play. */
+  price: PriceScale;
   inStock: number;
 }
 
@@ -151,7 +154,10 @@ export function computeFacets(
   const priced = pool("price").map(major);
 
   return {
-    categories: [...categoryCounts].map(([value, n]) => ({ value, count: n })),
+    // Every category that exists stays listed (at 0 when the other filters leave none), in catalogue order.
+    categories: productCategories
+      .filter((value) => products.some((p) => isListed(p) && p.category === value))
+      .map((value) => ({ value, count: categoryCounts.get(value) ?? 0 })),
     sizes: sizeOrder.map((value) => ({ value, count: sizeCounts.get(value) ?? 0 })),
     colors: [...colorCounts].map(([value, n]) => ({ value, count: n, ...colorMeta.get(value)! })),
     collections: context.collections.map((collection) => ({
@@ -159,10 +165,7 @@ export function computeFacets(
       name: collection.name,
       count: collectionPool.filter((p) => p.collectionIds.includes(collection.id)).length,
     })),
-    price: {
-      min: priced.length ? Math.floor(Math.min(...priced)) : 0,
-      max: priced.length ? Math.ceil(Math.max(...priced)) : 0,
-    },
+    price: priceScale(priced, undefined, undefined, [query.minPrice, query.maxPrice]),
     inStock: pool("stock").filter((p) => getProductAvailability(p) !== "sold_out").length,
   };
 }
@@ -174,6 +177,8 @@ export interface CatalogResult {
   pageCount: number;
   sort: EffectiveSort;
   facets: CatalogFacets;
+  /** Listed pieces in the page's scope before any filter: the whole catalogue, or the category / collection. */
+  universe: number;
 }
 
 export function queryProducts(
@@ -198,5 +203,6 @@ export function queryProducts(
     pageCount,
     sort,
     facets: computeFacets(products, query, context, scores),
+    universe: products.filter(isListed).length,
   };
 }

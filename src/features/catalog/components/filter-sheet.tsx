@@ -1,20 +1,20 @@
 "use client";
 
+import { SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { Dialog } from "radix-ui";
 import { useState } from "react";
 import type * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 
-/** Mobile filters: full-height sheet with a sticky "Show N results" (DESIGN.md §9). */
+/**
+ * Phone filters (D-046): a bottom sheet that rises over the page. The same panel as the sidebar
+ * (chips, groups, price) sits inside it, and the apply bar at the foot always says what the filters
+ * leave: "Show 12 products". Filters are links, so the count updates while the sheet stays open.
+ */
 export function FilterSheet({
   triggerLabel,
+  activeCount,
   title,
   description,
   closeLabel,
@@ -23,6 +23,7 @@ export function FilterSheet({
   children,
 }: {
   triggerLabel: string;
+  activeCount: string | null;
   title: string;
   description: string;
   closeLabel: string;
@@ -32,24 +33,37 @@ export function FilterSheet({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild>
         <Button variant="outline" size="sm" className={className}>
+          <SlidersHorizontalIcon aria-hidden="true" strokeWidth={2} className="size-4" />
           {triggerLabel}
+          {activeCount ? (
+            <span aria-hidden="true" className="sf-trigger-count">
+              {activeCount}
+            </span>
+          ) : null}
         </Button>
-      </SheetTrigger>
-      <SheetContent closeLabel={closeLabel}>
-        <div className="flex h-16 shrink-0 items-center border-b border-border px-6">
-          <SheetTitle>{title}</SheetTitle>
-        </div>
-        <SheetDescription className="sr-only">{description}</SheetDescription>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-6">{children}</div>
-        <div className="shrink-0 border-t border-border p-6">
-          <Button className="w-full" onClick={() => setOpen(false)}>
-            {showLabel}
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="sf-overlay" />
+        <Dialog.Content className="sf-sheet" data-lenis-prevent>
+          <span aria-hidden="true" className="sf-grab" />
+          <div className="sf-sheet-head">
+            <Dialog.Title className="sf-sheet-title">{title}</Dialog.Title>
+            <Dialog.Close className="sf-sheet-close" aria-label={closeLabel}>
+              <XIcon aria-hidden="true" strokeWidth={2} />
+            </Dialog.Close>
+          </div>
+          <Dialog.Description className="sr-only">{description}</Dialog.Description>
+          <div className="sf-sheet-body">{children}</div>
+          <div className="sf-sheet-foot">
+            <Button className="w-full" onClick={() => setOpen(false)}>
+              {showLabel}
+            </Button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
