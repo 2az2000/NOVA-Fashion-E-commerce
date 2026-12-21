@@ -543,3 +543,15 @@ add a new one that supersedes it.
 - **Not done:** Firefox and Safari (no `::details-content`, different range thumbs), screen-reader testing,
   the no-JS price form rendered by hand, a door scrolled into view on phones.
 - **Date:** 2026-12-21
+
+### D-048 — The brand fonts are self-hosted
+- **Why:** with `next/font/google`, `next dev` fetched the woff2 files from `fonts.gstatic.com` on first compile. On a
+  slow or filtered network the requests timed out (192 timeouts in one dev log), the compile of `/[locale]` never
+  finished and the pages answered 500 ("Can't resolve @vercel/turbopack-next/internal/font/google/font"). The
+  project would not start. D-045 made this visible by switching to faces that were not yet cached.
+- **What:** `src/styles/fonts.ts` uses `next/font/local` with three variable woff2 files in `src/styles/fonts/`:
+  Bricolage Grotesque latin (opsz 12-96, wght 200-800), Instrument Sans latin (wght 400-700), Vazirmatn arabic
+  (wght 100-900), the same subsets as before. CSS variables, `display: swap` and the Vazirmatn `preload: false` are
+  unchanged, so nothing looks different. The files are SIL OFL 1.1 (`ASSETS.md` §fonts).
+- **Not done:** Latin glyphs inside Persian text come from Instrument Sans as before; no latin-ext or vietnamese subset.
+- **Date:** 2026-12-21

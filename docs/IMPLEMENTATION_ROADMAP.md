@@ -97,3 +97,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-21 | 1 (foundation) | Design system rolled out project-wide (D-045): chalk/ink chassis, flame/lime/amber accents, Bricolage Grotesque + Instrument Sans, radius tokens, rounded primitives and frames. |
 | 2026-12-21 | 2 (homepage) | Homepage sections and rhythm (D-046): collection as a dealt hand of cards, Shop the look with answering pins, fanned lookbook, taped brand story, lime newsletter tile, tighter carousel / The Edit / Stage. `e2e/home.spec.ts` unchanged. |
 | 2026-12-21 | 4 (catalogue) | `/shop` header and sidebar (D-047): count-up coin, category doors, sticky filter tool with chips, histogram price range, bottom filter sheet. `shop-floor.test.ts`, `e2e/shop-floor.spec.ts`. |
+| 2026-12-21 | 0 (foundation) | Brand fonts self-hosted (D-048): three woff2 files in `src/styles/fonts/` via `next/font/local`; `next dev` no longer depends on Google Fonts. |
