@@ -30,7 +30,7 @@
 .rail-head {
   display: grid;
   gap: 1rem;
-  padding-inline: calc(var(--nv-margin) / 2);
+  padding-inline: max(1.25rem, calc(var(--nv-margin) / 2));
 }
 
 .rail-head .type-label,
