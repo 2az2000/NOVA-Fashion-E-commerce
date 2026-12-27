@@ -7,6 +7,7 @@ import { TechLabel } from "@/components/shared/tech-label";
 import { ButtonArrow } from "@/components/ui/button";
 import { isLocale } from "@/config/i18n";
 import { Link } from "@/i18n/navigation";
+import { padIndex } from "@/lib/format";
 import { localizedAlternates } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { getCollections } from "@/services/catalog";
@@ -31,7 +32,8 @@ export default async function CollectionsPage({ params }: PageProps<"/[locale]/c
     getTranslations({ locale, namespace: "Collections" }),
     getCollections(locale),
   ]);
-  const numberOf = (i: number, chapter?: string) => chapter ?? String(i + 1).padStart(2, "0");
+  const numberOf = (i: number, chapter?: string) =>
+    chapter && Number.isNaN(Number(chapter)) ? chapter : padIndex(Number(chapter ?? i + 1), locale);
   // The header's photographs are the collections' own; with fewer than three they repeat.
   const pick = (i: number) => collections[i % collections.length];
   const [first, second, third] = [pick(0), pick(1), pick(2)];

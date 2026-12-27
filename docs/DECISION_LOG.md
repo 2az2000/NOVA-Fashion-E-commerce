@@ -553,5 +553,9 @@ add a new one that supersedes it.
   Bricolage Grotesque latin (opsz 12-96, wght 200-800), Instrument Sans latin (wght 400-700), Vazirmatn arabic
   (wght 100-900), the same subsets as before. CSS variables, `display: swap` and the Vazirmatn `preload: false` are
   unchanged, so nothing looks different. The files are SIL OFL 1.1 (`ASSETS.md` §fonts).
-- **Not done:** Latin glyphs inside Persian text come from Instrument Sans as before; no latin-ext or vietnamese subset.
+- **Correction (2026-12-27):** the first version shipped only the arabic file of Vazirmatn, so Latin text on Persian pages
+  fell to Tahoma; `vazirmatn-latin.woff2` and the unicode-ranges restore it. Separately, `--font-display` and
+  `--font-sans` reached the Arial fallback before Vazirmatn, so Persian headings set in them (/fa/shop, lookbook) showed
+  Arial: `html:lang(fa)` in `tokens.css` now puts Vazirmatn first.
+- **Not done:** no latin-ext or vietnamese subset.
 - **Date:** 2026-12-21

@@ -1,9 +1,10 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { MediaImage } from "@/components/shared/media-image";
 import { TechLabel } from "@/components/shared/tech-label";
 import { ButtonArrow, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { padIndex } from "@/lib/format";
 import type { BrandStory as BrandStoryContent } from "@/types/content";
 
 /**
@@ -12,6 +13,7 @@ import type { BrandStory as BrandStoryContent } from "@/types/content";
  * The print settles flat on hover or focus (CSS). Server component; styles in `home-editorial.css`.
  */
 export function BrandStory({ story }: { story: BrandStoryContent }) {
+  const locale = useLocale();
   const t = useTranslations("Home.story");
   const tMedia = useTranslations("Media");
   const [lead, ...rest] = story.paragraphs;
@@ -43,7 +45,7 @@ export function BrandStory({ story }: { story: BrandStoryContent }) {
               <div key={principle.title} className="bs-principle">
                 <dt>
                   <span className="bs-no" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
+                    {padIndex(i + 1, locale)}
                   </span>
                   {principle.title}
                 </dt>

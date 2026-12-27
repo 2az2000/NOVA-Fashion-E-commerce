@@ -32,5 +32,6 @@ describe("padIndex", () => {
   it("zero-pads brand indices", () => {
     expect(padIndex(3)).toBe("03");
     expect(padIndex(12)).toBe("12");
+    expect(padIndex(3, "fa")).toBe("۰۳");
   });
 });

@@ -228,7 +228,7 @@
     "lowStockNote": "فقط {count, number} عدد در این سایز باقی مانده"
   },
   "Lookbook": {
-    "lookLabel": "استایل {index}: ",
+    "lookLabel": "استایل {index, number}: ",
     "viewAll": "دیدن لوک‌بوک",
     "count": "{count, number} استایل",
     "pieces": "{count, number} قطعه",

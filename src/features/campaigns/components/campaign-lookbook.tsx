@@ -1,10 +1,11 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type * as React from "react";
 
 import { MediaImage } from "@/components/shared/media-image";
 import { TechLabel } from "@/components/shared/tech-label";
 import { ButtonArrow, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { padIndex } from "@/lib/format";
 import type { Campaign, LookbookLook } from "@/types/content";
 
 /**
@@ -66,7 +67,7 @@ export function CampaignLookbook({ campaign, limit }: { campaign: Campaign; limi
 
 function LookCard({ look }: { look: LookbookLook }) {
   const t = useTranslations("Lookbook");
-  const number = String(look.index).padStart(2, "0");
+  const number = padIndex(look.index, useLocale());
   const ratio = look.media.width && look.media.height ? look.media.width / look.media.height : 0.75;
   return (
     <figure className="lb-card">

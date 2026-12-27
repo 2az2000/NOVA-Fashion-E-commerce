@@ -40,8 +40,8 @@
 }
 
 [dir="rtl"] .pc {
-  --pc-display: var(--font-vazirmatn), "Tahoma", sans-serif;
-  --pc-ui: var(--font-vazirmatn), "Tahoma", sans-serif;
+  --pc-display: var(--font-persian);
+  --pc-ui: var(--font-persian);
 }
 
 @media (hover: hover) {

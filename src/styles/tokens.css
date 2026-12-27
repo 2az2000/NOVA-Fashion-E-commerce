@@ -89,7 +89,7 @@
   --font-display: var(--font-bricolage), var(--font-vazirmatn), "Helvetica Neue", Arial, sans-serif;
   --font-sans: var(--font-instrument), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-sans);
-  --font-persian: var(--font-vazirmatn), "Tahoma", sans-serif;
+  --font-persian: var(--font-vazirmatn), var(--font-vazirmatn-latin), "Tahoma", sans-serif;
   --font-heading: var(--font-display);
 
   /* Breakpoints (DESIGN.md §3) */
@@ -156,4 +156,14 @@
       transform-origin: bottom;
     }
   }
+}
+
+/*
+ * The Latin faces carry a metric-matched Arial fallback, and Arial has Arabic glyphs, so Persian text
+ * set in --font-display or --font-sans would stop there. On Persian pages Vazirmatn comes first; its
+ * "arabic" unicode-range leaves Latin letters to the brand faces.
+ */
+html:lang(fa) {
+  --font-display: var(--font-vazirmatn), var(--font-bricolage), sans-serif;
+  --font-sans: var(--font-vazirmatn), var(--font-instrument), sans-serif;
 }

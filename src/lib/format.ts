@@ -32,7 +32,9 @@ export function sumMoney(values: Money[], currency: Money["currency"] = "USD"): 
   );
 }
 
-/** Zero-padded index used by brand labels: 3 → "03". */
-export function padIndex(value: number, length = 2): string {
-  return String(value).padStart(length, "0");
+/** Zero-padded index used by brand labels, in the locale's digits: 3 → "03", "۰۳" in Persian. */
+export function padIndex(value: number, locale = "en"): string {
+  return new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(
+    value,
+  );
 }

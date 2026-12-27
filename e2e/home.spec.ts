@@ -91,15 +91,17 @@ test.describe("homepage", () => {
     const prev = section.getByRole("button", { name: "Previous category" });
     const next = section.getByRole("button", { name: "Next category" });
     await expect(prev).toBeDisabled();
+    // A click before hydration is lost, so retry until one is announced. The announcement is
+    // immediate; the turn itself can take over a second on a busy machine, and must not be re-clicked.
     await expect(async () => {
       await next.click();
-      await expect(section.getByRole("link", { name: "Hoodies" })).toHaveAttribute(
-        "aria-current",
-        "true",
-        { timeout: 1000 },
-      );
+      await expect(section.getByText(/, \d of 6$/)).toBeAttached({ timeout: 1000 });
     }).toPass();
     await expect(section.getByText("Hoodies, 2 of 6")).toBeAttached();
+    await expect(section.getByRole("link", { name: "Hoodies" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
     await prev.click();
     await expect(section.getByRole("link", { name: "Jackets" })).toHaveAttribute(
       "aria-current",
@@ -211,7 +213,12 @@ test.describe("homepage", () => {
     const dialog = page.getByRole("dialog", { name: "Garment-Dyed Hoodie" });
     // The Hoodie is on the Best sellers stage; the strip and "Choose size" come alive on hydration.
     const stage = page.locator("#best-sellers");
-    await stage.getByRole("button", { name: "Show Garment-Dyed Hoodie on the stage" }).click();
+    await expect(async () => {
+      await stage.getByRole("button", { name: "Show Garment-Dyed Hoodie on the stage" }).click();
+      await expect(stage.getByRole("heading", { name: "Garment-Dyed Hoodie" })).toBeVisible({
+        timeout: 1000,
+      });
+    }).toPass();
     await expect(async () => {
       await stage.getByRole("button", { name: "Choose size" }).click();
       await expect(dialog).toBeVisible({ timeout: 1000 });
