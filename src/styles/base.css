@@ -941,20 +941,6 @@
  * the reference's rounded metal and soft cast shadow; everything is tinted from the page tokens.
  * JS writes each hanger's transforms and the variables --shade (turn shading) and --drape (cloth lag).
  */
-@utility rail-ambient {
-  background:
-    radial-gradient(
-      120% 70% at 18% 0%,
-      color-mix(in oklab, var(--color-foreground) 7%, transparent),
-      transparent 62%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 55%,
-      color-mix(in oklab, var(--color-foreground) 5%, transparent)
-    );
-}
-
 @utility rail-rod {
   border-radius: 9999px;
   background: linear-gradient(

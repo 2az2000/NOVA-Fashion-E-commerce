@@ -104,9 +104,11 @@ unit-tested) and one rAF loop that sleeps when everything has settled; no librar
 | Slide | Each hanger springs to its place (stiffness 130, ratio 0.86); neighbours push apart, the bar's ends stop them |
 | Turn | Between −70° at rest and 0° facing you (stiffness 150, ratio 0.78) |
 | Swing and tag | The garment is a pendulum kicked by its own acceleration (±12°); the price tag a looser one hung from it (±30°); the cloth skews slightly with the swing |
-| Intro | The first time the rail is in view, a brush runs along it: each hanger is nudged 55ms after the last |
+| Intro | The hangers wait pushed together at the inline start; the first time the rail is in view they spring apart along the bar, with a nudge 55ms after the last (D-049) |
+| Colour, arch, label | The panel's `--tone` cross-fades (800ms); the arch and the label slide to the piece in front (750ms CSS transitions, `rail.css`) |
+| Lean | The piece in front turns up to 18° toward the mouse, through the same turn spring |
 | Autoplay | Every 2.6s the next piece turns to face you, only while the rail is in view, until the visitor does anything. Never under reduced motion |
-| Brush | A mouse turns the piece under it; leaving the rail lets all rest (unless a piece has keyboard focus) |
+| Brush | A mouse turns the piece under it; leaving the rail and its label lets all rest (unless a piece or the label has focus) |
 | Drag | A mouse can slide a hanger along the bar, pushing the others; let go and it glides, then springs home |
 | Swipe | Narrow screens: the row follows the finger and moves one piece on release; dots jump to a piece. First tap turns, second lifts |
 | Keyboard | Roving focus; arrows (swapped in RTL), Home, End; Enter lifts |

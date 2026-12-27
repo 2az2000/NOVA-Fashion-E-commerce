@@ -163,11 +163,13 @@ header and doors.
 
 **The Rail** (product page, replaces "You may also like" when at least three pieces qualify): a
 port of the reference "Product Rail Gallery" (`docs/prompt/ProductRailGalleryPrompt.md`) with real
-photographs. A centred heading and sample-photography note over a metal bar with two brackets; each
+photographs, in a rounded panel that takes the colour of the piece in front (D-049). Heading at the
+start, note and "Browse the shop" at the end, then a metal bar with two brackets; each
 piece hangs on its own chrome hook with a price tag on a thread and a soft cast shadow, resting
 turned edge-on (−70°). The piece under the hand, focus, a tap or autoplay turns to face you while the
-others slide apart and swing. Under the bar: the piece's name and subtitle (a hint while the rail
-rests) and an outline "Browse the shop". Narrow screens get a swipe carousel with dots. A click (or a
+others slide apart and swing; an arch in its colour stands behind it, its price tag turns lime, and a
+paper label slides under it with counter, price, name, "Choose size" and "Open product" (a hint while
+the rail rests). Narrow screens get a swipe carousel with dots. A click (or a
 second tap, or Enter) lifts the piece into a full-screen view: it flies off the bar onto a wire, with
 counter, code, name, material and fit, price, Open product, Quick view and wishlist; closing flies it
 back. Garments are cut-outs of the product's own photograph, never illustrations. Where the

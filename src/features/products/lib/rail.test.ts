@@ -9,7 +9,11 @@ import type { Product, ProductRail } from "@/types/catalog";
 import {
   ASPECT,
   CAROUSEL_H,
+  bunchedStart,
   counterLabel,
+  labelCentre,
+  LEAN_LIMIT,
+  leanTurn,
   DETAIL_LIMIT,
   facingAfter,
   footprint,
@@ -348,6 +352,7 @@ describe("keyboard, pointer and detail turn", () => {
   it("formats the counter", () => {
     expect(counterLabel(0, 5)).toBe("01 / 05");
     expect(counterLabel(9, 12)).toBe("10 / 12");
+    expect(counterLabel(0, 5, "fa")).toBe("۰۱ / ۰۵");
   });
 });
 
@@ -396,5 +401,31 @@ describe("the sample catalogue's cut-outs", () => {
     for (const p of products) {
       expect(selectRailProducts(p, products).length, p.slug).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe("the stage around the rail (D-049)", () => {
+  it("starts with the hangers pushed together, in order and not overlapping", () => {
+    const sides = [0.4, 0.3, 0.4];
+    const xs = bunchedStart(400, sides);
+    for (let i = 1; i < xs.length; i++) {
+      const gap = minCentreGap(400, REST, sides[i - 1]!, REST, sides[i]!);
+      expect(xs[i]! - xs[i - 1]!).toBeCloseTo(gap);
+    }
+    expect(xs[0]).toBeGreaterThan(0);
+  });
+
+  it("keeps the label under its piece and inside the stage", () => {
+    expect(labelCentre(600, 1200, 400)).toBe(600);
+    expect(labelCentre(50, 1200, 400)).toBe(216);
+    expect(labelCentre(1190, 1200, 400)).toBe(984);
+    expect(labelCentre(10, 380, 400)).toBe(190);
+  });
+
+  it("turns the piece in front toward the pointer, within a limit", () => {
+    expect(leanTurn(0, 400)).toBe(0);
+    expect(leanTurn(60, 400)).toBeGreaterThan(0);
+    expect(leanTurn(-60, 400)).toBe(-leanTurn(60, 400));
+    expect(leanTurn(9999, 400)).toBe(LEAN_LIMIT);
   });
 });

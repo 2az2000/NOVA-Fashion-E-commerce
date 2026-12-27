@@ -1,13 +1,15 @@
 "use client";
 
 import { XIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type * as React from "react";
 import { createPortal } from "react-dom";
 
 import { Price } from "@/components/shared/price";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { getIntlLocale } from "@/config/i18n";
+import { toneCss } from "@/features/catalog/lib/tone";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { Link } from "@/i18n/navigation";
 import { clamp } from "@/lib/math";
@@ -73,6 +75,7 @@ export function RailDetail({
 }: RailDetailProps) {
   const t = useTranslations("Rail");
   const tProduct = useTranslations("Product");
+  const intl = getIntlLocale(useLocale());
   const dialogRef = useRef<HTMLDivElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
@@ -268,6 +271,7 @@ export function RailDetail({
       ref={figureRef}
       className="relative mx-auto aspect-200/310 h-[min(42svh,35rem)] origin-top md:h-[min(62svh,35rem)]"
     >
+      <div aria-hidden="true" className="rail-detail-arch" data-on={shown ? "true" : undefined} />
       <div
         aria-hidden="true"
         className="absolute left-1/2 w-[0.1875rem] -translate-x-1/2 rail-wire"
@@ -340,14 +344,15 @@ export function RailDetail({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex overflow-y-auto p-6 text-foreground"
+      className="rail-detail"
+      style={card.hex ? ({ "--tone": toneCss(card.hex) } as React.CSSProperties) : undefined}
       onKeyDown={onKeyDown}
       data-lenis-prevent
     >
       <div
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 bg-background/90 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none",
+          "rail-detail-ground fixed inset-0 transition-opacity duration-300 motion-reduce:transition-none",
           shown ? "opacity-100" : "opacity-0",
         )}
         onClick={dismiss}
@@ -357,27 +362,32 @@ export function RailDetail({
         type="button"
         onClick={dismiss}
         className={cn(
-          "fixed end-5 top-5 z-10 inline-flex min-h-11 items-center gap-2 px-3 type-label text-muted-foreground transition-[opacity,color] duration-300 outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+          "fixed end-5 top-5 z-10 inline-flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 type-label text-background transition-[opacity,background-color,color] duration-300 outline-none hover:bg-lime hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
           shown ? "opacity-100" : "opacity-0",
         )}
       >
         {t("close")}
         <XIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
       </button>
-      <div className="relative m-auto grid w-full max-w-5xl items-center gap-8 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-10 md:pt-10">
+      <div className="relative m-auto grid w-full max-w-5xl items-center gap-8 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:gap-10 md:pt-10">
         {figure}
         <div
           className={cn(
-            "flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-start",
+            "rail-detail-card flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-start",
             shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
           )}
         >
           <p className="type-label text-muted-foreground tabular-nums">
-            <span dir="ltr">{counterLabel(index, total)}</span>
+            <span dir="ltr">{counterLabel(index, total, intl)}</span>
             <span aria-hidden="true"> · </span>
             <span dir="ltr">{card.code}</span>
           </p>
-          <h3 id={titleId} lang="en" dir="ltr" className="type-heading md:text-start">
+          <h3
+            id={titleId}
+            lang="en"
+            dir="ltr"
+            className="type-display-lg text-balance md:text-start"
+          >
             {card.name}
           </h3>
           {card.subtitle ? (
@@ -389,7 +399,7 @@ export function RailDetail({
               aria-label={t("detailsLabel")}
             >
               {chips.map((chip) => (
-                <li key={chip} className="rounded-full border border-border px-3 py-1 type-micro">
+                <li key={chip} className="rounded-full bg-background-alt px-3 py-1.5 type-micro">
                   {chip}
                 </li>
               ))}

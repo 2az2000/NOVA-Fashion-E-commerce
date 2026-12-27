@@ -119,6 +119,40 @@ test.describe("The clothes rail", () => {
     await expect(stage(page)).toHaveAttribute("data-active", "");
   });
 
+  test("the label slides under the piece in front, can be reached and opens the size choice", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === "mobile", "the label is fixed on a phone");
+    await seeRail(page);
+    await takeOver(page);
+    const panel = section(page).locator(".rail-panel");
+    const label = section(page).locator("[data-rail-label]");
+    for (const i of [1, 6]) {
+      await reach(page, i);
+      await expect(stage(page)).toHaveAttribute("data-active", String(i));
+      const name = await nameOf(page, i);
+      await expect(label.getByText(name, { exact: true })).toBeVisible();
+      await expect(panel).toHaveAttribute("data-tinted", "true");
+      await page.waitForTimeout(900); // the slide
+      const [piece, card, box] = await Promise.all([
+        garment(page, i).boundingBox(),
+        label.boundingBox(),
+        panel.boundingBox(),
+      ]);
+      const centre = piece!.x + piece!.width / 2;
+      expect(centre).toBeGreaterThan(card!.x);
+      expect(centre).toBeLessThan(card!.x + card!.width);
+      expect(card!.x).toBeGreaterThanOrEqual(box!.x);
+      expect(card!.x + card!.width).toBeLessThanOrEqual(box!.x + box!.width);
+      // Straight down from the piece to its label: the piece stays in front.
+      await page.mouse.move(centre, card!.y + card!.height / 2, { steps: 12 });
+      await expect(stage(page)).toHaveAttribute("data-active", String(i));
+    }
+    const name = await nameOf(page, 6);
+    await label.getByRole("button", { name: "Choose size" }).click();
+    await expect(page.getByRole("dialog")).toContainText(name);
+  });
+
   test("a hanger can be dragged along the bar", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "mobile", "phones swipe the whole rail instead");
     await seeRail(page);

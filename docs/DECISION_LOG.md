@@ -559,3 +559,16 @@ add a new one that supersedes it.
   Arial: `html:lang(fa)` in `tokens.css` now puts Vazirmatn first.
 - **Not done:** no latin-ext or vietnamese subset.
 - **Date:** 2026-12-21
+
+### D-049 — The clothes rail gets a room
+- **Why:** the owner asked for the rail to be improved. Its mechanics (D-033, a port they specified) were right;
+  the setting was not: a pale ground, small pieces with empty sides, and only a quiet caption under the piece in
+  front, with no way to buy it from there.
+- **What:** geometry, springs, drag, swipe, keyboard and lift are unchanged. Around them: a rounded panel tinted by
+  the piece in front (`toneCss`, as on the product card), an arch that slides behind it, a label under it with price,
+  "Choose size" (the existing preview dialog) and "Open product", a lime price tag, a lean of up to 18° toward the
+  mouse, hangers that start pushed together and spring open on first sight, pieces up to 440px instead of 400px,
+  and a detail view in the same colour. Counters use the locale's digits.
+- **Rules:** `bunchedStart`, `labelCentre` and `leanTurn` in `lib/rail.ts`, unit-tested. Leaving the stage downward to
+  the label keeps the piece in front. No new animation loop. Styles in `rail.css`; `rail-ambient` is removed.
+- **Date:** 2026-12-27

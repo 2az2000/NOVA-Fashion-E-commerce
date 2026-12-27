@@ -10,7 +10,8 @@ import { ProductPreviewDialog } from "./product-preview-dialog";
 
 /**
  * "More from the rail" (D-033). Replaces the related-card row when at least three other pieces
- * have a cut-out. The heading and the no-JS list are server markup; the rail enhances it.
+ * have a cut-out. The heading and the no-JS list are server markup; the rail enhances it. The
+ * panel takes the colour of the piece in front (D-049); styles in `rail.css`.
  */
 export async function ClothesRail({
   products,
@@ -23,30 +24,23 @@ export async function ClothesRail({
   const cards = products.map(toRailCard);
 
   return (
-    <section
-      aria-labelledby="rail-title"
-      className="mt-section relative isolate overflow-hidden border-t border-border bg-background-alt py-section"
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 rail-ambient" />
-      <header className="flex flex-col items-center gap-3 px-page text-center">
-        <p className="type-label text-muted-foreground">{t("kicker")}</p>
-        <h2 id="rail-title" className="type-display-lg">
-          {t("title")}
-        </h2>
-        <p className="type-micro text-subtle-foreground">{t("note")}</p>
-      </header>
-      <div className="mt-10 lg:mt-14">
-        <ClothesRailStage
-          cards={cards}
-          autoplay
-          hanger="wood"
-          action={
+    <section aria-labelledby="rail-title" className="rail-section">
+      <ClothesRailStage cards={cards} autoplay hanger="wood">
+        <header className="rail-head">
+          <div>
+            <p className="type-label">{t("kicker")}</p>
+            <h2 id="rail-title" className="mt-2 type-display-lg">
+              {t("title")}
+            </h2>
+          </div>
+          <div className="rail-head-end">
+            <p className="type-micro">{t("note")}</p>
             <Link href="/shop" className={buttonVariants({ variant: "outline", size: "md" })}>
               {t("browse")} <ButtonArrow />
             </Link>
-          }
-        />
-      </div>
+          </div>
+        </header>
+      </ClothesRailStage>
       <ProductPreviewDialog products={products} />
     </section>
   );

@@ -1,0 +1,239 @@
+/*
+ * The clothes rail's room (D-049, DESIGN.md "The Rail", MOTION.md "The clothes rail").
+ *
+ * The hangers, their physics and the bar are `rail-*` utilities in base.css (D-033). This sheet is
+ * what stands around them: a rounded panel tinted by the colour of the piece in front (`--tone`,
+ * registered in card.css, so it cross-fades), an arch that slides behind that piece, the label with
+ * price and buttons that slides under it, and the detail view's ground. Unlayered: these win over
+ * utilities on the same element. The component writes the two translate values.
+ */
+
+.rail-section {
+  position: relative;
+  padding: var(--nv-section) calc(var(--nv-margin) / 2) 0;
+}
+
+.rail-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(1.75rem, 3.2vw, 3rem) clamp(1.5rem, 2.4vw, 2.25rem);
+  border-radius: 1.875rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--tone) 42%, var(--color-surface)),
+    color-mix(in oklab, var(--tone) 72%, var(--color-surface))
+  );
+  transition: --tone 0.8s ease;
+}
+
+.rail-head {
+  display: grid;
+  gap: 1rem;
+  padding-inline: calc(var(--nv-margin) / 2);
+}
+
+.rail-head .type-label,
+.rail-head .type-micro {
+  color: color-mix(in oklab, var(--color-foreground) 78%, var(--tone));
+}
+
+.rail-head-end {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+}
+
+@media (width >= 48rem) {
+  .rail-head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .rail-head-end {
+    justify-items: end;
+  }
+}
+
+/* The arch behind the piece in front. The outer box slides, the inner one grows. */
+.rail-arch {
+  position: absolute;
+  bottom: -1.5rem;
+  left: 0;
+  pointer-events: none;
+  transition: transform 0.75s var(--ease-out-expo);
+}
+
+.rail-arch > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px 999px 1.375rem 1.375rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--tone) 96%, var(--color-foreground)) 35%,
+    transparent 96%
+  );
+  opacity: 0;
+  transform: scale(0.82, 0.7);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.4s ease,
+    transform 0.7s var(--ease-out-expo);
+}
+
+.rail-arch[data-on="true"] > span {
+  opacity: 1;
+  transform: none;
+}
+
+/* The tag of the piece in front lights up. */
+.rail-slot .rail-tag {
+  transition:
+    background-color 0.3s ease,
+    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rail-slot[data-front] .rail-tag {
+  background: var(--color-lime);
+  scale: 1.18;
+}
+
+/* The label: a hint while the rail rests, the piece's name, price and buttons while one is in front. */
+.rail-label-track {
+  position: relative;
+  z-index: 10;
+  min-height: 7.5rem;
+  margin-top: -1rem;
+}
+
+[data-mode="carousel"] .rail-label-track {
+  margin-top: 0.875rem;
+}
+
+.rail-label {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 7.5rem;
+  /* The translate counts from the left edge in both directions. */
+  margin: 0 auto 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: 1.375rem;
+  text-align: center;
+  transition:
+    transform 0.75s var(--ease-out-expo),
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.rail-label[data-on="true"] {
+  background: var(--color-surface);
+  text-align: start;
+  box-shadow: 0 1.25rem 2.5rem -1.5rem color-mix(in oklab, var(--tone) 60%, var(--color-foreground));
+}
+
+.rail-label-text {
+  animation: rail-label-in 0.45s var(--ease-out-expo) both;
+}
+
+.rail-label-text > [lang="en"] {
+  text-align: start;
+  text-wrap: balance;
+}
+
+[dir="rtl"] .rail-label-text > [dir="ltr"] {
+  text-align: right;
+}
+
+@keyframes rail-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+}
+
+.rail-label-buy {
+  display: grid;
+  flex: none;
+  justify-items: center;
+}
+
+.rail-label-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+[data-mode="carousel"] .rail-label {
+  gap: 0.875rem;
+  padding: 1rem;
+}
+
+/* The detail view: the same colour, up close. */
+.rail-detail {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  overflow-y: auto;
+  padding: 1.5rem;
+  color: var(--color-foreground);
+}
+
+.rail-detail-ground {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--tone) 42%, var(--color-surface)),
+    color-mix(in oklab, var(--tone) 72%, var(--color-surface))
+  );
+}
+
+.rail-detail-arch {
+  position: absolute;
+  inset: 9% -9% -5%;
+  border-radius: 999px 999px 1.875rem 1.875rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--tone) 96%, var(--color-foreground)) 35%,
+    transparent 96%
+  );
+  opacity: 0;
+  transform: scale(0.8);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.4s ease,
+    transform 0.8s var(--ease-out-expo);
+}
+
+.rail-detail-arch[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.rail-detail-card {
+  padding: 1.5rem;
+  border-radius: 1.875rem;
+  background: var(--color-surface);
+}
+
+@media (width >= 48rem) {
+  .rail-detail-card {
+    padding: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-panel,
+  .rail-arch,
+  .rail-arch > span,
+  .rail-label,
+  .rail-slot .rail-tag,
+  .rail-detail-arch {
+    transition: none;
+  }
+
+  .rail-label-text {
+    animation: none;
+  }
+}
