@@ -1,6 +1,8 @@
 "use client";
 
+import { ShoppingBagIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
 import { MediaImage } from "@/components/shared/media-image";
 import { Price } from "@/components/shared/price";
@@ -17,6 +19,7 @@ import {
 import { getIntlLocale } from "@/config/i18n";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 import { useCartQuote } from "../hooks/use-cart-quote";
 import { itemCount } from "../lib/cart";
@@ -33,22 +36,35 @@ export function CartDrawer({ className }: { className?: string }) {
   const t = useTranslations("Bag");
   const format = useFormatter();
   const count = itemCount(items);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  // An item was added: restart the badge's pop (CSS keyframes on `data-pop`). Only on an
+  // actual add, never on the first render or on rehydrating a saved bag.
+  useEffect(() => {
+    const el = trigger.current;
+    if (!el || announcement?.kind !== "added") return;
+    el.removeAttribute("data-pop");
+    void el.offsetWidth;
+    el.setAttribute("data-pop", "true");
+  }, [announcement]);
 
   return (
     <>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={className}
+          <button
+            ref={trigger}
+            type="button"
+            className={cn("hd-bag", className)}
+            data-empty={count === 0 ? "true" : undefined}
             aria-label={t("triggerLabel", { count })}
           >
-            {t("trigger")}{" "}
-            <span className="text-muted-foreground tabular-nums">
-              ({format.number(count, { minimumIntegerDigits: 2 })})
+            <ShoppingBagIcon aria-hidden="true" strokeWidth={1.75} className="hd-bag-icon" />
+            <span className="hd-bag-label">{t("trigger")}</span>
+            <span aria-hidden="true" className="hd-bag-count">
+              {format.number(count)}
             </span>
-          </Button>
+          </button>
         </SheetTrigger>
         <SheetContent closeLabel={t("close")} className="sm:max-w-md">
           <div className="flex h-16 shrink-0 items-center border-b border-border px-6">

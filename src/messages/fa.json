@@ -26,6 +26,19 @@
     "title": "منو",
     "description": "بخش‌های سایت"
   },
+  "Header": {
+    "shopKicker": "خرید بر اساس دسته",
+    "shopAll": "همه‌ی قطعه‌ها",
+    "shopAllNote": "کل کاتالوگ",
+    "collectionsKicker": "فصل‌ها و همیشگی‌ها",
+    "collectionsAll": "همه‌ی کالکشن‌ها",
+    "collectionsAllNote": "همه‌ی فصل‌ها",
+    "shopPanel": "دسته‌های فروشگاه",
+    "collectionsPanel": "کالکشن‌ها",
+    "menuNavigate": "بخش‌ها",
+    "menuCategories": "خرید بر اساس دسته",
+    "menuSettings": "زبان"
+  },
   "Bag": {
     "trigger": "سبد",
     "close": "بستن سبد",
