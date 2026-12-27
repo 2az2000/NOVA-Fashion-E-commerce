@@ -35,9 +35,7 @@
     "collectionsAllNote": "Every chapter",
     "shopPanel": "Shop categories",
     "collectionsPanel": "Collections",
-    "menuNavigate": "Navigate",
-    "menuCategories": "Shop by category",
-    "menuSettings": "Language"
+    "menuCategories": "Shop by category"
   },
   "Bag": {
     "trigger": "Bag",

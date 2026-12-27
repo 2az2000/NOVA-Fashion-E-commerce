@@ -135,6 +135,7 @@
   align-items: center;
   font-size: 1.75rem;
   line-height: 1;
+  white-space: nowrap;
 }
 
 @media (width >= 64rem) {
@@ -1026,4 +1027,25 @@ html:has(.hd[data-hidden="true"]:not(:focus-within)) .sf-rail {
 :lang(fa) .hd-chip,
 :lang(fa) .hd-bag-count {
   letter-spacing: 0;
+}
+
+/* The narrowest phones: the wordmark stays whole, the tools close up. */
+@media (width < 22.5rem) {
+  .hd-bar {
+    column-gap: 0.5rem;
+  }
+
+  .hd-brand {
+    font-size: 1.5rem;
+  }
+
+  .hd-tools {
+    gap: 0.25rem;
+  }
+
+  .hd-menu-trigger {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    letter-spacing: 0.04em;
+  }
 }

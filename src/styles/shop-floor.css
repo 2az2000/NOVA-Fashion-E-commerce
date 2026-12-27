@@ -1567,3 +1567,23 @@
     transform: translateY(100%);
   }
 }
+
+/* The narrowest phones: sorting gives way before the row does. */
+@media (width < 22.5rem) {
+  .sf-toolbar-tools {
+    gap: 0.5rem;
+    max-width: 100%;
+  }
+
+  .sf-sort,
+  .sf-sort-field {
+    min-width: 0;
+  }
+
+  .sf-sort-select {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 1rem 2.75rem;
+    text-overflow: ellipsis;
+  }
+}

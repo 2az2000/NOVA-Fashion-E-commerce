@@ -92,3 +92,21 @@ test.describe("header", () => {
     }
   });
 });
+
+test("narrow phones: nothing is wider than the screen and the wordmark stays on one line", async ({
+  page,
+}) => {
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const path of ["/en", "/fa", "/en/shop", "/fa/shop"]) {
+      await page.goto(path);
+      const mark = page.locator("header .hd-brand span[dir=ltr]");
+      await expect(mark).toBeVisible();
+      expect((await mark.boundingBox())!.height, `${path} at ${width}`).toBeLessThan(44);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+});

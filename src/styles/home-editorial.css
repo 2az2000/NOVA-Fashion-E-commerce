@@ -763,6 +763,13 @@
   scale: 1.06;
 }
 
+/* The field's intrinsic width must not widen the tile on a narrow phone. */
+.nl-tile,
+.nl-copy,
+.nl-panel {
+  min-width: 0;
+}
+
 .nl-copy {
   display: flex;
   flex-direction: column;
@@ -1082,5 +1089,12 @@
 @media (min-width: 64rem) {
   .lb[data-layout="grid"] .lb-inner {
     row-gap: 4rem;
+  }
+}
+
+/* Phones: the roundel overhangs the print, never the screen. */
+@media (width < 30rem) {
+  .bs-roundel {
+    inset-inline-start: -0.5rem;
   }
 }
