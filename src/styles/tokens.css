@@ -77,8 +77,6 @@
   --color-metal: var(--nv-ink-2);
   --color-destructive: var(--nv-danger);
   --color-ring: var(--nv-flame);
-  /* Lime for dark grounds (the Turntable Stage); plain accent is too dark on ink. */
-  --color-stage-accent: var(--nv-lime);
   /* shadcn names used by restyled primitives */
   --color-popover: var(--nv-paper);
   --color-popover-foreground: var(--nv-ink);

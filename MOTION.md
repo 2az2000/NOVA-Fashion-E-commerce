@@ -72,7 +72,7 @@ unit-tested.
 | Entrance | Stacked in the middle, then fans out with a 70 ms stagger when 25% visible |
 | Reduced motion | No loop, no entrance; controls still move the row (instantly); the breathing loop collapses |
 
-## The Turntable Stage (D-032)
+## The Turntable Stage (D-032, restaged D-051)
 
 CSS 3D plus one rAF loop (`best-sellers-stage.tsx`); no WebGL, no library. Maths in
 `features/products/lib/stage.ts` (unit-tested), CSS utilities `stage-*` in `base.css`. The loop
@@ -82,9 +82,10 @@ swatches, the card, the strip) sits outside the 3D rig; the drag surface is a fl
 
 | Part | How |
 | --- | --- |
-| Rig | stage (perspective) → tilt (mouse lean ≤4° Y / ≤2.5° X) → arrive (entrance / switch pose) → turn (`rotateY(angle)`, axis one apothem behind the front face) → faces (`rotateY(k·360/N) translateZ(apothem)`, `backface-visibility: hidden`). Apothem 0.289 plate widths for 3 faces, 0.2 rem for 2, 0 for 1. `--sign` (-1 in RTL) mirrors every rotation, so "next" arrives from the inline end. The reflection is the same photograph mirrored under each face |
-| Entrance | At 25% visible, once, about 2 s: light pool fades in, disc spins up, print swings in (−100° → 0, from −16 rem), ghost word drifts, header rises, card settles, strip tiles rise. Waits ≤1.2 s for the lead photograph; a section already on screen at hydration skips it |
-| Product switch | Latest click wins, about 1 s: disc turns 140° (direction from the strip index, mirrored in RTL); old print leaves (−75°, −18 rem, 360 ms), faces swap while invisible (waits ≤600 ms for the lead photograph, which is warmed on hover / focus / pointerdown), ghost word and card text cross over, new print swings in; a brass ripple on the rim and a +15% light pulse land at 700 ms |
+| Rig | stage (perspective) → tilt (mouse lean ≤4° Y / ≤2.5° X) → arrive (entrance / switch pose) → turn (`rotateY(angle)`, axis one apothem behind the front face) → faces (`rotateY(k·360/N) translateZ(apothem)`, `backface-visibility: hidden`). Apothem 0.289 plate widths for 3 faces, 0.2 rem for 2, 0 for 1. `--sign` (-1 in RTL) mirrors every rotation, so "next" arrives from the inline end. |
+| Entrance | At 25% visible, once, about 2 s: light pool fades in, the arch grows, disc spins up, print swings in (−100° → 0, from −16 rem), ghost word drifts, header rises, card settles, strip tiles rise. Waits ≤1.2 s for the lead photograph; a section already on screen at hydration skips it |
+| Product switch | Latest click wins, about 1 s: disc turns 140° (direction from the strip index, mirrored in RTL); old print leaves (−75°, −18 rem, 360 ms), faces swap while invisible (waits ≤600 ms for the lead photograph, which is warmed on hover / focus / pointerdown), ghost word and card text cross over, new print swings in; a pale ripple on the rim and a +15% light pulse land at 700 ms |
+| Panel | `--tone` (registered in `card.css`) cross-fades over 800 ms to the colour on show (`stage.css`) |
 | Colour | A swatch turns the object to that colour's first photograph by the shortest way (≤180°, ≤120° on a prism), damped by the loop. A colour without a photograph is never offered; the colour shown follows the face on front |
 | Drag | `rot += dx / plate width × 150°`; capture after 8 px; `touch-action: pan-y`; release carries a short inertia then snaps to the nearest face; a slab can spin round; a single print only rubber-bands ±6° |
 | Pointer light | Mouse only: tilt, a lagging spotlight, a paper-coloured sheen strongest mid-turn, the ghost word as a deeper parallax layer |
@@ -141,24 +142,26 @@ its GSAP and Lenis: the section is a server component and the motion is one nati
 - No `animation-timeline` support or reduced motion: the layers sit still and everything is visible.
   Native scrolling stays: no smooth-scroll library (rule 3).
 
-## The Turntable Dossier (D-034)
+## The Falling Photograph (D-052)
 
-The product page's plate turns while you read. CSS 3D plus one rAF loop, no WebGL, no library.
+The product page's photograph falls down a staircase of four moulds. CSS 3D plus one rAF loop, no WebGL,
+no library. Maths in `features/products/lib/fall.ts` (unit-tested), component `falling-photo.tsx`, loop in
+`product-dossier.tsx`, styles in `stairs.css`.
 
 | Piece | How |
 | --- | --- |
-| Turn | `--angle` on `.dossier-turn` (a three-faced prism). The target angle comes from the reading position in `features/products/lib/dossier.ts` (stops at 0, 120, 240, 360 degrees, smoothstep between, plateaus while a chapter is read); the loop damps toward it and writes `--angle` and `--progress` |
-| Pin | `.dossier-frame` is sticky inside a track whose height is `trackHeight(chapters)`; the loop uses the frame's computed `top` as the stick offset, so the header height is never hard-coded |
-| Ring | A flattened ring (`rotateX(84deg)`) of ticks under the plate marks the angle; shade on each face follows its angle to the light |
-| Entrance | Plate rises and settles on arrival (`dossier-arrive`), chapter hairlines wipe in |
-| Colour switch | The plate turns out for 320 ms, photographs swap, it turns back |
-| Flow mode | IntersectionObserver per chapter sets the face; drag (pointer, with inertia) or "Turn on" and "Turn back" |
+| Trigger | Scrolling only picks the step: the lowest mould whose middle has risen above 84% of the window (`stepAt`). The fall runs in time (1.5 s a step), so it always finishes and never stops edge-on. Turning back in the middle runs it backwards; several steps away it tumbles faster but skips none (`advance`) |
+| Fall | `fallPose`: leaves the mould, accelerates down (t^1.8), eases across, comes up to 7 rem towards you, tips forward up to 18° and rolls about 9°, meets the step at 74% of the time, then two small hops (5% and 1.2% of the step) |
+| Turn | Half a turn round the vertical axis per step, mirrored in RTL. The card has two sides: even views on the front, odd on the back; a view is exchanged only while its side faces away |
+| Thickness | Five paper layers between the sides give the card an edge while it turns |
+| Landing | The step dips 0.5 rem and its tread glows lime once; the shadow in each mould follows the card's distance (`--near`) |
+| Entrance | The card settles into the first mould over 1.1 s; a page opened further down starts with the card already there |
+| Colour switch | The card spins in place; the photographs change while it is edge-on (340 ms); `--tone` cross-fades |
+| Pointer | Mouse only: the resting card leans up to 5° |
+| Idle | The loop sleeps when the card has landed; `will-change` only while it moves |
+| Reduced motion, no JS | No card: all four photographs lie in their moulds |
 
-Modes: `turntable` only when `(min-width: 64rem) and (min-height: 48rem) and (prefers-reduced-motion:
-no-preference)` and the buy panel fits the window; otherwise `flow`. Reduced motion gets no turn,
-entrance or inertia: the face simply changes with the chapter. Arrow keys, Home and End move between
-chapters on the stage (`role="group"`, `aria-roledescription`); a debounced live region announces the
-chapter and plate. Opacity and transform only.
+The falling card is `aria-hidden`: the photographs it repeats are described in the moulds.
 
 ## Card system (D-044)
 

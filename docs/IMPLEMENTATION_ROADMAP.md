@@ -35,9 +35,9 @@ Hero rebuilt on the reference layout with a lazy raw-WebGL2 layer around the rea
 Homepage "New arrivals" became "The Edit": editor's-choice data, selection rules, a worn photograph
 with four pieces, a quiet arrival and tilt (D-031).
 
-Homepage "Best sellers" became "The Turntable Stage": a dark full-bleed band where a product's own photographs are the faces of one turnable 3D object, with a plinth, a label card and a product strip (D-032). check ✓ (96 unit), build ✓, e2e **101 ✓ / 0 ✗** (9 skipped by design).
+Homepage "Best sellers" became "The Turntable Stage": a tinted panel (D-051) where a product's own photographs are the faces of one turnable 3D object, with a plinth, a label card and a product strip (D-032). check ✓ (96 unit), build ✓, e2e **101 ✓ / 0 ✗** (9 skipped by design).
 
-Product pages hang other pieces on a clothes rail (a port of the reference rail gallery, with real cut-out photographs) when at least three qualify, in place of the related cards (D-033). The dossier turntable for the buy column is specified and not built.
+Product pages hang other pieces on a clothes rail (a port of the reference rail gallery, with real cut-out photographs) when at least three qualify, in place of the related cards (D-033).
 
 ## Known issues (live)
 
@@ -100,3 +100,5 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-21 | 0 (foundation) | Brand fonts self-hosted (D-048): three woff2 files in `src/styles/fonts/` via `next/font/local`; `next dev` no longer depends on Google Fonts. |
 | 2026-12-27 | 4 (product page) | Clothes rail restaged (D-049): panel tinted by the piece in front, travelling arch and buy label, lean toward the pointer, opening slide, coloured detail view. `rail.css`, `rail.test.ts`, `e2e/clothes-rail.spec.ts`. |
 | 2026-12-27 | 1 (foundation) | Site header (D-050): ink notice, floating glass dock on scroll, current-page pill, hover/focus panels with real photographs, segmented language control, bag count coin with pop, new phone menu, shop sidebar offset follows the header. `e2e/header.spec.ts`, `current.test.ts`. |
+| 2026-12-27 | 2 (homepage) | Turntable Stage restaged as a tinted panel (D-051). `stage.css`, `e2e/best-sellers-stage.spec.ts`. |
+| 2026-12-27 | 5 (PDP) | Product page becomes the Falling Photograph (D-052): a staircase of four moulds, a card that falls and turns over between them. `fall.test.ts`, `dossier.test.ts`, `e2e/dossier.spec.ts`. |

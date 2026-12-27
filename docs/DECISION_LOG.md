@@ -588,3 +588,23 @@ add a new one that supersedes it.
 - **Not done:** Safari and Firefox (`backdrop-filter`, `:has()`, `@property` transitions), real touch, screen
   readers, tablet widths 768–1023 (the phone menu applies), contrast over every hero frame.
 - **Date:** 2026-12-27
+
+### D-051 — The Turntable Stage joins the rest of the page
+- **Why:** the owner said "Now on stage" did not look like the rest of the project: it was the one dark band left
+  from before D-045.
+- **What:** the ink band becomes a rounded panel tinted by the piece on stage (`toneCss`), with an arch behind the
+  print, a paper frame, a pale plinth, a solid category word, a display-size title, a lime "On stage" sticker and an ink
+  "See all" tile. The mirrored reflection and the `stage-accent` token are removed. Behaviour, copy and markup order are
+  unchanged. Styles: `stage.css` over the `stage-*` utilities.
+- **Date:** 2026-12-27
+
+### D-052 — Product page: the Falling Photograph
+- **Why:** the owner asked for a stepped structure: the first photograph is shown, then falls and sits in another
+  frame, turning softly in 3D, at least three steps down, with a different photograph on each step.
+- **What:** supersedes the Turntable Dossier's plate (D-034). Chapters, purchase logic, zoom, size guide and phone buy
+  bar stay; the pinned prism, its drag and its arrow keys go. Four moulds, three falls; see `DESIGN.md` and `MOTION.md`.
+- **Chosen:** scroll picks the step and time runs the fall, instead of tying the fall to the scroll position: a card
+  tied to the scroll can be left standing edge-on, and does not feel like it is falling.
+- **Limit:** most sample products have one or two photographs, so their remaining steps are captioned enlargements of
+  the front photograph. Real extra photographs replace them without a code change.
+- **Date:** 2026-12-27

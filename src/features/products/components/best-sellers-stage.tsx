@@ -23,6 +23,7 @@ import { Button, ButtonArrow, buttonVariants } from "@/components/ui/button";
 import { useCartStore } from "@/features/cart/store/cart-store";
 import { defaultColorId, getProductAvailability } from "@/features/catalog/lib/availability";
 import { cardImages } from "@/features/catalog/lib/gallery";
+import { toneCss } from "@/features/catalog/lib/tone";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { getDirection, getIntlLocale, type Locale } from "@/config/i18n";
 import { Link } from "@/i18n/navigation";
@@ -617,37 +618,39 @@ export function BestSellersStage({ products }: { products: Product[] }) {
       id="best-sellers"
       tabIndex={-1}
       aria-labelledby="best-sellers-title"
-      className="relative overflow-x-clip bg-foreground rhythm-tight text-background outline-none"
+      className="relative rhythm-tight outline-none"
     >
-      <div ref={root} className="stage-scope">
+      {/* The panel takes the colour of the piece on the stage. */}
+      <div
+        ref={root}
+        className="stage-panel stage-scope"
+        style={(color ? { "--tone": toneCss(color.hex) } : undefined) as CSSProperties | undefined}
+      >
         <div className="nv-grid items-start gap-y-8 lg:gap-y-0">
-          <header className="relative z-10 col-span-full flex flex-col gap-5 stage-focus md:col-span-8 lg:col-span-3 lg:col-start-1 lg:row-start-1">
-            <p className="stage-rise type-label text-hero" style={riseStyle(0)}>
+          <header className="relative z-10 col-span-full flex flex-col gap-5 md:col-span-8 lg:col-span-3 lg:col-start-1 lg:row-start-1">
+            <p className="stage-soft stage-rise type-label" style={riseStyle(0)}>
               {t("kicker")}
             </p>
-            <h2 id="best-sellers-title" className="stage-rise type-heading" style={riseStyle(1)}>
+            <h2 id="best-sellers-title" className="stage-rise type-display-lg" style={riseStyle(1)}>
               {t("title")}
             </h2>
             <p
-              className="max-w-statement stage-rise type-editorial text-balance text-hero"
+              className="stage-soft max-w-statement stage-rise type-editorial text-balance"
               style={riseStyle(2)}
             >
               {t("lead")}
             </p>
-            <div className="stage-rise border-t border-background/25 pt-4" style={riseStyle(3)}>
+            <div className="stage-rise border-t border-border-strong pt-4" style={riseStyle(3)}>
               <p className="type-label">{t("sampleRanking")}</p>
-              <p className="mt-2 type-micro text-hero">{t("sampleNote")}</p>
-              <p className="mt-2 type-micro text-hero">
+              <p className="stage-soft mt-2 type-micro">{t("sampleNote")}</p>
+              <p className="stage-soft mt-2 type-micro">
                 {t("startingWith", { name: products[0]?.name ?? "" })}
               </p>
             </div>
             <div className="stage-rise" style={riseStyle(4)}>
               <Link
                 href="/shop?sort=popularity"
-                className={cn(
-                  buttonVariants({ variant: "link", size: "inline" }),
-                  "self-start text-background",
-                )}
+                className={cn(buttonVariants({ variant: "link", size: "inline" }), "self-start")}
               >
                 {t("seeAll")} <ButtonArrow />
               </Link>
@@ -656,7 +659,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
 
           <div
             ref={room}
-            className="stage-room col-span-full stage-focus md:col-span-8 lg:col-span-7 lg:col-start-3 lg:row-start-1"
+            className="stage-room col-span-full md:col-span-8 lg:col-span-7 lg:col-start-3 lg:row-start-1"
           >
             <div aria-hidden="true" className="stage-light" />
             <div aria-hidden="true" className="stage-ghost">
@@ -667,6 +670,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                 {category}
               </span>
             </div>
+            <div aria-hidden="true" className="stage-arch" />
             <div aria-hidden="true" className="stage-disc">
               <div className="stage-spin" />
               <div data-stage-ripple="" className="stage-ripple" />
@@ -690,16 +694,9 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                       style={{ "--k": k } as CSSProperties}
                       data-stage-lead={k === 0 ? "" : undefined}
                     >
-                      <div className="relative size-full overflow-hidden bg-panel">
+                      <div className="relative size-full overflow-hidden rounded-lg bg-panel">
                         <MediaImage image={item.image} sizes={FACE_SIZES} />
                         <span className="pointer-events-none absolute inset-0 stage-sheen" />
-                      </div>
-                      <div className="stage-reflection">
-                        <div className="stage-mirror">
-                          <div className="relative size-full overflow-hidden bg-panel">
-                            <MediaImage image={{ ...item.image, alt: "" }} sizes={FACE_SIZES} />
-                          </div>
-                        </div>
                       </div>
                     </div>
                   ))}
@@ -724,7 +721,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                       size="icon"
                       aria-label={t("prev")}
                       onClick={() => api.current?.step(-1)}
-                      className="text-background hover:bg-background/10"
+                      className="rounded-full hover:bg-surface"
                     >
                       <ChevronLeftIcon
                         aria-hidden="true"
@@ -732,7 +729,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                         className="rtl:-scale-x-100"
                       />
                     </Button>
-                    <span aria-hidden="true" className="min-w-40 text-center type-micro text-hero">
+                    <span aria-hidden="true" className="stage-soft min-w-40 text-center type-micro">
                       {t("counter", { current: format.number(face + 1), total: format.number(n) })}
                       {" · "}
                       {t("dragHint")}
@@ -742,7 +739,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                       size="icon"
                       aria-label={t("next")}
                       onClick={() => api.current?.step(1)}
-                      className="text-background hover:bg-background/10"
+                      className="rounded-full hover:bg-surface"
                     >
                       <ChevronRightIcon
                         aria-hidden="true"
@@ -753,14 +750,14 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                   </>
                 ) : null}
               </div>
-              <p className="type-micro text-hero">{t("caption")}</p>
+              <p className="stage-soft type-micro">{t("caption")}</p>
             </div>
             <p className="sr-only" aria-live="polite" aria-atomic="true">
               {live}
             </p>
           </div>
 
-          <div className="relative z-10 col-span-full stage-card rounded-2xl border border-border bg-background p-7 text-foreground md:col-span-6 md:col-start-2 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:self-end">
+          <div className="relative z-10 col-span-full stage-card rounded-2xl bg-surface p-7 md:col-span-6 md:col-start-2 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:self-end">
             <div className="flex flex-col gap-4">
               <div
                 className="flex stage-line items-center justify-between gap-3"
@@ -823,7 +820,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                       productId={product.id}
                       productName={product.name}
                       colorId={colorId}
-                      className="border border-border-strong"
+                      className="rounded-full border border-border-strong"
                     />
                   </>
                 ) : null}
@@ -840,14 +837,14 @@ export function BestSellersStage({ products }: { products: Product[] }) {
           </div>
         </div>
 
-        <div className="nv-grid mt-8 lg:mt-6">
-          <div className="relative col-span-full stage-focus">
+        <div className="nv-grid mt-6 lg:mt-4">
+          <div className="relative col-span-full">
             <ul
               ref={list}
               role="list"
               aria-label={t("stripLabel")}
               onKeyDown={onStripKey}
-              className="stage-strip py-2"
+              className="stage-strip py-4"
             >
               {products.map((item, index) => {
                 const current = index === selected;
@@ -855,28 +852,22 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                 const body: ReactNode = (
                   <>
                     <span
-                      className={cn(
-                        "relative block aspect-4/5 overflow-hidden rounded-lg bg-panel transition-opacity duration-300 lg:aspect-square",
-                        current
-                          ? "outline-2 outline-offset-4 outline-stage-accent"
-                          : "opacity-75 group-hover/tile:opacity-100",
-                      )}
+                      className="stage-thumb relative block aspect-4/5 lg:aspect-square"
+                      data-current={current}
                     >
-                      {image ? (
-                        <MediaImage image={{ ...image, alt: "" }} sizes={THUMB_SIZES} />
+                      <span className="absolute inset-0 overflow-hidden rounded-xl">
+                        {image ? (
+                          <MediaImage image={{ ...image, alt: "" }} sizes={THUMB_SIZES} />
+                        ) : null}
+                      </span>
+                      {current && hydrated ? (
+                        <span className="stage-sticker">{t("onStage")}</span>
                       ) : null}
                     </span>
-                    <span className="mt-4 line-clamp-2 block type-product text-background">
-                      {item.name}
-                    </span>
-                    <span className="mt-1 block type-micro text-hero">
+                    <span className="mt-4 line-clamp-2 block type-product">{item.name}</span>
+                    <span className="stage-soft mt-1 block type-micro">
                       {formatMoney(item.price, intl)}
                     </span>
-                    {current && hydrated ? (
-                      <span className="mt-1 block type-micro text-stage-accent">
-                        {t("onStage")}
-                      </span>
-                    ) : null}
                   </>
                 );
                 return (
@@ -895,7 +886,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                         onPointerEnter={() => warmTile(index)}
                         onPointerDown={() => warmTile(index)}
                         onFocus={() => warmTile(index)}
-                        className="group/tile block w-full text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-background"
+                        className="group/tile block w-full text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                       >
                         {body}
                       </button>
@@ -914,7 +905,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
               <li className="stage-tile" style={riseStyle(products.length)}>
                 <Link
                   href="/shop?sort=popularity"
-                  className="group/tile flex aspect-4/5 flex-col justify-between rounded-lg border border-background/25 p-4 text-background transition-colors duration-300 hover:border-background lg:aspect-square"
+                  className="group/tile flex aspect-4/5 flex-col justify-between rounded-xl bg-foreground p-4 text-background transition-colors duration-300 hover:bg-lime hover:text-foreground lg:aspect-square"
                 >
                   <span className="type-editorial text-balance">{t("seeAll")}</span>
                   <ButtonArrow className="self-end" />
@@ -955,7 +946,7 @@ function StripScrollButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "absolute top-1/3 z-10 -translate-y-1/2 rounded-full bg-background text-foreground hover:bg-surface-raised max-md:hidden",
+        "absolute top-1/3 z-10 -translate-y-1/2 rounded-full bg-surface hover:bg-lime max-md:hidden",
         side === "start" ? "start-0" : "end-0",
       )}
     >

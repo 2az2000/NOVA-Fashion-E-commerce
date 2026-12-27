@@ -31,9 +31,8 @@ Source of truth for values: `src/styles/tokens.css`. Change values there and her
 ### Semantic tokens (use these, exposed as Tailwind colours)
 
 `background` / `background-alt` · `panel` · `surface` / `surface-raised` · `hero` · `foreground` ·
-`muted-foreground` · `subtle-foreground` · `border` / `border-strong` · `accent` · `stage-accent` ·
-`destructive`. `stage-accent` (lime) exists only for the dark Turntable Stage band, where plain `accent` is too
-dark on ink. `lime`, `flame` and `amber` are also Tailwind colours for badges and hovers.
+`muted-foreground` · `subtle-foreground` · `border` / `border-strong` · `accent` ·
+`destructive`. `lime`, `flame` and `amber` are also Tailwind colours for badges and hovers.
 
 Colour comes from the photographs, and from the tint each product card takes from the colour on show.
 The accents stay small: stickers, a hover fill, a saved heart. They are never a section background.
@@ -123,21 +122,21 @@ new-arrivals rail. RTL mirrors the rails. Arrival and tilt: `MOTION.md`. Since D
 one fanned row (a compact masthead; two caption cards either side of a four-column plate, the outer
 pieces lower than the inner ones) about 860px tall; tablet and phone are unchanged.
 
-**The Turntable Stage** (homepage, replaces the Best sellers rail): the one dark moment in the
-ivory page, a full-bleed ink band (`bg-foreground text-background`, hard top and bottom edges; the
-owner chose it over an ivory section). One matted print of a real photograph stands on a round
-plinth seen in perspective, with a faint mirrored reflection of the same photograph. Honest idea:
-the product's own photographs are the faces of a real 3D object (1 photo = a print, 2 = a slab,
-3 = a triangular prism); turning it shows the next real photograph, and each colour is a face you
-can turn to. Around it: the header (kicker, title, line, a permanent "Sample ranking" note and the
-"See all" link) in columns 1-3, a huge outlined ghost word of the category behind the print, an
-ivory label card (category, name, price, swatches, one quick-add action, wishlist, "Open product")
-in columns 9-12 overlapping the stage by one column, and a flat strip of the products plus a
-"See all" tile below. The order is the mock popularity score, an invented order, never sales: no
-numbers, ranks, "#1" or urgency anywhere. Chalk matte and card, lime accents, rounded corners. The server markup is the complete no-JS state; the strip, turn buttons, swatches,
-quick add and wishlist come alive after hydration. Tablet: label card below the stage; phone: one
-column, a snap strip. Fewer than two qualifying best sellers falls back to the plain rail. RTL
-mirrors layout and every rotation. Motion: `MOTION.md`.
+**The Turntable Stage** (homepage, replaces the Best sellers rail; restaged in D-051): a rounded panel
+tinted by the colour of the piece on stage, like the clothes rail and the product card; the tint
+cross-fades when another piece or colour is chosen. A paper-framed print of a real photograph stands
+before an arch on a round, ticked plinth seen in perspective. Honest idea: the product's own
+photographs are the faces of a real 3D object (1 photo = a print, 2 = a slab, 3 = a triangular
+prism); turning it shows the next real photograph, and each colour is a face you can turn to. Around
+it: the header (kicker, display title, line, a permanent "Sample ranking" note and the "See all"
+link) in columns 1-3, a huge word of the category in a deeper tint behind the print, a white label
+card (category, name, price, swatches, one quick-add action, wishlist, "Open product") in columns
+9-12, and a strip of the products plus an ink "See all" tile below. The chosen tile has an ink ring
+and a lime "On stage" sticker. The order is the mock popularity score, an invented order, never
+sales: no numbers, ranks, "#1" or urgency anywhere. The server markup is the complete no-JS state;
+the strip, turn buttons, swatches, quick add and wishlist come alive after hydration. Tablet: label
+card below the stage; phone: one column, a snap strip. Fewer than two qualifying best sellers falls
+back to the plain rail. RTL mirrors layout and every rotation. Motion: `MOTION.md`.
 
 **Featured collection** (homepage, D-046): "the dealt hand". Statement, story, the collection's spec
 pills and the CTA on the inline start; on the end one framed, slightly tilted photograph (3:4, paper mat,
@@ -192,21 +191,22 @@ pieces and the product itself stay off; the row caps at eight, and fewer than th
 related cards. The server markup is a grid of the cut-outs with name and price links. RTL mirrors the
 rail, so the first piece hangs at the inline start. Motion: `MOTION.md`.
 
-**The Turntable Dossier** (product page, replaces the gallery, the details accordion and the old
-`ProductView`): the product is read as a dossier of up to five chapters (Form, Cloth, Fit, Care,
-Delivery; a chapter with nothing true to say is dropped) beside a plate of its own photographs. On a
-wide, tall, motion-friendly screen the plate stays pinned and turns on a measured ring as you scroll:
-a three-sided prism whose faces are the front photograph, a detail photograph and a back, side or
-worn photograph. Where a product lacks a detail or back photograph, the face is an honest
-enlargement of the front (cloth, drape), captioned as such. Editorial photographs are never faces.
-A large ghost numeral, corner marks and a plate caption ("Plate 2 of 3", the sample-photography
-note) frame it; the buy panel (colour, size, size guide, add to bag) stays beside it; a chapter index
-with a progress hairline jumps between chapters. Elsewhere (narrow, short or reduced-motion) the
-chapters flow normally, the plate is a drag or button turn ("Turn on", "Turn back") with a thumbnail
-strip, and a sticky bottom bar keeps the price and "Choose size" or "Add" at hand on phones.
-Zoom opens the full-screen photograph dialog. The product name is set in English even on Persian
-pages (`lang="en"`); everything else mirrors in RTL, including the turn direction. The server
-markup carries every chapter and the buy panel. Motion: `MOTION.md`.
+**The Falling Photograph** (product page, D-052; replaces the Turntable Dossier): a staircase in a
+rounded panel tinted by the chosen colour. Four moulds (recessed frames in the same tint, numbered 01
+to 04) descend from the inline start, each on its own tread, each with a different view of the product
+and a chapter to read beside it: Form, Cloth, Fit, then Care and Delivery together (a chapter with
+nothing true to say is dropped). The photograph lies in the first mould; scrolling makes it fall to
+the next, turning over in the air like a thick card so the next view lands face up, three falls in
+all. Views are the product's own photographs first (front, detail, back/side/worn, any other); a
+product with fewer than four gets honest enlargements of its front photograph, captioned "enlarged
+×k". Photographs whose subject is off-centre have their own enlargement points in `lib/dossier.ts`.
+Editorial photographs are never used. Beside the first step: thumbnails that go to each step, the
+sample-photography note and a lime hint. The buy panel is a white card that sticks beside the stairs;
+its chapter index jumps to a step. Phone: the first photograph, then the buy panel, then the other
+steps, still offset like stairs, and a bottom bar keeps the price and "Choose size" or "Add" at hand.
+Each photograph opens the full-screen dialog. The product name is English even on Persian pages; the
+stairs and the turn mirror in RTL. Without JavaScript or with reduced motion every photograph lies in
+its own mould. Motion: `MOTION.md`.
 
 **The Index** (withdrawn, D-038; `/shop` is the sidebar and grid again): the catalogue set as a typographic list instead of a wall of
 cards. A slim masthead (kicker, "Shop" in the display face, a one-line brief) with the size of the catalogue as a
@@ -260,7 +260,7 @@ components (catalogue swatch data excepted).
 | **Form controls** | 48px, `panel` background, 1px `border-strong`, accent focus; label above; error below with `aria-describedby` |
 | **Filter rail** | Desktop: sticky start column: status, "Clear all", removable ink chips, rounded `<details>` groups with badges, histogram price range. Mobile: bottom sheet with the same panel and a sticky "Show N products" bar (D-047) |
 | **Variant picker** | Colour chips with swatch; 44px size squares; unavailable = line-through + `aria-disabled`, still focusable to explain why |
-| **Plate (product page)** | Three-sided turntable of the product's photographs, thumbnail strip, full-screen zoom dialog, "Plate n of 3" caption with the sample-photography note; see The Turntable Dossier |
+| **Mould (product page)** | A recessed frame on a tread holding one view of the product, with "View n of 4" and the enlargement caption; see The Falling Photograph |
 | **Cart drawer** | Inline-end sheet with 80px thumbnails, sticky totals, free-shipping progress |
 | **Steps (checkout)** | `01 Contact / 02 Shipping / 03 Delivery / 04 Review`; completed steps link back |
 

@@ -1,11 +1,10 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon } from "lucide-react";
+import { ExpandIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as React from "react";
 
-import { MediaImage } from "@/components/shared/media-image";
 import { Price } from "@/components/shared/price";
 import { TechLabel } from "@/components/shared/tech-label";
 import { Button } from "@/components/ui/button";
@@ -19,29 +18,23 @@ import {
 } from "@/features/catalog/lib/availability";
 import { getProductBadges } from "@/features/catalog/lib/badges";
 import { galleryImages } from "@/features/catalog/lib/gallery";
+import { toneCss } from "@/features/catalog/lib/tone";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
-import { clamp, damp } from "@/lib/math";
+import { clamp } from "@/lib/math";
 import { cn } from "@/lib/utils";
 import type { Product, SizeGuide } from "@/types/catalog";
 
 import {
-  activeChapter,
-  angleAt,
-  chapterOffset,
   type ChapterId,
   dossierChapters,
-  dossierFaces,
-  faceOfChapter,
-  FACES,
+  dossierViews,
   photographsOf,
-  readingPosition,
-  stopOf,
-  trackHeight,
+  STEPS,
+  stepOfChapter,
 } from "../lib/dossier";
-import { railKey, stepIndex } from "../lib/rail";
+import { advance, fallPose, LAND, stepAt } from "../lib/fall";
 import { recordRecentlyViewed } from "../lib/recently-viewed";
-import { dragAngle, inertiaAngle, nearestFace, stepAngle, turnTo } from "../lib/stage";
-import { cropStyle, DossierStage } from "./dossier-stage";
+import { FallingPhoto, ViewPhoto } from "./falling-photo";
 import { ProductBadgeLabel } from "./product-card";
 import { SizeGuideDialog } from "./size-guide-dialog";
 import { VariantPicker } from "./variant-picker";
@@ -49,22 +42,19 @@ import { ZoomDialog } from "./zoom-dialog";
 
 /** Shows "only N left" at or below this per-variant stock. */
 const LOW_VARIANT_STOCK = 3;
-/** The pinned turntable needs a wide and tall window, and motion. Otherwise the page just flows. */
-const TURNTABLE_QUERY =
-  "(min-width: 64rem) and (min-height: 48rem) and (prefers-reduced-motion: no-preference)";
-/** The plate turns away for this long before its photographs change with the colour. */
-const COLOUR_OUT_MS = 320;
-const ENTRANCE_MS = 1600;
-const LIVE_DEBOUNCE_MS = 600;
-/** Pointer travel past this is a drag of the plate, not a click. */
-const DRAG_SLOP = 6;
+/** The card spins away for this long before its photographs change with the colour. */
+const COLOUR_OUT_MS = 340;
+const RECOLOUR_MS = 860;
+const ENTRANCE_MS = 1100;
+/** The line of the window (share of its height) the chapter being read stands on. */
+const READING_LINE = 0.62;
 
 /**
- * The product page's buy surface, read as a dossier (D-034). The server markup is the "flow" layout:
- * the plate, the buy panel and the chapters one after another. On a large screen with motion the
- * same markup becomes a pinned turntable: scrolling turns the plate and changes the chapter while
- * the buy panel stays. On a phone the plate is turned by a drag or the arrows, and a bar keeps the
- * price and the add button at hand.
+ * The product page's buy surface (D-052). Four moulds descend like stairs, each with one view of the
+ * product and a chapter to read beside it, while the buy panel stays at hand. The server markup is
+ * complete and still: every photograph lies in its mould. With motion the moulds are empty and one
+ * thick two-sided card falls from step to step as the page is scrolled, turning over in the air so
+ * the next view lands face up.
  */
 export function ProductDossier({
   product,
@@ -82,56 +72,36 @@ export function ProductDossier({
   const tCategory = useTranslations("Categories");
   const tMedia = useTranslations("Media");
   const format = useFormatter();
-  const rtl = getDirection(useLocale()) === "rtl";
-  const sign = rtl ? -1 : 1;
+  const sign = getDirection(useLocale()) === "rtl" ? -1 : 1;
   const add = useCartStore((state) => state.add);
   const openBag = useCartStore((state) => state.setOpen);
 
   const [colorId, setColorId] = useState(() => defaultColorId(product) ?? "");
   const [shownColor, setShownColor] = useState(colorId);
   const [size, setSize] = useState<string | null>(null);
-  const [mode, setMode] = useState<"flow" | "turntable">("flow");
+  const [falling, setFalling] = useState(false);
+  const [phase, setPhase] = useState<"enter" | "recolour" | undefined>(undefined);
   const [chapter, setChapter] = useState(0);
-  const [flowFace, setFlowFace] = useState(0);
-  const [entrance, setEntrance] = useState<"fold" | "opening" | undefined>(undefined);
-  const [phase, setPhase] = useState<"out" | undefined>(undefined);
+  const [step, setStep] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(0);
   const [barVisible, setBarVisible] = useState(false);
-  const [announcement, setAnnouncement] = useState("");
 
-  const scopeRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const rigRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const mouldRefs = useRef<(HTMLDivElement | null)[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
   const addRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
-  /** Screen angle of the plate (degrees of rotateY), kept outside React: it changes every frame. */
-  const angle = useRef(0);
-  const drag = useRef<{
-    id: number;
-    x: number;
-    start: number;
-    lastX: number;
-    lastT: number;
-    velocity: number;
-    moved: boolean;
-  } | null>(null);
 
   const chapters = useMemo(() => dossierChapters(product), [product]);
-  const faces = useMemo(
-    () => dossierFaces(galleryImages(product, shownColor), product.category),
+  const views = useMemo(
+    () => dossierViews(galleryImages(product, shownColor), product.category, product.code),
     [product, shownColor],
   );
-  const photographs = useMemo(() => (faces ? photographsOf(faces) : []), [faces]);
+  const photographs = useMemo(() => (views ? photographsOf(views) : []), [views]);
   const pad = (n: number) => format.number(n, { minimumIntegerDigits: 2 });
-
-  const writeAngle = useCallback((value: number) => {
-    angle.current = value;
-    rigRef.current?.style.setProperty("--angle", value.toFixed(2));
-    scopeRef.current?.style.setProperty("--angle", value.toFixed(2));
-  }, []);
 
   // --- purchase state --------------------------------------------------------------------------
 
@@ -152,17 +122,18 @@ export function ProductDossier({
     url.searchParams.set("color", id);
     window.history.replaceState(null, "", url);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setShownColor(id);
-    else setPhase("out");
+    else setPhase("recolour");
   };
 
-  // The plate has turned away: change the photographs and let it come back.
+  // Halfway through the spin the card is edge-on: change the photographs there.
   useEffect(() => {
-    if (phase !== "out") return;
-    const timer = window.setTimeout(() => {
-      setShownColor(colorId);
-      setPhase(undefined);
-    }, COLOUR_OUT_MS);
-    return () => window.clearTimeout(timer);
+    if (phase !== "recolour") return;
+    const swap = window.setTimeout(() => setShownColor(colorId), COLOUR_OUT_MS);
+    const done = window.setTimeout(() => setPhase(undefined), RECOLOUR_MS);
+    return () => {
+      window.clearTimeout(swap);
+      window.clearTimeout(done);
+    };
   }, [phase, colorId]);
 
   const oneSize = product.sizes.length === 0;
@@ -180,120 +151,192 @@ export function ProductDossier({
     if (variant && add(product, variant)) openBag(true);
   };
 
-  // --- layout mode ------------------------------------------------------------------------------
+  // --- the staircase ----------------------------------------------------------------------------
 
+  // The panel sticks below the header; one taller than the window sticks by its end instead, so the
+  // add button can always be reached.
   useLayoutEffect(() => {
-    const media = window.matchMedia(TURNTABLE_QUERY);
     const panel = panelRef.current;
-    const decide = () => {
-      if (!panel) return;
-      const header = parseFloat(getComputedStyle(panel).getPropertyValue("--nv-header-h")) || 6.25;
+    if (!panel) return;
+    const place = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      // The panel must fit the pinned frame, or pinning would hide the add button.
-      const fits = panel.offsetHeight <= window.innerHeight - (header + 1) * rem;
-      setMode(media.matches && fits ? "turntable" : "flow");
+      const header = parseFloat(getComputedStyle(panel).getPropertyValue("--nv-header-h")) || 6.25;
+      const top = Math.min(header * rem, window.innerHeight - panel.offsetHeight - rem);
+      panel.style.setProperty("--stick", `${top}px`);
     };
-    decide();
-    const observer = new ResizeObserver(decide);
-    if (panel) observer.observe(panel);
-    media.addEventListener("change", decide);
-    window.addEventListener("resize", decide);
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(panel);
+    window.addEventListener("resize", place);
     return () => {
       observer.disconnect();
-      media.removeEventListener("change", decide);
-      window.removeEventListener("resize", decide);
+      window.removeEventListener("resize", place);
     };
   }, []);
 
-  // The plate arrives once, turning into place; the photograph is never hidden.
-  useLayoutEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEntrance("fold");
-    const start = requestAnimationFrame(() => requestAnimationFrame(() => setEntrance("opening")));
-    const done = window.setTimeout(() => setEntrance(undefined), ENTRANCE_MS);
-    return () => {
-      cancelAnimationFrame(start);
-      window.clearTimeout(done);
-    };
-  }, []);
-
-  // --- turntable: scroll turns the plate --------------------------------------------------------
-
+  // Which chapter is being read: the one nearest the reading line.
   useEffect(() => {
-    if (mode !== "turntable") return;
-    const track = trackRef.current;
-    if (!track) return;
-    const stops = chapters.map(stopOf);
-    const frame = track.firstElementChild as HTMLElement;
-    /** The frame sticks this far below the top of the window. */
-    const stick = parseFloat(getComputedStyle(frame).top) || 0;
-    let target = angle.current;
-    let raf = 0;
-    let last = 0;
-    const tick = (now: number) => {
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-      const next = damp(angle.current, target, 12, dt);
-      const settled = Math.abs(next - target) < 0.05;
-      writeAngle(settled ? target : next);
-      if (settled) {
-        raf = 0;
-        last = 0;
-      } else raf = requestAnimationFrame(tick);
-    };
     const read = () => {
-      const u = readingPosition(
-        stick - track.getBoundingClientRect().top,
-        window.innerHeight,
-        chapters.length,
-      );
-      target = -sign * angleAt(u, stops);
-      scopeRef.current?.style.setProperty(
-        "--progress",
-        (chapters.length > 1 ? u / (chapters.length - 1) : 1).toFixed(4),
-      );
-      setChapter(activeChapter(u, chapters.length));
-      if (!raf) raf = requestAnimationFrame(tick);
+      const line = window.innerHeight * READING_LINE;
+      let nearest = 0;
+      let distance = Infinity;
+      chapterRefs.current.forEach((node, index) => {
+        if (!node) return;
+        const box = node.getBoundingClientRect();
+        const d = Math.abs(box.top + box.height / 2 - line);
+        if (d < distance) {
+          distance = d;
+          nearest = index;
+        }
+      });
+      setChapter(nearest);
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
     window.addEventListener("resize", read);
     return () => {
-      cancelAnimationFrame(raf);
       window.removeEventListener("scroll", read);
       window.removeEventListener("resize", read);
     };
-  }, [mode, chapters, sign, writeAngle]);
+  }, [chapters]);
 
-  // --- flow: the plate follows the chapter in view, the arrows and the finger -------------------
+  const hasViews = views !== null;
+  useLayoutEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const decide = () => setFalling(hasViews && !media.matches);
+    decide();
+    media.addEventListener("change", decide);
+    return () => media.removeEventListener("change", decide);
+  }, [hasViews]);
 
-  const showFace = useCallback(
-    (face: number) => {
-      setFlowFace(face);
-      writeAngle(turnTo(angle.current, face, FACES, sign));
-    },
-    [sign, writeAngle],
-  );
+  // The fall (MOTION.md "The Falling Photograph"): scrolling picks the step, one rAF loop carries
+  // the card there and sleeps when it has landed.
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    const card = cardRef.current;
+    const moulds = mouldRefs.current.filter((node) => node !== null);
+    if (!falling || !grid || !card || moulds.length < STEPS) return;
 
-  // On a wide screen the plate stays beside the chapters (sticky), so it turns to the one in view.
-  useEffect(() => {
-    if (mode !== "flow") return;
-    if (!window.matchMedia("(min-width: 64rem)").matches) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const index = Number((entry.target as HTMLElement).dataset.index);
-          setChapter(index);
-          showFace(faceOfChapter(chapters[index] ?? "form"));
-        }
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
+    let spots: { x: number; y: number; h: number }[] = [];
+    const middles = () => {
+      const top = grid.getBoundingClientRect().top;
+      return spots.map((spot) => top + spot.y + spot.h / 2);
+    };
+    const measure = () => {
+      const origin = grid.getBoundingClientRect();
+      spots = moulds.map((node) => {
+        const box = node.getBoundingClientRect();
+        return { x: box.left - origin.left, y: box.top - origin.top, h: box.height };
+      });
+      card.style.width = `${moulds[0]!.offsetWidth}px`;
+      card.style.height = `${moulds[0]!.offsetHeight}px`;
+    };
+
+    const sides = [...card.querySelectorAll<HTMLElement>("[data-view]")];
+    let place = 0;
+    let target = 0;
+    let raf = 0;
+    let last = 0;
+
+    const draw = () => {
+      const from = Math.min(Math.floor(place), STEPS - 1);
+      const to = Math.min(from + 1, STEPS - 1);
+      const pose = fallPose(place - from);
+      const a = spots[from]!;
+      const b = spots[to]!;
+      const x = a.x + (b.x - a.x) * pose.slide;
+      const y = a.y + (b.y - a.y) * pose.drop;
+      card.style.transform =
+        `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) perspective(70rem) ` +
+        `translateZ(${(pose.depth * 7).toFixed(3)}rem) rotateX(${pose.pitch.toFixed(2)}deg) ` +
+        `rotateZ(${(pose.roll * sign).toFixed(2)}deg) ` +
+        `rotateY(${((from + pose.turn) * 180 * sign).toFixed(2)}deg)`;
+      for (const node of sides) {
+        const k = Number(node.dataset.view);
+        node.dataset.on = String(k === from || k === from + 1);
+      }
+      moulds.forEach((node, k) => {
+        // How close the card is, for the shadow it throws into the mould.
+        const near = k === from ? 1 - pose.drop : k === to ? pose.drop : 0;
+        node.style.setProperty("--near", near.toFixed(3));
+        node.dataset.here = String(place === k);
+      });
+    };
+
+    /** The step gives a little under the card. */
+    const land = (k: number) => {
+      const node = moulds[k]?.parentElement;
+      if (!node) return;
+      delete node.dataset.land;
+      void node.offsetWidth;
+      node.dataset.land = "true";
+    };
+
+    const tick = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      const before = place;
+      place = advance(place, target, dt);
+      const step = Math.floor(before);
+      if (place > before && before - step < LAND && place - step >= LAND) land(step + 1);
+      draw();
+      if (place === target) {
+        raf = 0;
+        last = 0;
+        delete card.dataset.moving;
+      } else raf = requestAnimationFrame(tick);
+    };
+    const read = () => {
+      target = stepAt(middles(), window.innerHeight);
+      setStep(target);
+      if (target !== place && !raf) {
+        card.dataset.moving = "true";
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const remeasure = () => {
+      measure();
+      read();
+      if (!raf) draw();
+    };
+
+    measure();
+    // A page opened further down starts with the card already there.
+    place = stepAt(middles(), window.innerHeight);
+    remeasure();
+
+    if (place === 0) setPhase("enter");
+    const settle = window.setTimeout(
+      () => setPhase((now) => (now === "enter" ? undefined : now)),
+      ENTRANCE_MS,
     );
-    for (const node of chapterRefs.current) if (node) io.observe(node);
-    return () => io.disconnect();
-  }, [mode, chapters, showFace]);
+    const observer = new ResizeObserver(remeasure);
+    observer.observe(grid);
+    window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", remeasure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(settle);
+      observer.disconnect();
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", remeasure);
+    };
+  }, [falling, sign]);
+
+  // A mouse leans the resting card a little towards itself.
+  const lean = (event: React.PointerEvent) => {
+    const card = cardRef.current;
+    if (!card || event.pointerType !== "mouse") return;
+    const box = card.getBoundingClientRect();
+    const part = (at: number, start: number, size: number) =>
+      clamp(((at - start) / Math.max(1, size)) * 2 - 1, -1, 1).toFixed(3);
+    card.style.setProperty("--tx", part(event.clientX, box.left, box.width));
+    card.style.setProperty("--ty", part(event.clientY, box.top, box.height));
+  };
+  const straighten = () => {
+    cardRef.current?.style.setProperty("--tx", "0");
+    cardRef.current?.style.setProperty("--ty", "0");
+  };
 
   // The bar with the price and add button shows while the panel's own button is off screen.
   useEffect(() => {
@@ -304,128 +347,47 @@ export function ProductDossier({
     return () => io.disconnect();
   }, []);
 
+  const scrollToLine = (node: Element | null | undefined, line: number) => {
+    if (!node) return;
+    const box = node.getBoundingClientRect();
+    window.scrollTo({
+      top: window.scrollY + box.top + box.height / 2 - window.innerHeight * line,
+      behavior: falling ? "smooth" : "auto",
+    });
+  };
+  const goToStep = (k: number) => scrollToLine(mouldRefs.current[k], 0.54);
   const goToChapter = (index: number) => {
-    const target = clamp(index, 0, chapters.length - 1);
-    if (mode === "turntable") {
-      const track = trackRef.current;
-      if (!track) return;
-      const stick = parseFloat(getComputedStyle(track.firstElementChild!).top) || 0;
-      const top = track.getBoundingClientRect().top + window.scrollY - stick;
-      window.scrollTo({ top: top + chapterOffset(target, window.innerHeight), behavior: "smooth" });
-      return;
-    }
-    setChapter(target);
-    showFace(faceOfChapter(chapters[target] ?? "form"));
-    chapterRefs.current[target]?.scrollIntoView({ block: "center" });
+    const own = stepOfChapter(index);
+    // A step with several chapters is entered at the chapter, the others at the photograph.
+    if (chapters.filter((_, i) => stepOfChapter(i) === own).length > 1)
+      scrollToLine(chapterRefs.current[index], READING_LINE);
+    else goToStep(own);
   };
 
-  const onStageKey = (event: React.KeyboardEvent) => {
-    const action = railKey(event.key, rtl);
-    if (!action) return;
-    event.preventDefault();
-    if (mode === "turntable") goToChapter(stepIndex(chapter, action, chapters.length));
-    else showFace(stepIndex(flowFace, action, FACES));
-  };
-
-  const stepFlow = (delta: number) => {
-    const next = stepAngle(angle.current, delta, FACES, sign);
-    writeAngle(next);
-    setFlowFace(nearestFace(next, FACES, sign));
-  };
-
-  const plateWidth = () => rigRef.current?.querySelector<HTMLElement>(".dossier-tilt")?.offsetWidth;
-
-  const onPointerDown = (event: React.PointerEvent) => {
-    if (mode === "turntable" || event.button !== 0) return;
-    drag.current = {
-      id: event.pointerId,
-      x: event.clientX,
-      start: angle.current,
-      lastX: event.clientX,
-      lastT: event.timeStamp,
-      velocity: 0,
-      moved: false,
-    };
-  };
-
-  const onPointerMove = (event: React.PointerEvent) => {
-    const rig = rigRef.current;
-    if (!rig) return;
-    const d = drag.current;
-    if (d && d.id === event.pointerId) {
-      const travel = event.clientX - d.x;
-      if (!d.moved && Math.abs(travel) < DRAG_SLOP) return;
-      if (!d.moved) {
-        d.moved = true;
-        rig.setPointerCapture(event.pointerId);
-        rig.dataset.dragging = "true";
-      }
-      const dt = Math.max(1, event.timeStamp - d.lastT);
-      d.velocity = ((event.clientX - d.lastX) / dt) * 1000;
-      d.lastX = event.clientX;
-      d.lastT = event.timeStamp;
-      writeAngle(dragAngle(d.start, travel, plateWidth() ?? 300, FACES));
-      return;
-    }
-    // A mouse leans the plate a little towards itself.
-    if (event.pointerType !== "mouse" || mode !== "turntable") return;
-    const box = rig.getBoundingClientRect();
-    rig.style.setProperty(
-      "--tx",
-      clamp(((event.clientX - box.left) / box.width) * 2 - 1, -1, 1).toFixed(3),
+  const openZoom = (view: number) => {
+    const url = views?.[view]?.image.url;
+    setZoomIndex(
+      Math.max(
+        0,
+        photographs.findIndex((p) => p.url === url),
+      ),
     );
-    rig.style.setProperty(
-      "--ty",
-      clamp(((event.clientY - box.top) / box.height) * 2 - 1, -1, 1).toFixed(3),
-    );
-  };
-
-  const endDrag = (event: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d || d.id !== event.pointerId) return;
-    drag.current = null;
-    if (!d.moved) return;
-    delete rigRef.current?.dataset.dragging;
-    const next = inertiaAngle(angle.current, d.velocity, plateWidth() ?? 300, FACES, sign);
-    writeAngle(next);
-    setFlowFace(nearestFace(next, FACES, sign));
-  };
-
-  const onPointerLeave = () => {
-    rigRef.current?.style.setProperty("--tx", "0");
-    rigRef.current?.style.setProperty("--ty", "0");
-  };
-
-  // --- what is on show --------------------------------------------------------------------------
-
-  const current = chapters[chapter] ?? "form";
-  const faceIndex = mode === "turntable" ? faceOfChapter(current) : flowFace;
-  const face = faces?.[faceIndex];
-  const photoNumber = face ? photographs.findIndex((p) => p.url === face.image.url) + 1 : 1;
-  const crop = face?.crop;
-
-  const liveText = t("live", {
-    chapter: format.number(chapter + 1),
-    chapters: format.number(chapters.length),
-    title: t(`chapters.${current}.title`),
-    photo: format.number(photoNumber),
-    photos: format.number(photographs.length),
-  });
-  useEffect(() => {
-    if (entrance) return;
-    const timer = window.setTimeout(() => setAnnouncement(liveText), LIVE_DEBOUNCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [liveText, entrance]);
-
-  const openZoom = () => {
-    setZoomIndex(Math.max(0, photoNumber - 1));
     setZoomOpen(true);
   };
 
+  const captionOf = (k: number) => {
+    const view = views?.[k];
+    if (!view?.crop || !view.caption) return null;
+    return t(view.caption === "cloth" ? "cropCloth" : "cropDetail", {
+      k: format.number(view.crop.k),
+    });
+  };
+  const shownHex = product.colors.find((color) => color.id === colorId)?.hex;
+
   const chapterBody: Record<ChapterId, React.ReactNode> = {
-    form: <p className="max-w-copy text-muted-foreground">{product.description}</p>,
+    form: <p className="max-w-copy">{product.description}</p>,
     cloth: (
-      <ul className="space-y-1 text-muted-foreground">
+      <ul className="space-y-1">
         {product.materials.map((material) => (
           <li key={material}>{material}</li>
         ))}
@@ -433,294 +395,232 @@ export function ProductDossier({
     ),
     fit: (
       <div className="flex flex-col items-start gap-3">
-        <p className="max-w-copy text-muted-foreground">{product.fit}</p>
+        <p className="max-w-copy">{product.fit}</p>
         {sizeGuide && !oneSize ? (
           <SizeGuideDialog guide={sizeGuide} label={t("measurements")} />
         ) : null}
       </div>
     ),
     care: (
-      <ul className="space-y-1 text-muted-foreground">
+      <ul className="space-y-1">
         {product.careInstructions.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
     ),
-    delivery: <p className="max-w-copy text-muted-foreground">{deliveryBody}</p>,
+    delivery: <p className="max-w-copy">{deliveryBody}</p>,
   };
 
-  return (
-    <div ref={scopeRef} className="dossier-scope" data-mode={mode} data-entrance={entrance}>
+  const stepNode = (k: number) => {
+    const view = views?.[k];
+    const own = chapters
+      .map((id, index) => ({ id, index }))
+      .filter((c) => stepOfChapter(c.index) === k);
+    const caption = captionOf(k);
+    return (
       <div
-        ref={trackRef}
-        className="dossier-track"
-        style={{ "--track": `${trackHeight(chapters.length)}svh` } as React.CSSProperties}
+        key={k}
+        className="stairs-step"
+        data-step={k}
+        style={{ "--k": k } as React.CSSProperties}
       >
-        <div className="dossier-frame">
-          <div className="dossier-plate">
-            <div aria-hidden="true" className="dossier-ground">
-              <div className="dossier-daylight" />
-              <span className="dossier-numeral">{pad(chapter + 1)}</span>
-              <span className="dossier-marks" />
-            </div>
-
-            {faces ? (
-              <DossierStage
-                faces={faces}
-                rigRef={rigRef}
-                flow={entrance}
-                phase={phase}
-                label={t("turntableLabel", { name: product.name, count: format.number(FACES) })}
-                onKeyDown={onStageKey}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={endDrag}
-                onPointerCancel={endDrag}
-                onPointerLeave={onPointerLeave}
-              />
-            ) : null}
-
-            <div className="dossier-controls">
-              <div className="flex min-w-0 flex-col gap-1">
-                <p className="type-label text-muted-foreground tabular-nums">
-                  {t("plate", { n: format.number(faceIndex + 1), total: format.number(FACES) })}
-                  <span aria-hidden="true"> · </span>
-                  {crop && face?.caption
-                    ? t(face.caption === "cloth" ? "cropCloth" : "cropDetail", {
-                        k: format.number(crop.k),
-                      })
-                    : mode === "turntable"
-                      ? t("hintScroll")
-                      : t("hintDrag")}
-                </p>
-                <p className="type-micro text-subtle-foreground normal-case">{tMedia("sample")}</p>
+        {view ? (
+          <figure className="stairs-stand">
+            <div className="stairs-give">
+              <div
+                ref={(node) => {
+                  mouldRefs.current[k] = node;
+                }}
+                className="stairs-mould"
+              >
+                <span aria-hidden="true" className="stairs-numeral">
+                  {pad(k + 1)}
+                </span>
+                <div className="stairs-photo" aria-hidden={view.crop ? true : undefined}>
+                  <div className="relative size-full overflow-hidden rounded-lg bg-panel">
+                    <ViewPhoto view={view} priority={k === 0} />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t("zoomView", { n: format.number(k + 1) })}
+                  onClick={() => openZoom(k)}
+                  className="stairs-zoom"
+                >
+                  <ExpandIcon aria-hidden="true" strokeWidth={1.75} className="size-4" />
+                </button>
               </div>
+              <span aria-hidden="true" className="stairs-tread" />
+            </div>
+            <figcaption className="stairs-caption type-label tabular-nums">
+              {t("view", { n: format.number(k + 1), total: format.number(STEPS) })}
+              {caption ? (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  {caption}
+                </>
+              ) : null}
+            </figcaption>
+          </figure>
+        ) : null}
 
-              <ul className="dossier-strip" role="list">
-                {faces?.map((item, k) => (
-                  <li key={k}>
+        <div className="stairs-text">
+          {k === 0 && views ? (
+            <div className="stairs-lead">
+              <ul className="stairs-strip" role="list">
+                {views.map((item, n) => (
+                  <li key={n}>
                     <button
                       type="button"
-                      aria-label={t("showPhoto", { n: format.number(k + 1) })}
-                      aria-pressed={k === faceIndex}
-                      onClick={() => {
-                        if (mode === "turntable") {
-                          const target = chapters.findIndex((id) => faceOfChapter(id) === k);
-                          goToChapter(target < 0 ? 0 : target);
-                        } else showFace(k);
-                      }}
+                      aria-label={t("showPhoto", { n: format.number(n + 1) })}
+                      aria-pressed={n === step}
+                      onClick={() => goToStep(n)}
                       className={cn(
                         "relative block aspect-4/5 w-11 overflow-hidden rounded-md border-2 bg-panel transition-colors",
-                        k === faceIndex
-                          ? "border-foreground"
-                          : "border-border hover:border-foreground",
+                        n === step ? "border-foreground" : "border-surface hover:border-foreground",
                       )}
                     >
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-0"
-                        style={cropStyle(item.crop)}
-                      >
-                        <MediaImage image={item.image} sizes="96px" />
-                      </span>
+                      <ViewPhoto view={item} silent />
                     </button>
                   </li>
                 ))}
               </ul>
-
-              <div className="flex items-center gap-1">
-                <div className="dossier-turners">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("previous")}
-                    onClick={() => stepFlow(-1)}
-                  >
-                    <ChevronLeftIcon
-                      aria-hidden="true"
-                      strokeWidth={1.5}
-                      className="rtl:-scale-x-100"
-                    />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("next")}
-                    onClick={() => stepFlow(1)}
-                  >
-                    <ChevronRightIcon
-                      aria-hidden="true"
-                      strokeWidth={1.5}
-                      className="rtl:-scale-x-100"
-                    />
-                  </Button>
-                </div>
-                <button
-                  type="button"
-                  aria-label={tPage("zoom")}
-                  onClick={openZoom}
-                  className="inline-flex size-11 items-center justify-center transition-colors hover:text-accent"
-                >
-                  <ExpandIcon aria-hidden="true" strokeWidth={1.5} className="size-4" />
-                </button>
-              </div>
+              <p className="stairs-soft type-micro normal-case">{tMedia("sample")}</p>
+              {falling ? <p className="stairs-hint type-micro normal-case">{t("hint")}</p> : null}
             </div>
-          </div>
-
-          <div ref={panelRef} className="dossier-panel">
-            <div
-              className="flex dossier-row flex-col gap-3"
-              style={{ "--i": 0 } as React.CSSProperties}
+          ) : null}
+          {own.map(({ id, index }) => (
+            <section
+              key={id}
+              ref={(node) => {
+                chapterRefs.current[index] = node;
+              }}
+              aria-labelledby={`chapter-${id}`}
+              className="stairs-chapter"
+              data-active={index === chapter}
             >
-              <div className="flex items-start justify-between gap-4">
-                <TechLabel>
-                  {tCategory(product.category)} · <span dir="ltr">{product.code}</span>
-                </TechLabel>
-                <WishlistButton
-                  productId={product.id}
-                  productName={product.name}
-                  colorId={colorId}
-                  className="-me-3 -mt-3"
-                />
-              </div>
-              {/* Product names are Latin: marked so Persian pages keep the display face. */}
-              <h1 lang="en" className="type-display-lg">
-                {product.name}
-              </h1>
-              {product.subtitle ? (
-                <p className="text-muted-foreground">{product.subtitle}</p>
-              ) : null}
-              <Price price={price} compareAt={product.compareAtPrice} size="lg" />
-              {badges.length > 0 ? (
-                <div className="flex flex-wrap gap-1">
-                  {badges.map((badge) => (
-                    <ProductBadgeLabel key={badge.kind} badge={badge} />
-                  ))}
-                </div>
-              ) : null}
-            </div>
-
-            <div
-              ref={pickerRef}
-              className="flex dossier-row flex-col gap-3"
-              style={{ "--i": 1 } as React.CSSProperties}
-            >
-              <VariantPicker
-                product={product}
-                colorId={colorId}
-                size={size}
-                onColorChange={changeColor}
-                onSizeChange={setSize}
-              />
-              <div className="flex min-h-6 flex-wrap items-center justify-between gap-3">
-                {sizeGuide && !oneSize ? <SizeGuideDialog guide={sizeGuide} /> : <span />}
-                {size ? (
-                  <p key={size} className="dossier-wipe type-micro text-muted-foreground">
-                    {t("sizeChosen", { size })}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div
-              ref={addRef}
-              className="flex dossier-row flex-col gap-3"
-              style={{ "--i": 2 } as React.CSSProperties}
-            >
-              {variant && available && variant.stock <= LOW_VARIANT_STOCK ? (
-                <p className="type-label text-accent">
-                  {tProduct("lowStockNote", { count: variant.stock })}
-                </p>
-              ) : null}
-              <Button className="w-full" disabled={!variant || !available} onClick={addToBag}>
-                {label}
-              </Button>
-              {variant ? (
-                <p className="type-micro text-subtle-foreground">
-                  {tPage("skuLabel")} <span dir="ltr">{variant.sku}</span>
-                </p>
-              ) : null}
-            </div>
-
-            <nav
-              aria-label={t("chaptersLabel")}
-              className="dossier-index dossier-row"
-              style={{ "--i": 3 } as React.CSSProperties}
-            >
-              <span aria-hidden="true" className="dossier-progress" />
-              <ol>
-                {chapters.map((id, index) => (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      aria-current={index === chapter ? "step" : undefined}
-                      aria-label={t("chapterNav", {
-                        n: format.number(index + 1),
-                        title: t(`chapters.${id}.title`),
-                      })}
-                      onClick={() => goToChapter(index)}
-                      className={cn(
-                        "flex w-full items-baseline gap-3 py-1.5 text-start type-label transition-colors",
-                        index === chapter
-                          ? "text-foreground"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      <span className="tabular-nums">{pad(index + 1)}</span>
-                      <span>{t(`chapters.${id}.title`)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </div>
-
-          <div className="dossier-chapters">
-            {chapters.map((id, index) => {
-              const own = faces?.[faceOfChapter(id)];
-              return (
-                <section
-                  key={id}
-                  ref={(node) => {
-                    chapterRefs.current[index] = node;
-                  }}
-                  aria-labelledby={`chapter-${id}`}
-                  className="dossier-chapter"
-                  data-index={index}
-                  data-active={index === chapter}
-                >
-                  <p className="type-label text-accent tabular-nums">{pad(index + 1)}</p>
-                  <h2 id={`chapter-${id}`} className="type-heading">
-                    {t(`chapters.${id}.title`)}
-                  </h2>
-                  <p className="type-editorial text-muted-foreground">{t(`chapters.${id}.line`)}</p>
-                  {own && (id === "cloth" || id === "fit") ? (
-                    <figure className="dossier-figure">
-                      <div className="relative aspect-4/5 overflow-hidden bg-panel">
-                        <div className="absolute inset-0" style={cropStyle(own.crop)}>
-                          <MediaImage image={own.image} sizes="(min-width: 64rem) 0px, 180vw" />
-                        </div>
-                      </div>
-                      {own.crop && own.caption ? (
-                        <figcaption className="mt-2 type-micro text-subtle-foreground">
-                          {t(own.caption === "cloth" ? "cropCloth" : "cropDetail", {
-                            k: format.number(own.crop.k),
-                          })}
-                        </figcaption>
-                      ) : null}
-                    </figure>
-                  ) : null}
-                  {chapterBody[id]}
-                </section>
-              );
-            })}
-          </div>
+              <h2 id={`chapter-${id}`} className="type-heading">
+                {t(`chapters.${id}.title`)}
+              </h2>
+              <p className="mb-2 type-label">{t(`chapters.${id}.line`)}</p>
+              {chapterBody[id]}
+            </section>
+          ))}
         </div>
       </div>
+    );
+  };
 
-      <p className="sr-only" aria-live="polite">
-        {announcement}
-      </p>
+  return (
+    <div
+      className="stairs"
+      data-falling={falling}
+      style={{ "--tone": shownHex ? toneCss(shownHex) : undefined } as React.CSSProperties}
+    >
+      <div ref={gridRef} className="stairs-grid" onPointerMove={lean} onPointerLeave={straighten}>
+        {stepNode(0)}
+        <div ref={panelRef} className="stairs-panel">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-start justify-between gap-4">
+              <TechLabel>
+                {tCategory(product.category)} · <span dir="ltr">{product.code}</span>
+              </TechLabel>
+              <WishlistButton
+                productId={product.id}
+                productName={product.name}
+                colorId={colorId}
+                className="-me-3 -mt-3"
+              />
+            </div>
+            {/* Product names are Latin: marked so Persian pages keep the display face. */}
+            <h1 lang="en" className="type-display-lg">
+              {product.name}
+            </h1>
+            {product.subtitle ? <p className="text-muted-foreground">{product.subtitle}</p> : null}
+            <Price price={price} compareAt={product.compareAtPrice} size="lg" />
+            {badges.length > 0 ? (
+              <div className="flex flex-wrap gap-1">
+                {badges.map((badge) => (
+                  <ProductBadgeLabel key={badge.kind} badge={badge} />
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div ref={pickerRef} className="flex flex-col gap-3">
+            <VariantPicker
+              product={product}
+              colorId={colorId}
+              size={size}
+              onColorChange={changeColor}
+              onSizeChange={setSize}
+            />
+            <div className="flex min-h-6 flex-wrap items-center justify-between gap-3">
+              {sizeGuide && !oneSize ? <SizeGuideDialog guide={sizeGuide} /> : <span />}
+              {size ? (
+                <p key={size} className="dossier-wipe type-micro text-muted-foreground">
+                  {t("sizeChosen", { size })}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div ref={addRef} className="flex flex-col gap-3">
+            {variant && available && variant.stock <= LOW_VARIANT_STOCK ? (
+              <p className="type-label text-accent">
+                {tProduct("lowStockNote", { count: variant.stock })}
+              </p>
+            ) : null}
+            <Button className="w-full" disabled={!variant || !available} onClick={addToBag}>
+              {label}
+            </Button>
+            {variant ? (
+              <p className="type-micro text-subtle-foreground">
+                {tPage("skuLabel")} <span dir="ltr">{variant.sku}</span>
+              </p>
+            ) : null}
+          </div>
+
+          <nav aria-label={t("chaptersLabel")} className="dossier-index">
+            <span
+              aria-hidden="true"
+              className="dossier-progress"
+              style={
+                {
+                  "--progress": chapters.length > 1 ? chapter / (chapters.length - 1) : 1,
+                } as React.CSSProperties
+              }
+            />
+            <ol>
+              {chapters.map((id, index) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    aria-current={index === chapter ? "step" : undefined}
+                    aria-label={t("chapterNav", {
+                      n: format.number(index + 1),
+                      title: t(`chapters.${id}.title`),
+                    })}
+                    onClick={() => goToChapter(index)}
+                    className={cn(
+                      "flex w-full items-baseline gap-3 py-1.5 text-start type-label transition-colors",
+                      index === chapter
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <span className="tabular-nums">{pad(index + 1)}</span>
+                    <span>{t(`chapters.${id}.title`)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+        {Array.from({ length: STEPS - 1 }, (_, i) => stepNode(i + 1))}
+
+        {views && falling ? <FallingPhoto views={views} cardRef={cardRef} phase={phase} /> : null}
+      </div>
 
       {barVisible ? (
         <div className="dossier-bar">

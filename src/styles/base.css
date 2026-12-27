@@ -439,14 +439,6 @@
   }
 }
 
-/* Focus on the dark stage: an ivory outline (plain accent is too dim on ink). */
-@utility stage-focus {
-  & :focus-visible {
-    outline: 2px solid var(--color-background);
-    outline-offset: 3px;
-  }
-}
-
 @utility stage-room {
   position: relative;
   height: var(--stage-h);
@@ -462,7 +454,7 @@
   }
 }
 
-/* The spotlight pool on the floor; it follows the mouse with a lag. */
+/* The pool of daylight on the floor; it follows the mouse with a lag. */
 @utility stage-light {
   position: absolute;
   top: calc(var(--print-top) + var(--print-h) * 0.62);
@@ -473,7 +465,7 @@
   translate: calc(-50% + var(--lx, 0) * 5rem) calc(-50% + var(--ly, 0) * 3rem);
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--color-hero-deep) 42%, var(--color-foreground)),
+    color-mix(in srgb, var(--color-surface) 90%, transparent),
     transparent
   );
   opacity: calc(0.85 * var(--gain, 1));
@@ -519,23 +511,20 @@
 @utility stage-word {
   display: block;
   font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
+  font-weight: 800;
+  letter-spacing: -0.05em;
   font-size: min(calc(var(--plate-w) * 1.1), calc(92vw / (var(--chars, 7) * 0.5)));
   line-height: 0.85;
   white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-hero) 34%, transparent);
+  color: color-mix(in oklab, var(--tone) 86%, var(--color-foreground));
+  opacity: 0.55;
   transition:
     transform 0.4s var(--ease-out-expo),
     opacity 0.4s var(--ease-out-expo);
 
   &:lang(fa) {
-    color: color-mix(in srgb, var(--color-hero) 10%, transparent);
-    -webkit-text-stroke: 0;
-    font-style: normal;
+    letter-spacing: 0;
     font-family: var(--font-persian);
-    font-weight: 800;
   }
 
   &:where([data-phase="out"] *) {
@@ -579,11 +568,11 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--color-stage-accent) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent);
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--color-hero-deep) 30%, var(--color-foreground)),
-    var(--color-foreground) 100%
+    var(--color-surface),
+    color-mix(in oklab, var(--tone) 45%, var(--color-surface)) 100%
   );
   rotate: calc(var(--spin, 0) * 1deg + var(--fold-spin, 0deg));
   transition: rotate 1s var(--ease-in-out-nv);
@@ -593,7 +582,7 @@
     position: absolute;
     inset: 4%;
     border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--color-stage-accent) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 10%, transparent);
   }
 
   /* Fine ticks every 3 degrees, a longer one every 30, on the outer rim only. */
@@ -605,12 +594,12 @@
     background:
       repeating-conic-gradient(
         from 0deg,
-        color-mix(in srgb, var(--color-stage-accent) 70%, transparent) 0 0.4deg,
+        color-mix(in srgb, var(--color-foreground) 70%, transparent) 0 0.4deg,
         transparent 0.5deg 30deg
       ),
       repeating-conic-gradient(
         from 0deg,
-        color-mix(in srgb, var(--color-stage-accent) 30%, transparent) 0 0.25deg,
+        color-mix(in srgb, var(--color-foreground) 30%, transparent) 0 0.25deg,
         transparent 0.3deg 3deg
       );
     mask-image: radial-gradient(
@@ -630,12 +619,12 @@
   }
 }
 
-/* The landing ripple: a brass hairline on the rim, restarted by JS on each landing. */
+/* The landing ripple: a hairline on the rim, restarted by JS on each landing. */
 @utility stage-ripple {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid var(--color-stage-accent);
+  border: 2px solid var(--color-surface);
   opacity: 0;
 
   &[data-go="true"] {
@@ -705,12 +694,14 @@
   transform: translateZ(calc(var(--apo, 0rem) * -1)) rotateY(calc(var(--angle, 0) * 1deg));
 }
 
-/* One face: the matte (ivory, like a gallery mount) round one photograph. */
+/* One face: a paper frame round one photograph. */
 @utility stage-face {
   position: absolute;
   inset: 0;
   padding: var(--matte);
-  background-color: var(--color-background);
+  border-radius: calc(var(--radius-lg) + var(--matte));
+  background-color: var(--color-surface);
+  box-shadow: 0 2rem 2.5rem -1.75rem color-mix(in oklab, var(--tone) 40%, var(--color-foreground));
   backface-visibility: hidden;
   pointer-events: none;
   transform: rotateY(calc(var(--k, 0) * var(--step, 360) * 1deg * var(--sign)))
@@ -747,31 +738,6 @@
   );
   background-size: 300% 100%;
   background-position: calc(50% + var(--shx, 0) * 40% + var(--tx, 0) * 12%) 0;
-}
-
-/* The same photograph, mirrored below the print and faded out. Never an invented view. */
-@utility stage-reflection {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  height: 40%;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-foreground) 30%, transparent),
-    transparent 60%
-  );
-}
-
-@utility stage-mirror {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 250%;
-  padding: var(--matte);
-  background-color: var(--color-background);
-  transform: scaleY(-1);
 }
 
 /* The drag surface: a flat plane above the rig, so nothing in 3D can swallow it. */
@@ -1042,400 +1008,7 @@
   }
 }
 
-/*
- * The Turntable Dossier (DESIGN.md, MOTION.md, D-034). A specimen plate in daylight: three of the
- * product's photographs stand as a prism on a measured degree ring while its chapters are read. The
- * resting styles are the complete no-JS "flow" layout; `data-mode="turntable"` pins the frame.
- * JS writes unitless numbers: --angle (degrees of rotateY), --tx / --ty (pointer lean -1..1) and
- * --progress (0..1). `--sign` is -1 in RTL, so the next face always arrives from the inline end.
- */
-@utility dossier-scope {
-  --sign: 1;
-  --plate-w: min(70vw, 19rem);
-  --plate-h: calc(var(--plate-w) * 1.25);
-  --apo: calc(var(--plate-w) * 0.289);
-  position: relative;
-  background-color: var(--color-background-alt);
-
-  &:dir(rtl) {
-    --sign: -1;
-  }
-
-  @media (width >= 64rem) {
-    --plate-h: min(32rem, calc(100svh - var(--nv-header-h) - 11rem));
-    --plate-w: calc(var(--plate-h) * 0.8);
-  }
-
-  /* Pinned, the plate also leaves room for the chapter underneath. */
-  &[data-mode="turntable"] {
-    --plate-h: min(29rem, calc(100svh - var(--nv-header-h) - 20rem));
-  }
-}
-
-@utility dossier-track {
-  position: relative;
-  padding-block: 2rem;
-
-  &:where([data-mode="turntable"] *) {
-    height: var(--track);
-    padding-block: 0;
-  }
-}
-
-@utility dossier-frame {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 2rem;
-  padding-inline: var(--nv-margin);
-
-  @media (width >= 64rem) {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--nv-gutter);
-    align-items: start;
-  }
-
-  &:where([data-mode="turntable"] *) {
-    position: sticky;
-    top: var(--nv-header-h);
-    height: calc(100svh - var(--nv-header-h));
-    grid-template-rows: auto minmax(0, 1fr);
-    row-gap: 0.75rem;
-    padding-block: 0.75rem 1rem;
-    overflow: clip;
-  }
-}
-
-@utility dossier-plate {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  overflow-x: clip;
-
-  @media (width >= 64rem) {
-    position: sticky;
-    top: calc(var(--nv-header-h) + 1rem);
-    grid-column: 1 / 8;
-    grid-row: 1 / span 2;
-  }
-
-  &:where([data-mode="turntable"] *) {
-    position: relative;
-    top: auto;
-    grid-row: 1;
-  }
-}
-
-@utility dossier-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  min-width: 0;
-
-  @media (width >= 64rem) {
-    grid-column: 8 / 13;
-    grid-row: 1;
-  }
-
-  &:where([data-mode="turntable"] *) {
-    grid-row: 1 / span 2;
-    align-self: center;
-    gap: 1.125rem;
-  }
-}
-
-@utility dossier-chapters {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  min-width: 0;
-
-  @media (width >= 64rem) {
-    grid-column: 8 / 13;
-    grid-row: 2;
-  }
-
-  &:where([data-mode="turntable"] *) {
-    display: grid;
-    grid-column: 1 / 8;
-    grid-row: 2;
-    min-height: 0;
-    border-top: 1px solid var(--color-border);
-    padding-top: 1rem;
-  }
-}
-
-@utility dossier-chapter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  border-top: 1px solid var(--color-border);
-  padding-top: 1.5rem;
-
-  &:where([data-mode="turntable"] *) {
-    display: grid;
-    grid-area: 1 / 1;
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    column-gap: 2rem;
-    row-gap: 0.25rem;
-    border-top: 0;
-    padding-top: 0;
-    opacity: 0;
-    translate: 0 1rem;
-    pointer-events: none;
-    transition:
-      opacity 0.45s var(--ease-out-soft),
-      translate 0.45s var(--ease-out-soft);
-
-    & > :last-child {
-      grid-column: 2;
-      grid-row: 1 / span 3;
-    }
-  }
-
-  &:where([data-mode="turntable"] *)[data-active="true"] {
-    opacity: 1;
-    translate: 0 0;
-    pointer-events: auto;
-  }
-}
-
-/* A flat copy of the chapter's face, for narrow screens where the plate has scrolled away. */
-@utility dossier-figure {
-  max-width: 20rem;
-  margin-block: 0.5rem;
-
-  @media (width >= 64rem) {
-    display: none;
-  }
-}
-
-/* Ground of the specimen: a window light that drifts as the plate turns, a numeral, corner marks. */
-@utility dossier-ground {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: clip;
-  pointer-events: none;
-}
-
-@utility dossier-daylight {
-  position: absolute;
-  inset-block: 0;
-  left: calc(31% + var(--angle, 0) * -0.06rem);
-  width: 38%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--color-surface) 48%, transparent),
-    transparent
-  );
-}
-
-@utility dossier-numeral {
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  font-family: var(--font-display);
-  font-size: calc(var(--plate-h) * 0.34);
-  line-height: 1;
-  padding-inline-start: 0.5rem;
-  color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-
-  @media (width < 48rem) {
-    display: none;
-  }
-}
-
-@utility dossier-marks {
-  --mark: var(--color-border-strong);
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(var(--mark), var(--mark)) top left / 1rem 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) top left / 1px 1rem no-repeat,
-    linear-gradient(var(--mark), var(--mark)) top right / 1rem 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) top right / 1px 1rem no-repeat,
-    linear-gradient(var(--mark), var(--mark)) bottom left / 1rem 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) bottom left / 1px 1rem no-repeat,
-    linear-gradient(var(--mark), var(--mark)) bottom right / 1rem 1px no-repeat,
-    linear-gradient(var(--mark), var(--mark)) bottom right / 1px 1rem no-repeat;
-}
-
-/* The rig: tilt (mouse lean) -> arrive (entrance, colour change) -> turn (the three photographs). */
-@utility dossier-stage {
-  position: relative;
-  height: calc(var(--plate-h) + 3.5rem);
-  perspective: 85rem;
-  perspective-origin: 50% 38%;
-  touch-action: pan-y;
-  user-select: none;
-  cursor: grab;
-
-  &:where([data-mode="turntable"] *) {
-    cursor: default;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: -2px;
-  }
-}
-
-@utility dossier-ring {
-  position: absolute;
-  left: 50%;
-  /* Raised so only its front arc shows below the plate, clear of the caption. */
-  top: calc(var(--plate-h) - 1.25rem);
-  width: calc(var(--plate-w) * 1.32);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  transform: rotateX(84deg) rotate(calc(var(--angle, 0) * 1deg));
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from -0.25deg,
-    color-mix(in srgb, var(--color-foreground) 45%, transparent) 0 0.5deg,
-    transparent 0.5deg 5deg
-  );
-  mask: radial-gradient(closest-side, transparent 87%, black 87.5%);
-  pointer-events: none;
-
-  /* A brass mark under each face. */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-conic-gradient(
-      from -1.25deg,
-      var(--color-accent) 0 2.5deg,
-      transparent 2.5deg 120deg
-    );
-    mask: radial-gradient(closest-side, transparent 76%, black 76.5%);
-  }
-
-  &:where([data-flow="fold"] *) {
-    opacity: 0;
-  }
-
-  &:where([data-flow="opening"] *) {
-    transition: opacity 1.1s var(--ease-out-soft);
-  }
-}
-
-@utility dossier-tilt {
-  position: absolute;
-  top: 1rem;
-  left: calc(50% - var(--plate-w) / 2);
-  width: var(--plate-w);
-  height: var(--plate-h);
-  transform-style: preserve-3d;
-  transform: rotateX(calc(var(--ty, 0) * -2deg)) rotateY(calc(var(--tx, 0) * 3deg));
-  transition: transform 0.3s var(--ease-out-soft);
-}
-
-@utility dossier-arrive {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transition: transform 0.48s var(--ease-out-expo);
-
-  &:where([data-flow="fold"] *) {
-    transform: rotateY(calc(-35deg * var(--sign)));
-    transition: none;
-  }
-
-  &:where([data-flow="opening"] *) {
-    transition: transform 0.9s var(--ease-out-expo);
-  }
-
-  &:where([data-phase="out"] *) {
-    transform: rotateY(calc(-70deg * var(--sign)));
-    transition: transform 0.32s var(--ease-in-out-nv);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-@utility dossier-turn {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--apo) * -1)) rotateY(calc(var(--angle, 0) * 1deg));
-
-  /* The turntable follows the scroll frame by frame; in flow a step eases into place. */
-  &:where([data-mode="flow"] *) {
-    transition: transform 0.7s var(--ease-out-expo);
-  }
-
-  &:where([data-dragging="true"] *) {
-    transition: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &:where([data-mode="flow"] *) {
-      transition: none;
-    }
-  }
-}
-
-@utility dossier-face {
-  position: absolute;
-  inset: 0;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  backface-visibility: hidden;
-  transform: rotateY(calc(var(--k, 0) * 120deg * var(--sign))) translateZ(var(--apo));
-}
-
-/* A face turned from the window is a little darker. */
-@utility dossier-shade {
-  position: absolute;
-  inset: 0;
-  background-color: var(--color-foreground);
-  opacity: calc((1 - cos(var(--angle, 0) * 1deg + var(--k, 0) * 120deg * var(--sign))) * 0.09);
-  pointer-events: none;
-}
-
-@utility dossier-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-}
-
-@utility dossier-strip {
-  display: flex;
-  gap: 0.5rem;
-}
-
-/* The arrows belong to the flow layout; on the turntable the scroll turns the plate. */
-@utility dossier-turners {
-  display: flex;
-
-  &:where([data-mode="turntable"] *) {
-    display: none;
-  }
-}
-
-@utility dossier-row {
-  &:where([data-entrance="fold"] *) {
-    opacity: 0;
-    translate: 0 0.75rem;
-  }
-
-  &:where([data-entrance="opening"] *) {
-    transition:
-      opacity 0.6s var(--ease-out-soft) calc(var(--i, 0) * 80ms),
-      translate 0.6s var(--ease-out-soft) calc(var(--i, 0) * 80ms);
-  }
-}
-
-/* Table of contents with a brass progress line; on a phone the chapters simply follow. */
+/* The product page's table of contents with a progress line; on a phone the chapters simply follow. */
 @utility dossier-index {
   position: relative;
   display: none;
@@ -1455,6 +1028,7 @@
   background-color: var(--color-accent);
   transform: scaleX(var(--progress, 0));
   transform-origin: left;
+  transition: transform 0.5s var(--ease-out-soft);
 
   &:dir(rtl) {
     transform-origin: right;

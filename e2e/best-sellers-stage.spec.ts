@@ -84,20 +84,17 @@ test.describe("The Turntable Stage", () => {
     await expect(section(page).getByText("Sample photograph", { exact: true })).toBeVisible();
   });
 
-  test("is a full-bleed dark band in the ink token", async ({ page }) => {
+  test("is a rounded panel that takes the colour of the piece on stage", async ({ page }) => {
     await page.goto("/en");
-    const styles = await section(page).evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return {
-        background: cs.backgroundColor,
-        color: cs.color,
-        width: el.getBoundingClientRect().width,
-        viewport: document.documentElement.clientWidth,
-      };
-    });
-    expect(styles.background).toBe("rgb(20, 18, 14)");
-    expect(styles.color).toBe("rgb(244, 241, 234)");
-    expect(styles.width).toBe(styles.viewport);
+    await seeStage(page);
+    const tone = () => root(page).evaluate((el) => getComputedStyle(el).getPropertyValue("--tone"));
+    const first = await tone();
+    expect(first).not.toBe("");
+    await expect(root(page)).toHaveCSS("border-radius", "30px");
+    await section(page)
+      .getByRole("button", { name: "Show Garment-Dyed Hoodie on the stage" })
+      .click();
+    await expect.poll(tone).not.toBe(first);
   });
 
   test("the entrance ends with data-ready and leaves nothing hidden or transformed", async ({

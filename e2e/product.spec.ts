@@ -59,10 +59,10 @@ test.describe("product page", () => {
     await expect(page.getByRole("img", { name: /in Blush, front view/ }).first()).toBeAttached();
   });
 
-  test("the plate exposes every view and an accessible zoom", async ({ page }) => {
+  test("the stairs expose every view and an accessible zoom", async ({ page }) => {
     await page.goto(PARKA);
     await expect(page.getByRole("button", { name: "Show view 2" })).toBeVisible();
-    const zoom = page.getByRole("button", { name: "Zoom image" });
+    const zoom = page.getByRole("button", { name: "Open view 1 full size" });
     await expect(async () => {
       await zoom.click();
       await expect(page.getByRole("dialog", { name: /enlarged image/ })).toBeVisible({

@@ -43,7 +43,7 @@ changes a component.
 | VariantPicker | `features/products/components/variant-picker.tsx` | ✅ | native radios; sold-out stays focusable |
 | WishlistButton | `features/wishlist/components/wishlist-button.tsx` | ✅ | 44px, `aria-pressed` |
 | Quick view | `features/products/components/product-preview-dialog.tsx` | ✅ | variant model, focus return (D2) |
-| ProductDossier / DossierStage / ZoomDialog / SizeGuideDialog / RecentlyViewed | `features/products/components/*` | ✅ | PDP; the Turntable Dossier replaced ProductGallery and ProductView (D-034) |
+| ProductDossier / FallingPhoto / ZoomDialog / SizeGuideDialog / RecentlyViewed | `features/products/components/*` | ✅ | PDP; the Falling Photograph staircase (D-052) replaced the Turntable Dossier (D-034) |
 | CatalogView / FilterPanel / FilterSheet / SortSelect | `features/catalog/components/*` | ✅ | facets are real links; results stream |
 | Category explorer | `features/catalog/components/category-explorer.tsx` | ✅ | home |
 | BrandStory / NewsletterSection | `features/content`, `features/newsletter` | ✅ | home |
