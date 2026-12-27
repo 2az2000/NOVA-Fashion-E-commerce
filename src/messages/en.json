@@ -26,6 +26,19 @@
     "title": "menu",
     "description": "Site sections"
   },
+  "Header": {
+    "shopKicker": "Shop by category",
+    "shopAll": "All pieces",
+    "shopAllNote": "The full catalogue",
+    "collectionsKicker": "Seasons and staples",
+    "collectionsAll": "All collections",
+    "collectionsAllNote": "Every chapter",
+    "shopPanel": "Shop categories",
+    "collectionsPanel": "Collections",
+    "menuNavigate": "Navigate",
+    "menuCategories": "Shop by category",
+    "menuSettings": "Language"
+  },
   "Bag": {
     "trigger": "Bag",
     "close": "Close bag",

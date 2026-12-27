@@ -1,0 +1,1029 @@
+/*
+ * The store header (DESIGN.md §6, D-050).
+ *
+ * Top of the page: an ink notice line over a transparent bar (wordmark · navigation · tools).
+ * After 40px the notice slides away and a floating glass "dock" fades in behind the bar; scrolling
+ * down hides the whole header, scrolling up brings it back. Shop and Collections open panels of
+ * real photographs that unfold from the bar on a perspective hinge. The bag's count pops when an
+ * item is added. State lives on `data-solid` / `data-hidden` (HeaderShell); every transition is
+ * opacity or transform. Reduced motion: no transitions, no animation. RTL mirrors through logical
+ * properties and `--hd-sign`.
+ */
+
+.hd {
+  --hd-notice-h: 2.25rem;
+  --hd-bar-h: 4rem;
+  --hd-edge: calc(var(--nv-margin) - 0.75rem);
+  --hd-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --hd-sign: 1;
+  --hd-y: 0px;
+
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 40;
+  transform: translate3d(0, var(--hd-y), 0);
+  transition:
+    transform 0.5s var(--ease-out-expo),
+    opacity 0.3s var(--ease-out-soft);
+}
+
+[dir="rtl"] .hd {
+  --hd-sign: -1;
+}
+
+/* Compact: the notice line leaves, the bar stays. Hidden: the whole header goes (not while focus is in it). */
+.hd[data-solid="true"] {
+  --hd-y: calc(var(--hd-notice-h) * -1);
+}
+
+.hd[data-hidden="true"]:not(:focus-within) {
+  --hd-y: -100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ───────── Notice line ───────── */
+
+.hd-notice {
+  display: flex;
+  height: var(--hd-notice-h);
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: var(--nv-margin);
+  background: var(--color-foreground);
+  color: var(--color-background);
+  text-align: center;
+}
+
+.hd-pulse {
+  position: relative;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-lime);
+}
+
+.hd-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-lime);
+  animation: hd-ping 2.4s var(--ease-out-soft) infinite;
+}
+
+@keyframes hd-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+/* ───────── The bar and its dock ───────── */
+
+.hd-bar {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: var(--hd-bar-h);
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+@media (width >= 64rem) {
+  .hd-bar {
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
+
+.hd-plate {
+  position: absolute;
+  inset-block: 0.375rem;
+  inset-inline: var(--hd-edge);
+  z-index: -1;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-background) 80%, transparent);
+  box-shadow: 0 0.75rem 2rem -0.75rem color-mix(in srgb, var(--color-foreground) 38%, transparent);
+  -webkit-backdrop-filter: blur(1.25rem) saturate(1.5);
+  backdrop-filter: blur(1.25rem) saturate(1.5);
+  opacity: 0;
+  transform: translate3d(0, -0.75rem, 0) scale(0.97);
+  transition:
+    opacity 0.35s var(--ease-out-soft),
+    transform 0.5s var(--ease-out-expo);
+}
+
+.hd[data-solid="true"] .hd-plate {
+  opacity: 1;
+  transform: none;
+}
+
+/* Wordmark: the slashed Ø turns over and goes flame on hover and focus. */
+.hd-brand {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+@media (width >= 64rem) {
+  .hd-brand {
+    font-size: 2rem;
+  }
+}
+
+.hd-brand .wm-o {
+  display: inline-block;
+  transition:
+    transform 0.7s var(--hd-spring),
+    color 0.3s var(--ease-out-soft);
+}
+
+.hd-brand:hover .wm-o,
+.hd-brand:focus-visible .wm-o {
+  color: var(--color-flame);
+  transform: rotate(calc(var(--hd-sign) * 360deg));
+}
+
+/* ───────── Primary navigation ───────── */
+
+.hd-nav-list {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.hd-link {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  padding-inline: 1rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.3s var(--ease-out-soft);
+}
+
+:lang(fa) .hd-link {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.875rem;
+}
+
+/* Hover and open: an ink fill rises from below. */
+.hd-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-foreground);
+  transform: translate3d(0, 101%, 0);
+  transition: transform 0.4s var(--ease-out-expo);
+}
+
+.hd-link:hover,
+.hd-link:focus-visible,
+.hd-nav-item[data-open="true"] > .hd-link {
+  color: var(--color-background);
+}
+
+.hd-link:hover::before,
+.hd-link:focus-visible::before,
+.hd-nav-item[data-open="true"] > .hd-link::before {
+  transform: none;
+}
+
+/* Current page: a lime pill. */
+.hd-link[data-current="true"] {
+  background: var(--color-lime);
+}
+
+/* ───────── Panels (Shop, Collections) ───────── */
+
+.hd-panel {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - 0.75rem);
+  width: min(78rem, calc(100% - 2 * var(--hd-edge)));
+  margin-inline: auto;
+  padding-top: 1.25rem; /* hover bridge between the bar and the surface */
+  opacity: 0;
+  pointer-events: none;
+  transform: perspective(80rem) translate3d(0, -0.75rem, 0) rotateX(-10deg);
+  transform-origin: 50% 0;
+  transition:
+    opacity 0.25s var(--ease-out-soft),
+    transform 0.55s var(--ease-out-expo);
+}
+
+.hd-nav-item[data-open="true"] > .hd-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: perspective(80rem);
+  animation: hd-unfold 0.55s var(--ease-out-expo) both;
+}
+
+/* The panel mounts when first opened, so opening is a keyframe animation; closing is a transition. */
+@keyframes hd-unfold {
+  from {
+    opacity: 0;
+    transform: perspective(80rem) translate3d(0, -0.75rem, 0) rotateX(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(80rem);
+  }
+}
+
+@keyframes hd-tile-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hd-panel-inner {
+  padding: 1.25rem 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-popover);
+  box-shadow: 0 2rem 4rem -1.5rem color-mix(in srgb, var(--color-foreground) 45%, transparent);
+}
+
+.hd-panel-kicker {
+  margin-bottom: 0.875rem;
+  padding-inline: 0.25rem;
+  color: var(--color-muted-foreground);
+}
+
+.hd-tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.hd-tiles > li {
+  display: flex;
+  opacity: 0;
+  transform: translate3d(0, 1rem, 0);
+  transition:
+    opacity 0.35s var(--ease-out-soft),
+    transform 0.5s var(--ease-out-expo);
+}
+
+.hd-nav-item[data-open="true"] .hd-tiles > li {
+  opacity: 1;
+  transform: none;
+  animation: hd-tile-in 0.5s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 90ms);
+}
+
+.hd-tile {
+  --tone: var(--color-panel);
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.5rem 0.5rem 0.75rem;
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--tone) 26%, var(--color-surface));
+  color: var(--color-foreground);
+  transition:
+    transform 0.45s var(--hd-spring),
+    background-color 0.3s var(--ease-out-soft);
+}
+
+.hd-tile:hover,
+.hd-tile:focus-visible {
+  background: color-mix(in srgb, var(--tone) 45%, var(--color-surface));
+  transform: translate3d(0, -0.375rem, 0);
+}
+
+.hd-tile-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--tone);
+}
+
+.hd-tiles-wide .hd-tile-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.hd-tile-photo img {
+  transition: transform 0.7s var(--ease-out-expo);
+}
+
+.hd-tile:hover .hd-tile-photo img,
+.hd-tile:focus-visible .hd-tile-photo img {
+  transform: scale(1.08);
+}
+
+.hd-tile-name {
+  padding-inline: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.hd-tile-note {
+  padding-inline: 0.25rem;
+  color: var(--color-muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+:lang(fa) .hd-tile-note {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.75rem;
+}
+
+.hd-tile-arrow {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  box-sizing: content-box;
+  width: 1rem;
+  height: 1rem;
+  padding: 0.4375rem;
+  border-radius: 9999px;
+  background: var(--color-lime);
+  color: var(--color-foreground);
+  opacity: 0;
+  transform: translate3d(calc(var(--hd-sign) * -0.5rem), 0.5rem, 0) scale(0.6);
+  transition:
+    opacity 0.25s var(--ease-out-soft),
+    transform 0.45s var(--hd-spring);
+}
+
+[dir="rtl"] .hd-tile-arrow {
+  scale: -1 1;
+}
+
+.hd-tile:hover .hd-tile-arrow,
+.hd-tile:focus-visible .hd-tile-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* "All pieces" and "All collections": the ink door. */
+.hd-tile-all {
+  justify-content: flex-end;
+  padding: 1rem;
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.hd-tile-all:hover,
+.hd-tile-all:focus-visible {
+  background: var(--color-foreground);
+}
+
+.hd-tile-all .hd-tile-name {
+  padding: 0;
+  font-size: 1.375rem;
+}
+
+.hd-tile-all .hd-tile-note {
+  padding: 0;
+  color: color-mix(in srgb, var(--color-background) 62%, transparent);
+}
+
+.hd-tile-all .hd-tile-arrow {
+  inset-block-start: 0.875rem;
+  inset-inline-end: 0.875rem;
+  opacity: 1;
+  transform: none;
+}
+
+.hd-tile-count {
+  color: var(--color-lime);
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.5s var(--hd-spring);
+  transform-origin: 0 100%;
+}
+
+[dir="rtl"] .hd-tile-count {
+  transform-origin: 100% 100%;
+}
+
+.hd-tile-all:hover .hd-tile-count,
+.hd-tile-all:focus-visible .hd-tile-count {
+  transform: scale(1.12) rotate(calc(var(--hd-sign) * -4deg));
+}
+
+/* ───────── Tools ───────── */
+
+.hd-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  justify-self: end;
+}
+
+.hd-search {
+  display: inline-flex;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  transition:
+    background-color 0.25s var(--ease-out-soft),
+    transform 0.3s var(--hd-spring);
+}
+
+.hd-search:hover,
+.hd-search:focus-visible {
+  background: var(--color-lime);
+}
+
+.hd-search:active {
+  transform: scale(0.92);
+}
+
+.hd-search-label {
+  display: none;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:lang(fa) .hd-search-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.875rem;
+}
+
+@media (width >= 80rem) {
+  .hd-search {
+    padding-inline: 1rem;
+    border: 1.5px solid var(--color-border-strong);
+  }
+
+  .hd-search-label {
+    display: inline;
+  }
+}
+
+/* Language: two parts, the current one filled, the other a link that lights up. */
+.hd-locale {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  padding: 0.25rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.hd-locale-now,
+.hd-locale-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+
+.hd-locale-now {
+  height: 100%;
+  padding-inline: 0.75rem;
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.hd-locale-next {
+  height: 2.75rem;
+  margin-block: -0.25rem;
+  padding-inline: 0.75rem;
+  transition: background-color 0.25s var(--ease-out-soft);
+}
+
+.hd-locale-next:hover,
+.hd-locale-next:focus-visible {
+  background: var(--color-lime);
+}
+
+.hd-locale[data-size="lg"] {
+  height: 3.5rem;
+  padding: 0.3125rem;
+  font-size: 0.875rem;
+}
+
+.hd-locale[data-size="lg"] .hd-locale-now {
+  padding-inline: 1.5rem;
+}
+
+.hd-locale[data-size="lg"] .hd-locale-next {
+  height: 3.5rem;
+  margin-block: -0.3125rem;
+  padding-inline: 1.5rem;
+}
+
+/* Bag: the one filled control. The count sits in a lime coin that pops when an item is added. */
+.hd-bag {
+  position: relative;
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0;
+  padding-inline: 0.875rem 0.4375rem;
+  border-radius: 9999px;
+  background: var(--color-foreground);
+  color: var(--color-background);
+  transition:
+    background-color 0.25s var(--ease-out-soft),
+    color 0.25s var(--ease-out-soft),
+    transform 0.3s var(--hd-spring);
+}
+
+.hd-bag-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.hd-bag-label {
+  display: none;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:lang(fa) .hd-bag-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.875rem;
+}
+
+@media (width >= 48rem) {
+  .hd-bag-label {
+    display: inline;
+  }
+}
+
+.hd-bag-count {
+  display: grid;
+  min-width: 1.875rem;
+  height: 1.875rem;
+  place-items: center;
+  padding-inline: 0.3125rem;
+  border-radius: 9999px;
+  background: var(--color-lime);
+  color: var(--color-foreground);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.25s var(--ease-out-soft),
+    color 0.25s var(--ease-out-soft);
+}
+
+.hd-bag[data-empty="true"] .hd-bag-count {
+  background: color-mix(in srgb, var(--color-background) 18%, transparent);
+  color: var(--color-background);
+}
+
+.hd-bag:hover,
+.hd-bag:focus-visible {
+  background: var(--color-lime);
+  color: var(--color-foreground);
+  transform: translate3d(0, -0.0625rem, 0);
+}
+
+.hd-bag:hover .hd-bag-count,
+.hd-bag:focus-visible .hd-bag-count {
+  background: var(--color-foreground);
+  color: var(--color-lime);
+}
+
+.hd-bag:active {
+  transform: scale(0.95);
+}
+
+.hd-bag[data-pop="true"] .hd-bag-count {
+  animation: hd-pop 0.8s var(--hd-spring);
+}
+
+.hd-bag[data-pop="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-lime);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: hd-ring 0.9s var(--ease-out-soft);
+}
+
+@keyframes hd-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.7) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hd-ring {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55, 1.9);
+  }
+}
+
+/* Menu button (< lg). */
+.hd-menu-trigger {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding-inline: 0.875rem 1rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.25s var(--ease-out-soft),
+    transform 0.3s var(--hd-spring);
+}
+
+:lang(fa) .hd-menu-trigger {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.875rem;
+}
+
+.hd-menu-trigger:hover,
+.hd-menu-trigger:focus-visible {
+  background: var(--color-lime);
+}
+
+.hd-menu-trigger:active {
+  transform: scale(0.94);
+}
+
+.hd-burger {
+  display: grid;
+  width: 1.125rem;
+  gap: 0.3125rem;
+}
+
+.hd-burger i {
+  display: block;
+  height: 2px;
+  border-radius: 9999px;
+  background: currentColor;
+  transition: transform 0.4s var(--hd-spring);
+}
+
+.hd-burger i:last-child {
+  width: 70%;
+  justify-self: end;
+}
+
+.hd-menu-trigger:hover .hd-burger i:last-child,
+.hd-menu-trigger:focus-visible .hd-burger i:last-child {
+  transform: scaleX(1.43);
+}
+
+/* Visibility by breakpoint (plain CSS here outranks Tailwind's utilities, so these live with the rules). */
+.hd-lg-only {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .hd-lg-only {
+    display: inline-flex;
+  }
+
+  .hd-lg-hide {
+    display: none;
+  }
+}
+
+/* ───────── The menu sheet (< lg) ───────── */
+
+.hd-menu-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-inline: var(--nv-margin);
+  padding-bottom: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hd-menu-list > li {
+  animation: hd-rise 0.7s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 100ms);
+}
+
+.hd-menu-row {
+  display: grid;
+  min-height: 4.5rem;
+  grid-template-columns: 2.25rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hd-menu-num {
+  color: var(--color-muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-menu-label {
+  justify-self: start;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 11vw, 3.5rem);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  transition: transform 0.45s var(--hd-spring);
+}
+
+:lang(fa) .hd-menu-label {
+  letter-spacing: 0;
+  font-weight: 800;
+}
+
+.hd-menu-row[aria-current="page"] .hd-menu-label {
+  background: linear-gradient(transparent 58%, var(--color-lime) 58% 92%, transparent 92%);
+}
+
+.hd-menu-arrow {
+  width: 1.75rem;
+  height: 1.75rem;
+  opacity: 0.3;
+  transition:
+    opacity 0.25s var(--ease-out-soft),
+    transform 0.45s var(--hd-spring);
+}
+
+[dir="rtl"] .hd-menu-arrow {
+  scale: -1 1;
+}
+
+.hd-menu-row:hover .hd-menu-label,
+.hd-menu-row:focus-visible .hd-menu-label,
+.hd-menu-row:active .hd-menu-label {
+  transform: translate3d(calc(var(--hd-sign) * 0.5rem), 0, 0);
+}
+
+.hd-menu-row:hover .hd-menu-arrow,
+.hd-menu-row:focus-visible .hd-menu-arrow,
+.hd-menu-row[aria-current="page"] .hd-menu-arrow {
+  opacity: 1;
+  transform: translate3d(calc(var(--hd-sign) * 0.25rem), -0.25rem, 0);
+}
+
+.hd-menu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hd-menu-chips > li {
+  animation: hd-rise 0.6s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 420ms);
+}
+
+.hd-chip {
+  --tone: var(--color-panel);
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.3125rem;
+  padding-inline-end: 1.125rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--tone) 55%, var(--color-surface));
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  transition: transform 0.3s var(--hd-spring);
+}
+
+.hd-chip:active {
+  transform: scale(0.95);
+}
+
+.hd-chip-photo {
+  position: relative;
+  display: block;
+  width: 2.875rem;
+  height: 2.875rem;
+  flex: none;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--tone);
+}
+
+.hd-menu-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  margin-block-start: auto;
+}
+
+.hd-menu-foot .hd-locale {
+  align-self: flex-start;
+}
+
+.hd-menu-search {
+  display: flex;
+  height: 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1.25rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.25s var(--ease-out-soft);
+}
+
+:lang(fa) .hd-menu-search {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.9375rem;
+}
+
+.hd-menu-search:hover,
+.hd-menu-search:focus-visible,
+.hd-menu-search:active {
+  background: var(--color-lime);
+}
+
+.hd-menu-notice {
+  color: var(--color-muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
+:lang(fa) .hd-menu-notice {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.8125rem;
+}
+
+@keyframes hd-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───────── Sticky page parts under the header ─────────
+ * The filter rail sits below the compact bar (4rem) and slides up to the top edge while the header
+ * is hidden. `--nv-stick-top` is registered so the change can ease; it is local to the rail, so
+ * only that one box is re-laid out while it moves. */
+
+@property --nv-stick-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 4rem;
+}
+
+.sf-rail {
+  --nv-stick-top: 4rem;
+  transition: --nv-stick-top 0.5s var(--ease-out-expo);
+}
+
+html:has(.hd[data-hidden="true"]:not(:focus-within)) .sf-rail {
+  --nv-stick-top: 0rem;
+}
+
+/* ───────── Reduced motion ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .hd,
+  .hd-plate,
+  .hd-link::before,
+  .hd-panel,
+  .hd-tiles > li,
+  .hd-tile,
+  .hd-tile-photo img,
+  .hd-tile-arrow,
+  .hd-tile-count,
+  .hd-brand .wm-o,
+  .hd-search,
+  .hd-bag,
+  .hd-bag-count,
+  .hd-menu-trigger,
+  .hd-burger i,
+  .hd-menu-label,
+  .hd-menu-arrow,
+  .hd-chip,
+  .sf-rail {
+    transition: none;
+  }
+
+  .hd-pulse::after,
+  .hd-nav-item[data-open="true"] > .hd-panel,
+  .hd-nav-item[data-open="true"] .hd-tiles > li,
+  .hd-menu-list > li,
+  .hd-menu-chips > li,
+  .hd-bag[data-pop="true"] .hd-bag-count,
+  .hd-bag[data-pop="true"]::after {
+    animation: none;
+  }
+
+  .hd-panel {
+    transform: none;
+  }
+
+  .hd-tiles > li {
+    transform: none;
+  }
+
+  .hd-brand:hover .wm-o,
+  .hd-brand:focus-visible .wm-o {
+    transform: none;
+  }
+}
+
+/* Persian: no tracking on the display-face labels. */
+:lang(fa) .hd-tile-name,
+:lang(fa) .hd-chip,
+:lang(fa) .hd-bag-count {
+  letter-spacing: 0;
+}

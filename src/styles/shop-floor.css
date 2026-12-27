@@ -421,8 +421,9 @@
 
 .sf-rail {
   position: sticky;
-  top: calc(var(--nv-header-h) + 1rem);
-  max-height: calc(100svh - var(--nv-header-h) - 1.5rem);
+  /* --nv-stick-top: the visible header's height; header.css animates it to 0 while the header hides. */
+  top: calc(var(--nv-stick-top, var(--nv-header-h)) + 1rem);
+  max-height: calc(100svh - var(--nv-stick-top, var(--nv-header-h)) - 1.5rem);
   padding-inline-end: 0.75rem;
   padding-bottom: 0.5rem;
   overflow-y: auto;
