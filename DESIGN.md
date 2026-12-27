@@ -78,9 +78,20 @@ change of paper tone and 1px hairlines.
 **Buttons** (`src/components/ui/button.tsx`): `signal` (ink fill, default, one per view), `outline`,
 `ghost`, `link`. Sizes `md` 48px, `sm` 40px, `icon` 44px. Labels use `type-label`.
 
-**Header:** ink announcement line (shipping and the prototype disclosure), then wordmark at the
-inline start with navigation and tools at the inline end. Transparent over the hero, solid after
-scrolling, hides on scroll down and returns on scroll up.
+**Header** (D-050): at the top an ink notice line (shipping and the prototype disclosure, a pulsing lime
+dot) over a transparent bar: wordmark at the inline start (the Ø turns and goes flame on hover), the
+primary nav centred, the tools at the inline end. Hover or an open panel fills a nav pill with ink; the
+current page is a lime pill with `aria-current="page"` (New in on `/shop?sort=newest`, Shop on every other
+shop URL). Shop and Collections open a quiet panel on hover or keyboard focus (never on touch): an "All"
+tile with a lime count plus one tinted tile per category or collection with its real photograph, as links.
+Tools: an outline Search pill (label from xl, round icon below), a segmented EN | FA control (the current
+language filled, the other a link; the accessible name is unchanged) and the single ink Bag control with a
+lime count coin that pops (and pings a ring) when something is added. After 40px the notice slides away and
+a floating glass pill docks behind the bar; scrolling down hides the header, scrolling up (or keyboard
+focus entering it) returns it; `--nv-header-h` never changes, so nothing shifts. Phones: a full-height menu
+with numbered display-type rows (lime marker on the current one), category photograph chips, a search pill,
+a large language control and the notice text. There is no wishlist or account link in the header because
+the app has no such route.
 
 **Hero:** full-viewport studio gradient, figure in the centre, wordmark halves either side, kicker
 top centre, serif tagline under the word, Scroll cue bottom start, primary action bottom centre,

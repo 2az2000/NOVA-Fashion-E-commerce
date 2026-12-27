@@ -249,3 +249,18 @@ animated sits inside `prefers-reduced-motion: no-preference`; origins are mirror
 | Groups | `<details>` open and close smoothly through `::details-content` (height; Chrome-class browsers, others toggle instantly); options, size washes and histogram bars re-play their entrance when a group opens |
 | Result count | Ticks on every change; the share meter's width transitions |
 | Filter sheet | Slides up from the bottom (transform) |
+
+## Header (D-050)
+
+CSS plus a passive scroll listener setting data attributes (same as before: no rAF); a 6px dead zone
+avoids jitter. Reduced motion: no unfold, stagger, pulse, pop or ping; states change instantly.
+
+| Piece | How |
+| --- | --- |
+| Compact | After 40px the notice slides up and a glass dock fades in (opacity, transform); down hides, up returns |
+| Nav | An ink fill rises inside the pill on hover or open; the current page is a lime pill |
+| Panels | Unfold on a perspective hinge (`rotateX`), tiles stagger in, the arrow coin lifts on hover; opened by hover (with a 160ms close delay, the one `setTimeout`) or focus, `inert` when closed, mounted on first open |
+| Bag | The count coin pops and a ring pings when `announcement.kind === "added"` (one effect restarts the CSS animation) |
+| Wordmark | The Ø turns and goes flame on hover (`.wm-o`) |
+| Phone menu | Rows and chips stagger in; Radix Dialog supplies focus trap, Escape, scroll lock |
+| Shop sidebar | `.sf-rail` follows `--nv-stick-top` (registered `@property`, 4rem under the compact bar, easing to 0 while the header is hidden). This is a transition of `top` and `max-height` on one sticky box, an accepted exception to opacity/transform only: the alternative is a permanent gap |

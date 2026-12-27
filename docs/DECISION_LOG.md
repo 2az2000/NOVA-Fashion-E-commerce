@@ -572,3 +572,19 @@ add a new one that supersedes it.
 - **Rules:** `bunchedStart`, `labelCentre` and `leanTurn` in `lib/rail.ts`, unit-tested. Leaving the stage downward to
   the label keeps the piece in front. No new animation loop. Styles in `rail.css`; `rail-ambient` is removed.
 - **Date:** 2026-12-27
+
+### D-050 — The site header
+- **Why:** the owner asked for work on the header: clearer hierarchy, better states, a polished scroll
+  behaviour, a solid phone menu, in the D-045 system.
+- **What:** `SiteHeader` is now an async Server Component (cached `getCategoryDoors`, `getCollections`,
+  `getCatalogSize`); `HeaderShell` is the only client part of the frame, `PrimaryNav` and `NavPanels` hold the
+  nav and its panels, `navigation/lib/current.ts` (tested) decides the current nav item. Design and
+  behaviour: `DESIGN.md` §6 and `MOTION.md`. `Wordmark` now wraps the Ø in `.wm-o`. A new `Header` message
+  namespace (`menuNavigate` and `menuSettings` are currently unused). Styles: `src/styles/header.css`.
+- **Rules kept:** every link and function (search, bag sheet, locale switch with its query, skip link,
+  notice) works; no new rAF; the shop sidebar's sticky offset follows the header (`--nv-stick-top`).
+- **Exceptions:** the sidebar's `top`/`max-height` transition (see `MOTION.md`); the panels are not
+  mounted until first opened, because otherwise every category and collection link exists twice in the DOM.
+- **Not done:** Safari and Firefox (`backdrop-filter`, `:has()`, `@property` transitions), real touch, screen
+  readers, tablet widths 768–1023 (the phone menu applies), contrast over every hero frame.
+- **Date:** 2026-12-27
