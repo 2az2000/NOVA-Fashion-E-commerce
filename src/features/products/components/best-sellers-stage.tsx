@@ -767,6 +767,7 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                 {soldOutProduct ? <Badge tone="soldOut">{t("soldOut")}</Badge> : null}
               </div>
               <h3
+                lang="en"
                 dir="ltr"
                 className="line-clamp-3 stage-line type-display-lg text-balance rtl:text-right"
                 style={lineStyle(1)}
@@ -864,7 +865,9 @@ export function BestSellersStage({ products }: { products: Product[] }) {
                         <span className="stage-sticker">{t("onStage")}</span>
                       ) : null}
                     </span>
-                    <span className="mt-4 line-clamp-2 block type-product">{item.name}</span>
+                    <span lang="en" className="mt-4 line-clamp-2 block type-product">
+                      {item.name}
+                    </span>
                     <span className="stage-soft mt-1 block type-micro">
                       {formatMoney(item.price, intl)}
                     </span>
