@@ -191,22 +191,22 @@ pieces and the product itself stay off; the row caps at eight, and fewer than th
 related cards. The server markup is a grid of the cut-outs with name and price links. RTL mirrors the
 rail, so the first piece hangs at the inline start. Motion: `MOTION.md`.
 
-**The Falling Photograph** (product page, D-052; replaces the Turntable Dossier): a staircase in a
-rounded panel tinted by the chosen colour. Four moulds (recessed frames in the same tint, numbered 01
-to 04) descend from the inline start, each on its own tread, each with a different view of the product
-and a chapter to read beside it: Form, Cloth, Fit, then Care and Delivery together (a chapter with
-nothing true to say is dropped). The photograph lies in the first mould; scrolling makes it fall to
-the next, turning over in the air like a thick card so the next view lands face up, three falls in
-all. Views are the product's own photographs first (front, detail, back/side/worn, any other); a
-product with fewer than four gets honest enlargements of its front photograph, captioned "enlarged
-×k". Photographs whose subject is off-centre have their own enlargement points in `lib/dossier.ts`.
+**The Falling Photograph** (product page, D-052, D-053; replaces the Turntable Dossier): a staircase in
+a rounded panel tinted by the chosen colour. Four places descend from the inline start, each with a
+different view of the product and a chapter to read beside it: Form, Cloth, Fit, then Care and Delivery
+together (a chapter with nothing true to say is dropped). Nothing marks the places: no empty frames, no
+numbers, no captions under the photographs. One paper-framed photograph moves down with the scroll,
+turning over in the air like a thick card so the next view lands face up; three falls, each in its own
+manner (flip, somersault, spiral). Views are the product's own photographs first (front, detail, back/side/worn, any other); a
+product with fewer than four gets enlargements of its front photograph (the full-screen dialog shows
+the whole photograph). Photographs whose subject is off-centre have their own enlargement points in `lib/dossier.ts`.
 Editorial photographs are never used. Beside the first step: thumbnails that go to each step, the
 sample-photography note and a lime hint. The buy panel is a white card that sticks beside the stairs;
 its chapter index jumps to a step. Phone: the first photograph, then the buy panel, then the other
 steps, still offset like stairs, and a bottom bar keeps the price and "Choose size" or "Add" at hand.
 Each photograph opens the full-screen dialog. The product name is English even on Persian pages; the
 stairs and the turn mirror in RTL. Without JavaScript or with reduced motion every photograph lies in
-its own mould. Motion: `MOTION.md`.
+its own place. Motion: `MOTION.md`.
 
 **The Index** (withdrawn, D-038; `/shop` is the sidebar and grid again): the catalogue set as a typographic list instead of a wall of
 cards. A slim masthead (kicker, "Shop" in the display face, a one-line brief) with the size of the catalogue as a
@@ -260,7 +260,7 @@ components (catalogue swatch data excepted).
 | **Form controls** | 48px, `panel` background, 1px `border-strong`, accent focus; label above; error below with `aria-describedby` |
 | **Filter rail** | Desktop: sticky start column: status, "Clear all", removable ink chips, rounded `<details>` groups with badges, histogram price range. Mobile: bottom sheet with the same panel and a sticky "Show N products" bar (D-047) |
 | **Variant picker** | Colour chips with swatch; 44px size squares; unavailable = line-through + `aria-disabled`, still focusable to explain why |
-| **Mould (product page)** | A recessed frame on a tread holding one view of the product, with "View n of 4" and the enlargement caption; see The Falling Photograph |
+| **Step (product page)** | An unmarked place on the stairs where one view of the product lies, with its chapter beside it; see The Falling Photograph |
 | **Cart drawer** | Inline-end sheet with 80px thumbnails, sticky totals, free-shipping progress |
 | **Steps (checkout)** | `01 Contact / 02 Shipping / 03 Delivery / 04 Review`; completed steps link back |
 

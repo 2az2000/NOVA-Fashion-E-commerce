@@ -20,7 +20,7 @@ import { getProductBadges } from "@/features/catalog/lib/badges";
 import { galleryImages } from "@/features/catalog/lib/gallery";
 import { toneCss } from "@/features/catalog/lib/tone";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
-import { clamp } from "@/lib/math";
+import { clamp, damp } from "@/lib/math";
 import { cn } from "@/lib/utils";
 import type { Product, SizeGuide } from "@/types/catalog";
 
@@ -32,7 +32,7 @@ import {
   STEPS,
   stepOfChapter,
 } from "../lib/dossier";
-import { advance, fallPose, LAND, stepAt } from "../lib/fall";
+import { fallPose, follow, FOLLOW_RATE, mannerOf, placeAt, SETTLE_MS, settleOn } from "../lib/fall";
 import { recordRecentlyViewed } from "../lib/recently-viewed";
 import { FallingPhoto, ViewPhoto } from "./falling-photo";
 import { ProductBadgeLabel } from "./product-card";
@@ -50,11 +50,11 @@ const ENTRANCE_MS = 1100;
 const READING_LINE = 0.62;
 
 /**
- * The product page's buy surface (D-052). Four moulds descend like stairs, each with one view of the
- * product and a chapter to read beside it, while the buy panel stays at hand. The server markup is
- * complete and still: every photograph lies in its mould. With motion the moulds are empty and one
- * thick two-sided card falls from step to step as the page is scrolled, turning over in the air so
- * the next view lands face up.
+ * The product page's buy surface (D-052). Four views of the product descend
+ * like stairs, each with a chapter to read beside it, while the buy panel stays at hand. The server
+ * markup is complete and still: every photograph lies in its place. With motion a single thick
+ * two-sided card moves down the stairs with the scroll, turning over on the way so the next view
+ * lands face up.
  */
 export function ProductDossier({
   product,
@@ -89,7 +89,7 @@ export function ProductDossier({
 
   const gridRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const mouldRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const spotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
   const addRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -209,13 +209,13 @@ export function ProductDossier({
     return () => media.removeEventListener("change", decide);
   }, [hasViews]);
 
-  // The fall (MOTION.md "The Falling Photograph"): scrolling picks the step, one rAF loop carries
-  // the card there and sleeps when it has landed.
+  // The fall (MOTION.md "The Falling Photograph"): the card's place follows the scroll; one rAF loop
+  // smooths it and sleeps when the card lies still.
   useLayoutEffect(() => {
     const grid = gridRef.current;
     const card = cardRef.current;
-    const moulds = mouldRefs.current.filter((node) => node !== null);
-    if (!falling || !grid || !card || moulds.length < STEPS) return;
+    const places = spotRefs.current.filter((node) => node !== null);
+    if (!falling || !grid || !card || places.length < STEPS) return;
 
     let spots: { x: number; y: number; h: number }[] = [];
     const middles = () => {
@@ -224,12 +224,12 @@ export function ProductDossier({
     };
     const measure = () => {
       const origin = grid.getBoundingClientRect();
-      spots = moulds.map((node) => {
+      spots = places.map((node) => {
         const box = node.getBoundingClientRect();
         return { x: box.left - origin.left, y: box.top - origin.top, h: box.height };
       });
-      card.style.width = `${moulds[0]!.offsetWidth}px`;
-      card.style.height = `${moulds[0]!.offsetHeight}px`;
+      card.style.width = `${places[0]!.offsetWidth}px`;
+      card.style.height = `${places[0]!.offsetHeight}px`;
     };
 
     const sides = [...card.querySelectorAll<HTMLElement>("[data-view]")];
@@ -237,73 +237,82 @@ export function ProductDossier({
     let target = 0;
     let raf = 0;
     let last = 0;
+    let scrolled = window.scrollY;
+    let settling = 0;
+    let direction = 1;
 
     const draw = () => {
       const from = Math.min(Math.floor(place), STEPS - 1);
       const to = Math.min(from + 1, STEPS - 1);
-      const pose = fallPose(place - from);
+      const manner = mannerOf(from);
+      const pose = fallPose(place - from, manner);
       const a = spots[from]!;
       const b = spots[to]!;
-      const x = a.x + (b.x - a.x) * pose.slide;
+      const x = a.x + (b.x - a.x) * pose.slide + pose.sway * card.offsetWidth * sign;
       const y = a.y + (b.y - a.y) * pose.drop;
+      // The step decides which side is up (the last turn); the fall adds its own turn on top.
       card.style.transform =
         `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) perspective(70rem) ` +
-        `translateZ(${(pose.depth * 7).toFixed(3)}rem) rotateX(${pose.pitch.toFixed(2)}deg) ` +
-        `rotateZ(${(pose.roll * sign).toFixed(2)}deg) ` +
-        `rotateY(${((from + pose.turn) * 180 * sign).toFixed(2)}deg)`;
+        `translateZ(${(pose.depth * 7).toFixed(3)}rem) rotateZ(${(pose.roll * sign).toFixed(2)}deg) ` +
+        `rotateX(${pose.turnX.toFixed(2)}deg) rotateY(${(pose.turnY * sign).toFixed(2)}deg) ` +
+        `rotateY(${from * 180}deg)`;
+      // How far the card is from lying down, for the shadow it casts.
+      card.style.setProperty("--air", Math.min(1, pose.depth).toFixed(3));
       for (const node of sides) {
         const k = Number(node.dataset.view);
         node.dataset.on = String(k === from || k === from + 1);
+        // Head over heels the next view would arrive upside down: it is hung the other way up.
+        const over = manner === "somersault" && place > from && k === from + 1;
+        node.dataset.over = String(over);
+        // Its side's shadow falls towards the page's foot all the same.
+        if (node.dataset.on === "true")
+          node.closest<HTMLElement>("[data-side]")?.style.setProperty("--down", over ? "-1" : "1");
       }
-      moulds.forEach((node, k) => {
-        // How close the card is, for the shadow it throws into the mould.
-        const near = k === from ? 1 - pose.drop : k === to ? pose.drop : 0;
-        node.style.setProperty("--near", near.toFixed(3));
+      places.forEach((node, k) => {
         node.dataset.here = String(place === k);
       });
-    };
-
-    /** The step gives a little under the card. */
-    const land = (k: number) => {
-      const node = moulds[k]?.parentElement;
-      if (!node) return;
-      delete node.dataset.land;
-      void node.offsetWidth;
-      node.dataset.land = "true";
     };
 
     const tick = (now: number) => {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      const before = place;
-      place = advance(place, target, dt);
-      const step = Math.floor(before);
-      if (place > before && before - step < LAND && place - step >= LAND) land(step + 1);
+      place = damp(place, target, FOLLOW_RATE, dt);
+      if (Math.abs(place - target) < 0.0015) place = target;
       draw();
       if (place === target) {
         raf = 0;
         last = 0;
-        delete card.dataset.moving;
+        if (Number.isInteger(place)) delete card.dataset.moving;
       } else raf = requestAnimationFrame(tick);
     };
-    const read = () => {
-      target = stepAt(middles(), window.innerHeight);
-      setStep(target);
+    const go = (next: number) => {
+      target = next;
+      setStep(Math.round(target));
       if (target !== place && !raf) {
         card.dataset.moving = "true";
         raf = requestAnimationFrame(tick);
       }
     };
+    const read = () => {
+      const moved = window.scrollY - scrolled;
+      if (moved !== 0) direction = moved;
+      scrolled = window.scrollY;
+      if (moved !== 0) go(follow(target, placeAt(middles(), window.innerHeight), direction));
+      window.clearTimeout(settling);
+      settling = window.setTimeout(() => go(settleOn(target, direction)), SETTLE_MS);
+    };
     const remeasure = () => {
       measure();
-      read();
+      go(Math.round(placeAt(middles(), window.innerHeight)));
       if (!raf) draw();
     };
 
     measure();
     // A page opened further down starts with the card already there.
-    place = stepAt(middles(), window.innerHeight);
-    remeasure();
+    place = Math.round(placeAt(middles(), window.innerHeight));
+    target = place;
+    setStep(place);
+    draw();
 
     if (place === 0) setPhase("enter");
     const settle = window.setTimeout(
@@ -317,6 +326,7 @@ export function ProductDossier({
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(settle);
+      window.clearTimeout(settling);
       observer.disconnect();
       window.removeEventListener("scroll", read);
       window.removeEventListener("resize", remeasure);
@@ -338,12 +348,19 @@ export function ProductDossier({
     cardRef.current?.style.setProperty("--ty", "0");
   };
 
-  // The bar with the price and add button shows while the panel's own button is off screen.
+  // The bar with the price and add button shows while neither the sizes nor the panel's own button
+  // are on screen; otherwise it would only cover them.
   useEffect(() => {
-    const node = addRef.current;
-    if (!node) return;
-    const io = new IntersectionObserver(([entry]) => setBarVisible(!entry?.isIntersecting));
-    io.observe(node);
+    const nodes = [pickerRef.current, addRef.current].filter((node) => node !== null);
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) seen.add(entry.target);
+        else seen.delete(entry.target);
+      }
+      setBarVisible(seen.size === 0);
+    });
+    for (const node of nodes) io.observe(node);
     return () => io.disconnect();
   }, []);
 
@@ -355,7 +372,7 @@ export function ProductDossier({
       behavior: falling ? "smooth" : "auto",
     });
   };
-  const goToStep = (k: number) => scrollToLine(mouldRefs.current[k], 0.54);
+  const goToStep = (k: number) => scrollToLine(spotRefs.current[k], 0.54);
   const goToChapter = (index: number) => {
     const own = stepOfChapter(index);
     // A step with several chapters is entered at the chapter, the others at the photograph.
@@ -375,13 +392,6 @@ export function ProductDossier({
     setZoomOpen(true);
   };
 
-  const captionOf = (k: number) => {
-    const view = views?.[k];
-    if (!view?.crop || !view.caption) return null;
-    return t(view.caption === "cloth" ? "cropCloth" : "cropDetail", {
-      k: format.number(view.crop.k),
-    });
-  };
   const shownHex = product.colors.find((color) => color.id === colorId)?.hex;
 
   const chapterBody: Record<ChapterId, React.ReactNode> = {
@@ -416,7 +426,6 @@ export function ProductDossier({
     const own = chapters
       .map((id, index) => ({ id, index }))
       .filter((c) => stepOfChapter(c.index) === k);
-    const caption = captionOf(k);
     return (
       <div
         key={k}
@@ -425,43 +434,26 @@ export function ProductDossier({
         style={{ "--k": k } as React.CSSProperties}
       >
         {view ? (
-          <figure className="stairs-stand">
-            <div className="stairs-give">
-              <div
-                ref={(node) => {
-                  mouldRefs.current[k] = node;
-                }}
-                className="stairs-mould"
-              >
-                <span aria-hidden="true" className="stairs-numeral">
-                  {pad(k + 1)}
-                </span>
-                <div className="stairs-photo" aria-hidden={view.crop ? true : undefined}>
-                  <div className="relative size-full overflow-hidden rounded-lg bg-panel">
-                    <ViewPhoto view={view} priority={k === 0} />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label={t("zoomView", { n: format.number(k + 1) })}
-                  onClick={() => openZoom(k)}
-                  className="stairs-zoom"
-                >
-                  <ExpandIcon aria-hidden="true" strokeWidth={1.75} className="size-4" />
-                </button>
+          <div
+            ref={(node) => {
+              spotRefs.current[k] = node;
+            }}
+            className="stairs-place"
+          >
+            <div className="stairs-photo" aria-hidden={view.crop ? true : undefined}>
+              <div className="relative size-full overflow-hidden rounded-lg bg-panel">
+                <ViewPhoto view={view} priority={k === 0} />
               </div>
-              <span aria-hidden="true" className="stairs-tread" />
             </div>
-            <figcaption className="stairs-caption type-label tabular-nums">
-              {t("view", { n: format.number(k + 1), total: format.number(STEPS) })}
-              {caption ? (
-                <>
-                  <span aria-hidden="true"> · </span>
-                  {caption}
-                </>
-              ) : null}
-            </figcaption>
-          </figure>
+            <button
+              type="button"
+              aria-label={t("zoomView", { n: format.number(k + 1) })}
+              onClick={() => openZoom(k)}
+              className="stairs-zoom"
+            >
+              <ExpandIcon aria-hidden="true" strokeWidth={1.75} className="size-4" />
+            </button>
+          </div>
         ) : null}
 
         <div className="stairs-text">

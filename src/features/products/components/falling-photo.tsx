@@ -40,7 +40,7 @@ const EDGE_LAYERS = 5;
 /**
  * The card that falls: a thick two-sided print. Even steps show its front, odd steps its back; the
  * parent writes its transform and marks the two views in use with `data-on`. It only repeats the
- * photographs that lie described in the moulds, so it is hidden from assistive technology.
+ * photographs that lie described in their places, so it is hidden from assistive technology.
  */
 export function FallingPhoto({
   views,
@@ -65,6 +65,7 @@ export function FallingPhoto({
           ))}
           {[0, 1].map((side) => (
             <div key={side} className="fall-side" data-side={side}>
+              <span className="fall-shadow" />
               <div className="relative size-full overflow-hidden rounded-lg bg-panel">
                 {views.map((view, k) =>
                   k % 2 === side ? (

@@ -388,11 +388,8 @@
     "prototype": "Prototype store — no payment is taken"
   },
   "Dossier": {
-    "view": "View {n} of {total}",
     "hint": "Scroll and it falls to the next step",
     "zoomView": "Open view {n} full size",
-    "cropCloth": "Cloth, enlarged ×{k}",
-    "cropDetail": "Detail, enlarged ×{k}",
     "showPhoto": "Show view {n}",
     "chaptersLabel": "Chapters of the dossier",
     "chapterNav": "Go to chapter {n}: {title}",

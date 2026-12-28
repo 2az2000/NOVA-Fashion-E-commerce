@@ -44,15 +44,10 @@ describe("dossier views", () => {
     expect(photographsOf(views)).toHaveLength(4);
   });
 
-  it("enlarges the front photograph, and says so, instead of inventing a view", () => {
+  it("enlarges the front photograph instead of inventing a view", () => {
     const views = dossierViews([image("front")], "tshirts")!;
-    expect(views.map((v) => v.caption)).toEqual([undefined, "cloth", "detail", "detail"]);
+    expect(views.map((v) => v.crop !== undefined)).toEqual([false, true, true, true]);
     expect(photographsOf(views)).toHaveLength(1);
-  });
-
-  it("does not call a bag or shoe enlargement cloth", () => {
-    const views = dossierViews([image("front")], "accessories")!;
-    expect(views.slice(1).every((v) => v.caption === "detail")).toBe(true);
   });
 
   it("never shows an editorial photograph and handles no photograph at all", () => {

@@ -608,3 +608,11 @@ add a new one that supersedes it.
 - **Limit:** most sample products have one or two photographs, so their remaining steps are captioned enlargements of
   the front photograph. Real extra photographs replace them without a code change.
 - **Date:** 2026-12-27
+
+### D-053 — The falling photograph follows the hand
+- **Why:** the owner found the fall far behind the scroll, all falls alike, and wanted no prepared frames and no text
+  under the photographs.
+- **What:** the card's place is now tied to the scroll (D-052 ran it on its own clock); a pause lets it finish the fall.
+  Three manners: flip, somersault, spiral. Moulds, treads, numerals and the "View n of 4 · enlarged ×k" captions are
+  removed. The sample-photography note stays; enlargements are no longer labelled, at the owner's request.
+- **Date:** 2026-12-27

@@ -142,26 +142,27 @@ its GSAP and Lenis: the section is a server component and the motion is one nati
 - No `animation-timeline` support or reduced motion: the layers sit still and everything is visible.
   Native scrolling stays: no smooth-scroll library (rule 3).
 
-## The Falling Photograph (D-052)
+## The Falling Photograph (D-052, D-053)
 
-The product page's photograph falls down a staircase of four moulds. CSS 3D plus one rAF loop, no WebGL,
+The product page's photograph falls down a staircase of four places. CSS 3D plus one rAF loop, no WebGL,
 no library. Maths in `features/products/lib/fall.ts` (unit-tested), component `falling-photo.tsx`, loop in
 `product-dossier.tsx`, styles in `stairs.css`.
 
 | Piece | How |
 | --- | --- |
-| Trigger | Scrolling only picks the step: the lowest mould whose middle has risen above 84% of the window (`stepAt`). The fall runs in time (1.5 s a step), so it always finishes and never stops edge-on. Turning back in the middle runs it backwards; several steps away it tumbles faster but skips none (`advance`) |
-| Fall | `fallPose`: leaves the mould, accelerates down (t^1.8), eases across, comes up to 7 rem towards you, tips forward up to 18° and rolls about 9°, meets the step at 74% of the time, then two small hops (5% and 1.2% of the step) |
-| Turn | Half a turn round the vertical axis per step, mirrored in RTL. The card has two sides: even views on the front, odd on the back; a view is exchanged only while its side faces away |
+| Scroll | The card's place (0 to 3) follows the scroll directly (`placeAt`), smoothed by about a tenth of a second. A fall takes 68% of the step's height in scroll, at most half a window, and ends just before the step reaches the middle of the window (D-053) |
+| Pause | 160 ms after the scrolling stops, a card in mid-air goes on to the step it was heading for once it is 20% on its way (`settleOn`), so it never rests edge-on. It never moves against the hand (`follow`) |
+| Manners | Each fall is different (`fallPose`): **flip**, over like a page round the vertical axis; **somersault**, head over heels towards the viewer with a firmer landing; **spiral**, a leaf that swings to both sides and turns one and a half times. All mirrored in RTL |
+| Sides | Even views on the front, odd on the back; a view is exchanged only while its side faces away. In the somersault the arriving view is hung upside down, so it lands upright |
 | Thickness | Five paper layers between the sides give the card an edge while it turns |
-| Landing | The step dips 0.5 rem and its tread glows lime once; the shadow in each mould follows the card's distance (`--near`) |
-| Entrance | The card settles into the first mould over 1.1 s; a page opened further down starts with the card already there |
+| Shadow | On the card itself: close and dark when it lies, wide and faint in the air (`--air`) |
+| Entrance | The card settles into the first place over 1.1 s; a page opened further down starts with the card already there |
 | Colour switch | The card spins in place; the photographs change while it is edge-on (340 ms); `--tone` cross-fades |
 | Pointer | Mouse only: the resting card leans up to 5° |
 | Idle | The loop sleeps when the card has landed; `will-change` only while it moves |
-| Reduced motion, no JS | No card: all four photographs lie in their moulds |
+| Reduced motion, no JS | No card: all four photographs lie in their places |
 
-The falling card is `aria-hidden`: the photographs it repeats are described in the moulds.
+The falling card is `aria-hidden`: the photographs it repeats are described in their places.
 
 ## Card system (D-044)
 

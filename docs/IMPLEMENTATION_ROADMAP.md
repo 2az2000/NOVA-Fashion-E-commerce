@@ -102,3 +102,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-27 | 1 (foundation) | Site header (D-050): ink notice, floating glass dock on scroll, current-page pill, hover/focus panels with real photographs, segmented language control, bag count coin with pop, new phone menu, shop sidebar offset follows the header. `e2e/header.spec.ts`, `current.test.ts`. |
 | 2026-12-27 | 2 (homepage) | Turntable Stage restaged as a tinted panel (D-051). `stage.css`, `e2e/best-sellers-stage.spec.ts`. |
 | 2026-12-27 | 5 (PDP) | Product page becomes the Falling Photograph (D-052): a staircase of four moulds, a card that falls and turns over between them. `fall.test.ts`, `dossier.test.ts`, `e2e/dossier.spec.ts`. |
+| 2026-12-27 | 5 (PDP) | Falling Photograph tied to the scroll, three manners of falling, no frames or captions (D-053). |

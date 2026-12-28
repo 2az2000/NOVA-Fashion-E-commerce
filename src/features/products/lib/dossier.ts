@@ -2,8 +2,8 @@ import type { Product, ProductCategory, ProductImage } from "@/types/catalog";
 
 /**
  * Pure rules for the product page's staircase (DESIGN.md "The Falling Photograph", D-052): which
- * chapters a product has, which step each one is read on, and which view of the product lies in each
- * step's mould. The motion of the photograph between the steps lives in `fall.ts`.
+ * chapters a product has, which step each one is read on, and which view of the product lies on each
+ * step. The motion of the photograph between the steps lives in `fall.ts`.
  */
 
 export const CHAPTER_IDS = ["form", "cloth", "fit", "care", "delivery"] as const;
@@ -45,8 +45,6 @@ export interface DossierView {
   image: ProductImage;
   /** Set when this view is an enlarged part of a photograph rather than a photograph of its own. */
   crop?: Crop;
-  /** Names the enlargement in its caption. */
-  caption?: "cloth" | "detail";
 }
 
 type Crops = readonly [middle: Crop, lower: Crop, upper: Crop];
@@ -123,17 +121,12 @@ export function dossierViews(
 
   const apparel = APPAREL.includes(category);
   const [middle, lower, upper] = CROPS_BY_CODE[code] ?? (apparel ? APPAREL_CROPS : OBJECT_CROPS);
-  const enlarged = (crop: Crop, caption: "cloth" | "detail"): DossierView => ({
-    image: lead,
-    crop,
-    // A bag or a shoe has no cloth to show.
-    caption: apparel ? caption : "detail",
-  });
+  const enlarged = (crop: Crop): DossierView => ({ image: lead, crop });
   return [
     { image: lead },
-    detail ? { image: detail } : enlarged(middle, "cloth"),
-    worn ? { image: worn } : enlarged(lower, "detail"),
-    further ? { image: further } : enlarged(upper, "detail"),
+    detail ? { image: detail } : enlarged(middle),
+    worn ? { image: worn } : enlarged(lower),
+    further ? { image: further } : enlarged(upper),
   ];
 }
 
