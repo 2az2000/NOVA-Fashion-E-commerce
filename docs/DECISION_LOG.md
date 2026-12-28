@@ -648,3 +648,11 @@ add a new one that supersedes it.
   colour's photograph where one exists.
 - **Limit:** most products have one or two photographs, so the other cards show enlargements of them.
 - **Date:** 2026-12-28
+
+### D-057 — The footer: NØVA stands up
+- **Why:** the owner asked for work on the footer, which was plain lists and a flat wordmark. Asked first, they chose
+  the 3D letters over hanging garment tags and photographs inside the letters, the light ground, and the same content.
+- **What:** new layout with the same links and texts; "Back to top" moves to the last line. Styles in `footer.css`,
+  the letters in `standing-letters.tsx` (the only client part).
+- **Chosen:** stacked glyphs in CSS 3D instead of WebGL: the brand's own font, sharp at any size, no library.
+- **Date:** 2026-12-28

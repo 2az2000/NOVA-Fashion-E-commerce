@@ -246,7 +246,10 @@ round colour dots with the colour's name; choosing one retints the tile and swap
 Faces: Bricolage Grotesque for names and prices, Instrument Sans for labels; Persian uses Vazirmatn
 for both, without tracking or capitals. Names stay Latin.
 
-**Footer:** shop and site links, the prototype disclosure, a large serif wordmark.
+**Footer** (D-057): a chalk panel. Categories as large display links in two columns, site links beside them, the
+prototype disclosure on a paper card, socials as outlined pills marked "soon". Below, NØVA as four thick letters
+standing on the floor: ink faces with flame, lime and amber sides and a soft shadow. Last line: copyright, the tagline
+in the other language, an ink "Back to top" pill. Links are marked with a lime highlighter on hover and focus.
 
 ## 7. Interactive states
 

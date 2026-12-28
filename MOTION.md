@@ -286,3 +286,13 @@ avoids jitter. Reduced motion: no unfold, stagger, pulse, pop or ping; states ch
 | Wordmark | The Ø turns and goes flame on hover (`.wm-o`) |
 | Phone menu | Rows and chips stagger in; Radix Dialog supplies focus trap, Escape, scroll lock |
 | Shop sidebar | `.sf-rail` follows `--nv-stick-top` (registered `@property`, 4rem under the compact bar, easing to 0 while the header is hidden). This is a transition of `top` and `max-height` on one sticky box, an accepted exception to opacity/transform only: the alternative is a permanent gap |
+
+## Footer letters (D-057)
+
+`footer.css`, CSS 3D and transitions only, no loop. Each letter is a stack of 20 copies of its glyph.
+
+- **Getting up:** the letters lie on their backs until a third of the stage is in view, then stand up one after another
+  with a damped spring as `linear()`. They lie down again only while nobody can see them.
+- **Mouse:** `standing-letters.tsx` writes `--look-x`, `--look-y` and `--near` per letter; a transition does the
+  smoothing. All four look at the mouse, and the nearest takes a step forward.
+- **Reduced motion, no JS:** they stand still.

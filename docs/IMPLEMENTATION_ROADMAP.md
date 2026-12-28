@@ -106,3 +106,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-28 | 5 (PDP) | Falling Photograph becomes a bending sheet of paper with spring physics, light and its own shadow (D-054). `print.test.ts`, `fall.test.ts`. |
 | 2026-12-28 | 5 (PDP) | Reviews become folded notes (D-055): a pile in 3D, one sheet unfolding in front of it, sample reviews for every product. The phone buy bar no longer slides under later sections. `notes.test.ts`, `reviews.test.ts`, `e2e/reviews.spec.ts`. |
 | 2026-12-28 | 5 (PDP) | Reviews restaged as a lookbook-like fan of product photographs with folded notes (D-056). `notes.test.ts`, `e2e/reviews.spec.ts`. |
+| 2026-12-28 | 1 (foundation) | Footer redesigned (D-057): large category links, disclosure card, NØVA as standing 3D letters that turn to the mouse. `footer.css`, `e2e/footer.spec.ts`. |

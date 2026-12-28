@@ -1,3 +1,4 @@
+import { ArrowUpIcon } from "lucide-react";
 import { cacheLife } from "next/cache";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
@@ -7,6 +8,8 @@ import { siteConfig } from "@/config/site";
 import { categoryNav, primaryNav } from "@/features/navigation/config";
 import { Link } from "@/i18n/navigation";
 
+import { StandingLetters } from "./standing-letters";
+
 /** Current year, cached so the footer stays prerenderable (Cache Components; audit D9). */
 async function getCurrentYear(): Promise<number> {
   "use cache";
@@ -14,9 +17,7 @@ async function getCurrentYear(): Promise<number> {
   return new Date().getFullYear();
 }
 
-const LINK = "inline-flex h-9 items-center transition-colors hover:text-accent";
-
-/** Store footer: shop and site links, the prototype disclosure, a large wordmark. */
+/** Store footer: shop and site links, the prototype disclosure, and NØVA standing on the floor (D-057). */
 export async function SiteFooter() {
   const [t, format, locale, year] = await Promise.all([
     getTranslations("Footer"),
@@ -29,21 +30,21 @@ export async function SiteFooter() {
   // The signature line is the tagline in the *other* language (a bilingual brand mark).
   const signatureLocale = locale === "fa" ? "en" : "fa";
   return (
-    <footer className="relative overflow-clip rounded-t-2xl bg-panel pt-16">
-      <div className="nv-grid gap-y-12">
-        <nav aria-label={t("shop")} className="col-span-2 lg:col-span-3">
+    <footer className="ft">
+      <div className="nv-grid gap-y-10">
+        <nav aria-label={t("shop")} className="col-span-full lg:col-span-5">
           <TechLabel as="p" className="mb-3">
             {t("shop")}
           </TechLabel>
-          <ul>
+          <ul className="ft-shop">
             <li>
-              <Link href="/shop" className={LINK}>
+              <Link href="/shop" className="ft-link">
                 {t("allProducts")}
               </Link>
             </li>
             {categoryNav.map((item) => (
               <li key={item.category}>
-                <Link href={item.href} className={LINK}>
+                <Link href={item.href} className="ft-link">
                   {tCategory(item.category)}
                 </Link>
               </li>
@@ -51,66 +52,50 @@ export async function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label={t("nav")} className="col-span-2 lg:col-span-3">
+        <nav aria-label={t("nav")} className="col-span-full md:col-span-3 lg:col-span-3">
           <TechLabel as="p" className="mb-3">
             {t("index")}
           </TechLabel>
-          <ul>
+          <ul className="grid grid-cols-2 gap-x-[var(--nv-gutter)] md:block">
             {primaryNav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={LINK}>
+                <Link href={item.href} className="ft-link">
                   {tNav(item.labelKey)}
                 </Link>
               </li>
             ))}
-            <li>
-              <a href="#main" className={LINK}>
-                {t("backToTop")}
-              </a>
-            </li>
           </ul>
         </nav>
 
-        <div className="col-span-2 lg:col-span-2">
-          <TechLabel as="p" className="mb-3">
-            {t("social")}
-          </TechLabel>
-          <ul>
-            {siteConfig.socials.map((social) => (
-              <li key={social.label} className="flex h-9 items-center gap-2">
-                {social.href ? (
-                  <a
-                    href={social.href}
-                    className="transition-colors hover:text-accent"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    {social.label}
-                  </a>
-                ) : (
-                  <span className="text-muted-foreground">
-                    {social.label} — {t("soon")}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+        <div className="col-span-full flex flex-col gap-8 md:col-span-5 lg:col-span-4">
+          <p className="ft-note text-muted-foreground">{t("prototypeNote")}</p>
+          <div>
+            <TechLabel as="p" className="mb-3">
+              {t("social")}
+            </TechLabel>
+            <ul className="flex flex-wrap gap-2">
+              {siteConfig.socials.map((social) => (
+                <li key={social.label} className="ft-social">
+                  {social.href ? (
+                    <a href={social.href} rel="noreferrer" target="_blank">
+                      {social.label}
+                    </a>
+                  ) : (
+                    <>
+                      <span lang="en">{social.label}</span>
+                      <span className="ft-soon">{t("soon")}</span>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-
-        <p className="col-span-full max-w-copy text-muted-foreground md:col-span-8 lg:col-span-4">
-          {t("prototypeNote")}
-        </p>
       </div>
 
-      <p
-        aria-hidden="true"
-        dir="ltr"
-        className="mt-16 text-center font-display text-[24vw] leading-[0.8] font-extrabold tracking-[-0.02em] text-foreground select-none"
-      >
-        NØVA
-      </p>
+      <StandingLetters />
 
-      <div className="mt-8 flex flex-col gap-2 border-t border-border px-page py-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-page pb-6">
         <p className="text-muted-foreground">
           {t("copyright", { year: format.number(year, { useGrouping: false }) })}
         </p>
@@ -125,6 +110,10 @@ export async function SiteFooter() {
             {t("signatureTranslation")}
           </span>
         </p>
+        <a href="#main" className="ft-top">
+          {t("backToTop")}
+          <ArrowUpIcon aria-hidden="true" className="size-4" />
+        </a>
       </div>
     </footer>
   );
