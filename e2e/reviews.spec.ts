@@ -2,75 +2,71 @@ import { expect, type Page, test } from "@playwright/test";
 
 const COAT = "/en/product/n01-drape-trench-coat";
 
-/** Scrolls to the notes and waits until the first one has landed and opened. */
+/** Scrolls to the notes and waits until they have been dealt. */
 async function settle(page: Page, path: string) {
   await page.goto(path);
   await expect(async () => {
-    await page.locator(".notes-stage").evaluate((node) => node.scrollIntoView({ block: "center" }));
+    await page.locator(".notes-row").evaluate((node) => node.scrollIntoView({ block: "center" }));
     await expect(page.locator(".notes")).toHaveAttribute("data-arrival", "here", { timeout: 2500 });
   }).toPass();
 }
 
-const openNote = (page: Page) => page.locator('.note[data-open="true"]');
+const note = (page: Page, index: number) => page.locator(".note").nth(index);
+const openNotes = (page: Page) => page.locator('.note[data-open="true"]');
 
-test.describe("folded notes", () => {
-  test("one note is open and the buttons turn to the next and the previous", async ({ page }) => {
+test.describe("the fan of notes", () => {
+  test.beforeEach(({ isMobile }) => test.skip(Boolean(isMobile), "wide screens with a mouse"));
+
+  test("folded notes show the beginning; the mouse unfolds one and leaving folds it", async ({
+    page,
+  }) => {
     await settle(page, COAT);
-    await expect(openNote(page)).toHaveCount(1);
-    await expect(openNote(page).getByRole("heading")).toHaveText("Moves beautifully");
-    await page.getByRole("button", { name: "Next note" }).click();
-    await expect(openNote(page).getByRole("heading")).toHaveText("Long, in a good way");
-    await page.getByRole("button", { name: "Previous note" }).click();
-    await page.getByRole("button", { name: "Previous note" }).click();
-    await expect(openNote(page).getByRole("heading")).toHaveText("Creases on the train");
+    await expect(openNotes(page)).toHaveCount(0);
+    await expect(note(page, 1).locator(".note-excerpt")).toBeVisible();
+
+    const box = await note(page, 1).boundingBox();
+    if (!box) throw new Error("no note");
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+    await expect(note(page, 1)).toHaveAttribute("data-open", "true");
+    await expect(openNotes(page)).toHaveCount(1);
+    // Unfolded, the full text lies below the photograph.
+    await expect
+      .poll(async () => {
+        const print = await note(page, 1).locator(".note-print").boundingBox();
+        const body = await note(page, 1).locator(".note-body").boundingBox();
+        return print && body ? body.y > print.y + print.height - 1 : false;
+      })
+      .toBe(true);
+
+    await page.mouse.move(box.x, 5);
+    await expect(openNotes(page)).toHaveCount(0);
   });
 
-  test("a note is picked from the pile and takes the focus", async ({ page }) => {
+  test("the keyboard opens notes and Escape folds them", async ({ page }) => {
     await settle(page, COAT);
-    await page.waitForTimeout(1500);
-    // A click at the point itself: Playwright's own hit check ignores the depth of 3D layers.
-    const cover = page.getByRole("button", { name: /Open the note “Long, in a good way”/ });
-    const box = await cover.boundingBox();
-    if (!box) throw new Error("no pile");
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(openNote(page).getByRole("heading")).toHaveText("Long, in a good way");
-    await expect(openNote(page).locator("article")).toBeFocused();
-    await expect(page.locator(".notes [aria-live]")).toContainText("Longer than expected");
+    await note(page, 0).getByRole("button").focus();
+    await page.keyboard.press("Tab");
+    await expect(note(page, 1)).toHaveAttribute("data-open", "true");
+    await expect(note(page, 1).getByRole("button")).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(openNotes(page)).toHaveCount(0);
   });
+});
 
-  test("a note is opened from the keyboard", async ({ page }) => {
+test.describe("the row of notes", () => {
+  test.beforeEach(({ isMobile }) => test.skip(!isMobile, "phones"));
+
+  test("the note in the middle is open and a tap brings another there", async ({ page }) => {
     await settle(page, COAT);
-    await page.getByRole("button", { name: /Open the note “The lining matters”/ }).focus();
-    await page.keyboard.press("Enter");
-    await expect(openNote(page).getByRole("heading")).toHaveText("The lining matters");
+    await expect(note(page, 0)).toHaveAttribute("data-open", "true");
+    await note(page, 1)
+      .getByRole("button")
+      .click({ position: { x: 20, y: 200 } });
+    await expect(note(page, 1)).toHaveAttribute("data-open", "true");
+    await expect(openNotes(page)).toHaveCount(1);
   });
 
-  test("pulling the open note sideways turns it", async ({ page }) => {
-    await settle(page, COAT);
-    await page.waitForTimeout(2300);
-    const box = await openNote(page).locator(".note-mid").boundingBox();
-    if (!box) throw new Error("no open note");
-    const y = box.y + box.height / 2;
-    await page.mouse.move(box.x + box.width * 0.7, y);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.7 - 90, y, { steps: 5 });
-    await page.mouse.up();
-    await expect(openNote(page).getByRole("heading")).toHaveText("Long, in a good way");
-  });
-
-  test("Persian: digits, labels and no sideways scroll", async ({ page }) => {
-    await settle(page, "/fa/product/n21-cap-toe-oxford");
-    await expect(page.locator(".notes-average")).toContainText("۴٫۸");
-    await page.getByRole("button", { name: "یادداشت بعدی" }).click();
-    await expect(openNote(page).getByRole("heading")).toHaveText("کفشی که می‌شود تعمیرش کرد");
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-
-  test("the phone's buy bar stays above the notes", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "phone only");
+  test("the buy bar stays above the notes", async ({ page }) => {
     await settle(page, COAT);
     const onTop = await page.locator(".dossier-bar").evaluate((bar) => {
       const box = bar.getBoundingClientRect();
@@ -80,6 +76,16 @@ test.describe("folded notes", () => {
   });
 });
 
+test("Persian: digits, texts and no sideways scroll of the page", async ({ page }) => {
+  await settle(page, "/fa/product/n21-cap-toe-oxford");
+  await expect(page.locator(".notes-average")).toContainText("۴٫۸");
+  await expect(note(page, 1).getByRole("heading")).toHaveText("کفشی که می‌شود تعمیرش کرد");
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test.describe("without motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -87,7 +93,6 @@ test.describe("without motion", () => {
     await page.goto(COAT);
     await expect(page.locator(".notes article")).toHaveCount(5);
     for (const body of await page.locator(".note-body").all()) await expect(body).toBeVisible();
-    await expect(page.getByRole("button", { name: "Next note" })).toBeHidden();
-    await expect(page.locator(".notes [inert]:visible")).toHaveCount(0);
+    await expect(page.locator(".note-open:visible, .note-excerpt:visible")).toHaveCount(0);
   });
 });

@@ -208,11 +208,14 @@ Each photograph opens the full-screen dialog. The product name is English even o
 stairs and the turn mirror in RTL. Without JavaScript or with reduced motion every photograph lies in
 its own place. Motion: `MOTION.md`.
 
-**Folded Notes** (product page reviews, D-055): a chalk panel with the average, stars and spread at the inline
-start. In front of it one review lies open: a paper sheet with two creases, stars and title on top, the words in the
-middle, the reviewer's letter at the bottom in the colour of the note's cover. The rest lie folded in an oblique pile
-at the inline end (below the sheet on a phone), in the product's tint, lime, ink, amber and flame. Texts must fit one
-panel (`reviews.test.ts`). The note "Sample reviews" always stands under the heading.
+**Folded Notes** (product page reviews, D-055, D-056): a relative of the homepage lookbook. A chalk panel with the
+average, stars and spread at the inline start, and a fan of crooked, overlapping, white-framed photographs of the
+product at the inline end, each with a lime rating sticker. A note of frosted paper is folded over the lower part of
+every photograph and shows the title and the first two lines. The active card squares up and steps forward, its
+neighbours make room, and the note unfolds downwards: the full review, then the reviewer; a glass chip with the title
+and stars stays on the photograph. Photographs are the product's own, every colour first, then enlargements
+(`noteViews`); never presented as customers' photographs. Without a mouse: a row to swipe, the middle card open.
+Texts must fit the leaf (`reviews.test.ts`). "Sample reviews" always stands under the heading.
 
 **The Index** (withdrawn, D-038; `/shop` is the sidebar and grid again): the catalogue set as a typographic list instead of a wall of
 cards. A slim masthead (kicker, "Shop" in the display face, a one-line brief) with the size of the catalogue as a

@@ -1,7 +1,12 @@
 /**
- * The folded notes of the product page's reviews (DESIGN.md "Folded Notes", D-055): what the
- * ratings add up to, and where each note lies in the pile. Pure; `review-notes.tsx` draws it.
+ * The folded notes of the product page's reviews (DESIGN.md "Folded Notes", D-056): what the
+ * ratings add up to, and which photograph each note is folded over. Pure; `review-notes.tsx` draws it.
  */
+
+import { galleryImages } from "@/features/catalog/lib/gallery";
+import type { Product } from "@/types/catalog";
+
+import { type DossierView, dossierViews, STEPS } from "./dossier";
 
 export const STARS = [5, 4, 3, 2, 1] as const;
 
@@ -26,16 +31,36 @@ export function summariseRatings(ratings: readonly number[]): RatingSummary {
   };
 }
 
-/**
- * How many notes lie under this one. The open note counts as the top of the pile it came from; the
- * next one is just beneath it, and the note read last goes to the bottom.
- */
-export function levelInPile(index: number, open: number, total: number): number {
-  const behind = (((index - open) % total) + total) % total;
-  return total - 1 - behind;
-}
+/** The note covers the lower half, so an enlargement looks further down and its subject moves up. */
+const DROP = 0.35;
+const aboveTheFold = (view: DossierView): DossierView =>
+  view.crop
+    ? { ...view, crop: { ...view.crop, y: view.crop.y + (100 - view.crop.y) * DROP } }
+    : view;
 
-/** The note `by` places further on, round and round. */
-export function stepNote(open: number, by: number, total: number): number {
-  return (((open + by) % total) + total) % total;
+/**
+ * One view of the product for every note: the front of each colour first, then the next view of each
+ * colour and so on. When the views run out they start again, as far from their first use as can be.
+ */
+export function noteViews(
+  product: Pick<Product, "colors" | "images" | "category" | "code">,
+  count: number,
+): DossierView[] {
+  const byColour = product.colors
+    .map((color) => dossierViews(galleryImages(product, color.id), product.category, product.code))
+    .filter((views) => views !== null);
+  const views = Array.from({ length: STEPS }, (_, step) =>
+    byColour.flatMap((own) => own[step] ?? []),
+  ).flat();
+  // Colours can share one photograph: each view counts once.
+  const seen = new Set<string>();
+  const distinct = views.map(aboveTheFold).filter(({ image, crop }) => {
+    const key = `${image.url} ${crop ? [crop.x, crop.y, crop.k].join() : ""}`;
+    return seen.has(key) ? false : seen.add(key);
+  });
+  if (distinct.length === 0) return [];
+  return Array.from(
+    { length: count },
+    (_, index) => distinct[index % distinct.length] as DossierView,
+  );
 }

@@ -5,7 +5,10 @@ import type { Product, ProductImage } from "@/types/catalog";
  * colour-agnostic images, each by `sortOrder`. Images of other colours are excluded. A colour
  * without its own images falls back to the primary colour's set so the gallery is never empty.
  */
-export function galleryImages(product: Product, colorId: string | undefined): ProductImage[] {
+export function galleryImages(
+  product: Pick<Product, "images">,
+  colorId: string | undefined,
+): ProductImage[] {
   const bySort = (a: ProductImage, b: ProductImage) => a.sortOrder - b.sortOrder;
   const generic = product.images.filter((image) => !image.colorId).sort(bySort);
   const forColor = (id: string | undefined) =>

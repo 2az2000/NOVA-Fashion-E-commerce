@@ -74,6 +74,12 @@ const CROPS_BY_CODE: Partial<Record<string, Crops>> = {
     { x: 0, y: 100, k: 1.7 },
     { x: 50, y: 0, k: 2 },
   ],
+  // The maker's name is printed inside these shoes: enlargements stay below it.
+  "N-21": [
+    { x: 35, y: 75, k: 2.2 },
+    { x: 95, y: 82, k: 2 },
+    { x: 50, y: 95, k: 1.75 },
+  ],
   "N-22": [
     { x: 13, y: 83, k: 2.2 },
     { x: 100, y: 80, k: 2.2 },

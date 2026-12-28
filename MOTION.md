@@ -170,18 +170,17 @@ which way round); the **physics** belongs to time (how the paper answers to its 
 
 The falling print is `aria-hidden`: the photographs it repeats are described in their places.
 
-## Folded Notes (D-055)
+## Folded Notes (D-055, D-056)
 
 `notes.css`, CSS transitions only; `review-notes.tsx` says which note is open.
 
-- **Turn:** the open sheet folds (0.4s), goes back under the pile, and the next one rises, travels and unfolds, top flap
-  first, because it lies over the bottom one. The flaps swing slightly past flat (`--swing`, a damped spring as
-  `linear()`).
-- **Depth:** the open note's `translate` runs ahead of its `transform`, so two notes never cut through each other.
-- **Arrival:** the pile drops note by note the first time it is seen, then the first note opens and the bars grow.
-- **Hand:** the mouse tilts the table, a sideways pull turns the open note with the finger; both are CSS variables.
-- **Hover in the pile** slides a note out; a higher lift would rise through the notes above and hold the hover.
-- **Reduced motion:** every note lies open in a grid, without controls.
+- **Card:** `translate`, `rotate` and `scale`, as in the lookbook. It rises by half of what unfolds, so the open card
+  stays in the middle of the panel. Neighbours slide 1.25rem away, mirrored in RTL.
+- **Note:** CSS 3D. The leaf hinges on the bottom edge of the card, the tail on the end of the leaf; the leaf goes first.
+  Both swing slightly past flat (`--swing`, a damped spring as `linear()`). Folding is quicker and without the swing.
+- **Arrival:** the cards are dealt from one pile the first time they are seen, and the bars grow.
+- **Touch:** scroll snap; the card in the middle of the row opens by itself.
+- **Reduced motion:** every note lies open in a grid.
 
 ## Card system (D-044)
 

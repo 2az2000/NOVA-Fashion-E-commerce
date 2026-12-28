@@ -638,3 +638,13 @@ add a new one that supersedes it.
   need no entry in rule 6.
 - **Also fixed:** the phone buy bar was inside the dossier's isolated panel, so later sections covered it.
 - **Date:** 2026-12-28
+
+### D-056 — Reviews lie in a fan, like the lookbook
+- **Why:** the owner wanted the reviews shown in the manner of the homepage lookbook, without copying it.
+- **Owner's choices:** keep the folded notes and combine them with the fan; product photograph plus text on each card;
+  part of the text at rest and all of it on hover; average, stars and spread stay as they are.
+- **What:** supersedes the 3D pile of D-055, with its previous/next buttons and sideways pull: every card is in view, so
+  nothing has to be turned. Data, summary and labels are unchanged; a review that names a colour now stands on that
+  colour's photograph where one exists.
+- **Limit:** most products have one or two photographs, so the other cards show enlargements of them.
+- **Date:** 2026-12-28

@@ -44,7 +44,7 @@ changes a component.
 | WishlistButton | `features/wishlist/components/wishlist-button.tsx` | ✅ | 44px, `aria-pressed` |
 | Quick view | `features/products/components/product-preview-dialog.tsx` | ✅ | variant model, focus return (D2) |
 | ProductDossier / FallingPhoto / ZoomDialog / SizeGuideDialog / RecentlyViewed | `features/products/components/*` | ✅ | PDP; the Falling Photograph staircase (D-052) replaced the Turntable Dossier (D-034) |
-| ReviewNotes | `features/products/components/review-notes.tsx` | ✅ | PDP reviews as folded notes (D-055); order and averages in `lib/notes.ts`, styles in `notes.css` |
+| ReviewNotes | `features/products/components/review-notes.tsx` | ✅ | PDP reviews as a fan of folded notes (D-056); averages and photographs in `lib/notes.ts`, styles in `notes.css` |
 | CatalogView / FilterPanel / FilterSheet / SortSelect | `features/catalog/components/*` | ✅ | facets are real links; results stream |
 | Category explorer | `features/catalog/components/category-explorer.tsx` | ✅ | home |
 | BrandStory / NewsletterSection | `features/content`, `features/newsletter` | ✅ | home |

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { levelInPile, stepNote, summariseRatings } from "./notes";
+import type { Product, ProductImage } from "@/types/catalog";
+
+import { noteViews, summariseRatings } from "./notes";
 
 describe("summariseRatings", () => {
   it("averages to one decimal and counts every star", () => {
@@ -16,20 +18,30 @@ describe("summariseRatings", () => {
   });
 });
 
-describe("the pile", () => {
-  it("keeps the open note on top, the next beneath it and the last read at the bottom", () => {
-    expect([0, 1, 2, 3].map((index) => levelInPile(index, 1, 4))).toEqual([0, 3, 2, 1]);
+describe("noteViews", () => {
+  const image = (colorId: string, type: ProductImage["type"]): ProductImage => ({
+    ...({} as ProductImage),
+    url: `/${colorId}-${type}.jpg`,
+    colorId,
+    type,
+    sortOrder: 0,
+  });
+  const product = {
+    code: "N-99",
+    category: "bags" as Product["category"],
+    colors: [{ id: "a" }, { id: "b" }] as Product["colors"],
+    images: [image("a", "front"), image("b", "front")],
+  };
+
+  it("shows every colour before it enlarges a photograph", () => {
+    const views = noteViews(product, 5);
+    expect(views.map((view) => view.image.colorId)).toEqual(["a", "b", "a", "b", "a"]);
+    expect(views.map((view) => Boolean(view.crop))).toEqual([false, false, true, true, true]);
   });
 
-  it("gives every note a level of its own whichever is open", () => {
-    for (let open = 0; open < 5; open += 1) {
-      const levels = [0, 1, 2, 3, 4].map((index) => levelInPile(index, open, 5));
-      expect(new Set(levels).size).toBe(5);
-    }
-  });
-
-  it("goes round in both directions", () => {
-    expect(stepNote(3, 1, 4)).toBe(0);
-    expect(stepNote(0, -1, 4)).toBe(3);
+  it("starts again when the views run out, and has none without photographs", () => {
+    const one = { ...product, colors: product.colors.slice(0, 1) };
+    expect(noteViews(one, 5)[4]).toEqual(noteViews(one, 5)[0]);
+    expect(noteViews({ ...product, images: [] }, 3)).toEqual([]);
   });
 });

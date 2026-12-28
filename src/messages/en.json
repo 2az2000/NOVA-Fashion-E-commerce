@@ -365,10 +365,7 @@
     "average": "{average, number, ::.0} out of 5, from {count, plural, one {# sample review} other {# sample reviews}}",
     "count": "{count, plural, one {# sample review} other {# sample reviews}}",
     "spread": "{count, plural, one {# review} other {# reviews}} with {stars, plural, one {# star} other {# stars}}",
-    "previous": "Previous note",
-    "next": "Next note",
-    "position": "{n} / {total}",
-    "open": "Open the note “{title}” by sample reviewer {name}",
+    "open": "Read the note “{title}” by sample reviewer {name}",
     "reviewer": "Sample reviewer {name}"
   },
   "Rail": {

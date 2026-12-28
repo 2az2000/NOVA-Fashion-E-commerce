@@ -13,6 +13,7 @@ import { ProductDossier } from "@/features/products/components/product-dossier";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
 import { ReviewNotes } from "@/features/products/components/review-notes";
 import { RecentlyViewed } from "@/features/products/components/recently-viewed";
+import { noteViews } from "@/features/products/lib/notes";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/format";
 import { localizedAlternates } from "@/lib/seo";
@@ -103,7 +104,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
       />
 
       {reviews.length > 0 ? (
-        <ReviewNotes reviews={reviews} tone={toneCss(product.colors[0]?.hex ?? "")} />
+        <ReviewNotes
+          reviews={reviews}
+          views={noteViews(product, reviews.length)}
+          tone={toneCss(product.colors[0]?.hex ?? "")}
+        />
       ) : null}
 
       {rail.length > 0 ? (

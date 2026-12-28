@@ -234,20 +234,20 @@ export const reviewRecords: ReviewDtoInput[] = [
   ...notesFor(7, [
     {
       rating: 5,
-      on: "2026-09-28",
-      title: { en: "Lovely washed colour", fa: "رنگ شسته‌ی دوست‌داشتنی" },
-      body: {
-        en: "Soft from the first wear. Wash cold and the colour keeps its depth.",
-        fa: "از اولین بار نرم است. با آب سرد بشویید تا رنگش عمقش را حفظ کند.",
-      },
-    },
-    {
-      rating: 5,
       on: "2026-10-19",
       title: { en: "The sage is quieter in person", fa: "سبزش از نزدیک آرام‌تر است" },
       body: {
         en: "Closer to dried herbs than to mint. Exactly what I hoped for.",
         fa: "بیشتر به سبزی خشک می‌زند تا نعنایی. دقیقاً همان که می‌خواستم.",
+      },
+    },
+    {
+      rating: 5,
+      on: "2026-09-28",
+      title: { en: "Lovely washed colour", fa: "رنگ شسته‌ی دوست‌داشتنی" },
+      body: {
+        en: "Soft from the first wear. Wash cold and the colour keeps its depth.",
+        fa: "از اولین بار نرم است. با آب سرد بشویید تا رنگش عمقش را حفظ کند.",
       },
     },
     {
@@ -463,15 +463,6 @@ export const reviewRecords: ReviewDtoInput[] = [
   ]),
   ...notesFor(14, [
     {
-      rating: 5,
-      on: "2026-11-06",
-      title: { en: "Rust, please", fa: "زنگاری لطفاً" },
-      body: {
-        en: "The rust has a chalky, sun-faded look that a normal dye never gives.",
-        fa: "زنگاری‌اش حالت گچی و آفتاب‌خورده‌ای دارد که رنگ معمولی نمی‌دهد.",
-      },
-    },
-    {
       rating: 4,
       on: "2026-11-23",
       title: { en: "It keeps changing", fa: "مدام تغییر می‌کند" },
@@ -487,6 +478,15 @@ export const reviewRecords: ReviewDtoInput[] = [
       body: {
         en: "The forest one gave a little colour in the first wash. After that, no trouble.",
         fa: "سبز جنگلی در شست‌وشوی اول کمی رنگ داد. بعد از آن مشکلی نبود.",
+      },
+    },
+    {
+      rating: 5,
+      on: "2026-11-06",
+      title: { en: "Rust, please", fa: "زنگاری لطفاً" },
+      body: {
+        en: "The rust has a chalky, sun-faded look that a normal dye never gives.",
+        fa: "زنگاری‌اش حالت گچی و آفتاب‌خورده‌ای دارد که رنگ معمولی نمی‌دهد.",
       },
     },
   ]),
@@ -867,21 +867,21 @@ export const reviewRecords: ReviewDtoInput[] = [
   ]),
   ...notesFor(27, [
     {
-      rating: 5,
-      on: "2026-11-11",
-      title: { en: "Heavier than plastic", fa: "سنگین‌تر از پلاستیک" },
-      body: {
-        en: "You feel the acetate at once. The hinges close with a soft click.",
-        fa: "جنس استات را همان اول حس می‌کنی. لولاها با صدایی نرم بسته می‌شوند.",
-      },
-    },
-    {
       rating: 4,
       on: "2026-11-29",
       title: { en: "A gentle cat-eye", fa: "گربه‌ایِ ملایم" },
       body: {
         en: "The corners lift just enough. Tortoise is easier to wear than I thought.",
         fa: "گوشه‌ها به‌اندازه بالا رفته‌اند. لاک‌پشتی‌اش راحت‌تر از تصورم است.",
+      },
+    },
+    {
+      rating: 5,
+      on: "2026-11-11",
+      title: { en: "Heavier than plastic", fa: "سنگین‌تر از پلاستیک" },
+      body: {
+        en: "You feel the acetate at once. The hinges close with a soft click.",
+        fa: "جنس استات را همان اول حس می‌کنی. لولاها با صدایی نرم بسته می‌شوند.",
       },
     },
     {
