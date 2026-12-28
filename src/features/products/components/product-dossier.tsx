@@ -382,116 +382,130 @@ export function ProductDossier({
   };
 
   return (
-    <div
-      className="stairs"
-      data-falling={falling}
-      style={{ "--tone": shownHex ? toneCss(shownHex) : undefined } as React.CSSProperties}
-    >
-      <div ref={gridRef} className="stairs-grid" onPointerMove={lean} onPointerLeave={straighten}>
-        {stepNode(0)}
-        <div ref={panelRef} className="stairs-panel">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-start justify-between gap-4">
-              <TechLabel>
-                {tCategory(product.category)} · <span dir="ltr">{product.code}</span>
-              </TechLabel>
-              <WishlistButton
-                productId={product.id}
-                productName={product.name}
-                colorId={colorId}
-                className="-me-3 -mt-3"
-              />
-            </div>
-            {/* Product names are Latin: marked so Persian pages keep the display face. */}
-            <h1 lang="en" className="type-display-lg">
-              {product.name}
-            </h1>
-            {product.subtitle ? <p className="text-muted-foreground">{product.subtitle}</p> : null}
-            <Price price={price} compareAt={product.compareAtPrice} size="lg" />
-            {badges.length > 0 ? (
-              <div className="flex flex-wrap gap-1">
-                {badges.map((badge) => (
-                  <ProductBadgeLabel key={badge.kind} badge={badge} />
-                ))}
+    <>
+      <div
+        className="stairs"
+        data-falling={falling}
+        style={{ "--tone": shownHex ? toneCss(shownHex) : undefined } as React.CSSProperties}
+      >
+        <div ref={gridRef} className="stairs-grid" onPointerMove={lean} onPointerLeave={straighten}>
+          {stepNode(0)}
+          <div ref={panelRef} className="stairs-panel">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-4">
+                <TechLabel>
+                  {tCategory(product.category)} · <span dir="ltr">{product.code}</span>
+                </TechLabel>
+                <WishlistButton
+                  productId={product.id}
+                  productName={product.name}
+                  colorId={colorId}
+                  className="-me-3 -mt-3"
+                />
               </div>
-            ) : null}
-          </div>
+              {/* Product names are Latin: marked so Persian pages keep the display face. */}
+              <h1 lang="en" className="type-display-lg">
+                {product.name}
+              </h1>
+              {product.subtitle ? (
+                <p className="text-muted-foreground">{product.subtitle}</p>
+              ) : null}
+              <Price price={price} compareAt={product.compareAtPrice} size="lg" />
+              {badges.length > 0 ? (
+                <div className="flex flex-wrap gap-1">
+                  {badges.map((badge) => (
+                    <ProductBadgeLabel key={badge.kind} badge={badge} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
 
-          <div ref={pickerRef} className="flex flex-col gap-3">
-            <VariantPicker
-              product={product}
-              colorId={colorId}
-              size={size}
-              onColorChange={changeColor}
-              onSizeChange={setSize}
-            />
-            <div className="flex min-h-6 flex-wrap items-center justify-between gap-3">
-              {sizeGuide && !oneSize ? <SizeGuideDialog guide={sizeGuide} /> : <span />}
-              {size ? (
-                <p key={size} className="dossier-wipe type-micro text-muted-foreground">
-                  {t("sizeChosen", { size })}
+            <div ref={pickerRef} className="flex flex-col gap-3">
+              <VariantPicker
+                product={product}
+                colorId={colorId}
+                size={size}
+                onColorChange={changeColor}
+                onSizeChange={setSize}
+              />
+              <div className="flex min-h-6 flex-wrap items-center justify-between gap-3">
+                {sizeGuide && !oneSize ? <SizeGuideDialog guide={sizeGuide} /> : <span />}
+                {size ? (
+                  <p key={size} className="dossier-wipe type-micro text-muted-foreground">
+                    {t("sizeChosen", { size })}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <div ref={addRef} className="flex flex-col gap-3">
+              {variant && available && variant.stock <= LOW_VARIANT_STOCK ? (
+                <p className="type-label text-accent">
+                  {tProduct("lowStockNote", { count: variant.stock })}
+                </p>
+              ) : null}
+              <Button className="w-full" disabled={!variant || !available} onClick={addToBag}>
+                {label}
+              </Button>
+              {variant ? (
+                <p className="type-micro text-subtle-foreground">
+                  {tPage("skuLabel")} <span dir="ltr">{variant.sku}</span>
                 </p>
               ) : null}
             </div>
-          </div>
 
-          <div ref={addRef} className="flex flex-col gap-3">
-            {variant && available && variant.stock <= LOW_VARIANT_STOCK ? (
-              <p className="type-label text-accent">
-                {tProduct("lowStockNote", { count: variant.stock })}
-              </p>
-            ) : null}
-            <Button className="w-full" disabled={!variant || !available} onClick={addToBag}>
-              {label}
-            </Button>
-            {variant ? (
-              <p className="type-micro text-subtle-foreground">
-                {tPage("skuLabel")} <span dir="ltr">{variant.sku}</span>
-              </p>
-            ) : null}
+            <nav aria-label={t("chaptersLabel")} className="dossier-index">
+              <span
+                aria-hidden="true"
+                className="dossier-progress"
+                style={
+                  {
+                    "--progress": chapters.length > 1 ? chapter / (chapters.length - 1) : 1,
+                  } as React.CSSProperties
+                }
+              />
+              <ol>
+                {chapters.map((id, index) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      aria-current={index === chapter ? "step" : undefined}
+                      aria-label={t("chapterNav", {
+                        n: format.number(index + 1),
+                        title: t(`chapters.${id}.title`),
+                      })}
+                      onClick={() => goToChapter(index)}
+                      className={cn(
+                        "flex w-full items-baseline gap-3 py-1.5 text-start type-label transition-colors",
+                        index === chapter
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <span className="tabular-nums">{pad(index + 1)}</span>
+                      <span>{t(`chapters.${id}.title`)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </nav>
           </div>
+          {Array.from({ length: STEPS - 1 }, (_, i) => stepNode(i + 1))}
 
-          <nav aria-label={t("chaptersLabel")} className="dossier-index">
-            <span
-              aria-hidden="true"
-              className="dossier-progress"
-              style={
-                {
-                  "--progress": chapters.length > 1 ? chapter / (chapters.length - 1) : 1,
-                } as React.CSSProperties
-              }
-            />
-            <ol>
-              {chapters.map((id, index) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-current={index === chapter ? "step" : undefined}
-                    aria-label={t("chapterNav", {
-                      n: format.number(index + 1),
-                      title: t(`chapters.${id}.title`),
-                    })}
-                    onClick={() => goToChapter(index)}
-                    className={cn(
-                      "flex w-full items-baseline gap-3 py-1.5 text-start type-label transition-colors",
-                      index === chapter
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <span className="tabular-nums">{pad(index + 1)}</span>
-                    <span>{t(`chapters.${id}.title`)}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          {views && falling ? <FallingPhoto views={views} cardRef={cardRef} phase={phase} /> : null}
         </div>
-        {Array.from({ length: STEPS - 1 }, (_, i) => stepNode(i + 1))}
 
-        {views && falling ? <FallingPhoto views={views} cardRef={cardRef} phase={phase} /> : null}
+        <ZoomDialog
+          images={photographs}
+          index={zoomIndex}
+          onIndexChange={setZoomIndex}
+          open={zoomOpen}
+          onOpenChange={setZoomOpen}
+          productName={product.name}
+        />
       </div>
 
+      {/* Outside the panel: its isolation would put the bar under the sections that follow. */}
       {barVisible ? (
         <div className="dossier-bar">
           <div className="flex min-w-0 flex-col">
@@ -524,15 +538,6 @@ export function ProductDossier({
           )}
         </div>
       ) : null}
-
-      <ZoomDialog
-        images={photographs}
-        index={zoomIndex}
-        onIndexChange={setZoomIndex}
-        open={zoomOpen}
-        onOpenChange={setZoomOpen}
-        productName={product.name}
-      />
-    </div>
+    </>
   );
 }

@@ -361,6 +361,16 @@
     "related": "شاید بپسندید",
     "recentlyViewed": "بازدیدهای اخیر"
   },
+  "ReviewNotes": {
+    "average": "{average, number, ::.0} از ۵، از {count, number} نظر نمونه",
+    "count": "{count, number} نظر نمونه",
+    "spread": "{count, number} نظر با {stars, number} ستاره",
+    "previous": "یادداشت قبلی",
+    "next": "یادداشت بعدی",
+    "position": "{n, number} / {total, number}",
+    "open": "باز کردن یادداشت «{title}» از نظردهنده‌ی نمونه {name}",
+    "reviewer": "نظردهنده‌ی نمونه {name}"
+  },
   "Rail": {
     "kicker": "برای پوشیدن در کنار این",
     "title": "از جالباسی بیشتر ببینید",

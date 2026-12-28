@@ -1,0 +1,617 @@
+/*
+ * The product page's reviews as folded notes (D-055, DESIGN.md "Folded Notes", MOTION.md). A note is a
+ * sheet folded in three: the middle panel is the box, the top and bottom flaps hinge on its edges.
+ * The base styles are the complete still section, every note open in a grid. With motion allowed the
+ * closed notes lie in a pile and one is open in front of it. `--level` is how many notes lie under
+ * this one, `--tx/--ty` the mouse, `--pull` a sideways drag (-1 to 1). CSS transitions only.
+ * `--tone` is registered in card.css. Unlayered. Tokens only.
+ */
+
+.notes {
+  --sign: 1;
+  display: grid;
+  gap: 2rem;
+  isolation: isolate;
+  margin-block-start: var(--nv-section);
+  margin-inline: calc(var(--nv-margin) / 2);
+  padding: clamp(1.75rem, 4vw, 3.5rem) max(1rem, calc(var(--nv-margin) / 2));
+  border-radius: 1.875rem;
+  background: var(--color-background-alt);
+  overflow: clip;
+}
+
+.notes:dir(rtl) {
+  --sign: -1;
+}
+
+.notes-average {
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 8vw, 7rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
+.notes-stars {
+  display: inline-flex;
+  gap: 0.125em;
+  font-size: 1.25rem;
+}
+
+.notes-star-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--fill) * 100%);
+  overflow: hidden;
+}
+
+.notes-bar {
+  position: relative;
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+.notes-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-foreground);
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+.notes-bar:dir(rtl)::before {
+  transform-origin: right;
+}
+
+.notes-controls {
+  display: none;
+}
+
+.notes-turn {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s var(--ease-out-expo);
+}
+
+.notes-turn[data-next] {
+  border-color: var(--color-foreground);
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.notes-turn:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .notes-turn:hover {
+    border-color: var(--color-lime);
+    background: var(--color-lime);
+    color: var(--color-foreground);
+  }
+}
+
+/* ---------- the still section ---------- */
+
+.notes-table {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.note {
+  --cover: var(--tone);
+  --cover-ink: var(--color-foreground);
+}
+
+.note[data-cover="lime"] {
+  --cover: var(--color-lime);
+}
+
+.note[data-cover="ink"] {
+  --cover: var(--color-foreground);
+  --cover-ink: var(--color-background);
+}
+
+.note[data-cover="amber"] {
+  --cover: var(--color-amber);
+}
+
+.note[data-cover="flame"] {
+  --cover: var(--color-flame);
+}
+
+.note-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.note-sheet:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 4px;
+}
+
+.note-face {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1.25rem 1.5rem;
+  text-align: start;
+}
+
+.note-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.4vw, 2.25rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.note-title:lang(fa) {
+  font-family: var(--font-persian);
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+/* The reviewer's letter, in the colour of the note's cover. */
+.note-initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--cover);
+  color: var(--cover-ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.note-out,
+.note-back {
+  display: none;
+}
+
+.note-mid {
+  flex: 1;
+  justify-content: center;
+}
+
+.note-body {
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.note-body:lang(fa) {
+  font-family: var(--font-persian);
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+
+@media (width >= 64rem) {
+  .notes {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: center;
+  }
+}
+
+/* ---------- folded ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .notes {
+    /* A flap swings a little past flat and settles; a travelling note only just does. */
+    --swing: linear(
+      0,
+      0.073,
+      0.242,
+      0.447,
+      0.645,
+      0.814,
+      0.941,
+      1.026,
+      1.074,
+      1.093,
+      1.092,
+      1.079,
+      1.061,
+      1.041,
+      1.024,
+      1.01,
+      1.001,
+      0.995,
+      0.992,
+      0.991,
+      0.992,
+      0.993,
+      0.995,
+      0.997,
+      1
+    );
+    --glide: linear(
+      0,
+      0.057,
+      0.186,
+      0.34,
+      0.492,
+      0.627,
+      0.738,
+      0.826,
+      0.891,
+      0.938,
+      0.97,
+      0.99,
+      1.002,
+      1.008,
+      1.011,
+      1.011,
+      1.01,
+      1.008,
+      1.007,
+      1.005,
+      1.004,
+      1.003,
+      1.002,
+      1.001,
+      1
+    );
+    --note-w: min(80vw, 21rem);
+    --panel-h: 10rem;
+    /* Where the open note and the pile lie, from the middle of the stage. */
+    --open-x: 0rem;
+    --open-y: -5.3rem;
+    --pile-x: 1rem;
+    --pile-y: 17.5rem;
+    --pile-scale: 0.56;
+  }
+
+  .notes-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .notes-bar::before {
+    transition: transform 1.1s var(--ease-out-expo) calc(0.3s + var(--n) * 0.08s);
+  }
+
+  .notes[data-arrival="waiting"] .notes-bar::before {
+    transform: scaleX(0);
+  }
+
+  .notes-stage {
+    position: relative;
+    height: calc(var(--panel-h) * 3 + 13.5rem);
+    perspective: 90rem;
+    perspective-origin: 50% 40%;
+    user-select: none;
+    touch-action: pan-y;
+  }
+
+  .notes-table {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg));
+    transition: transform 0.9s var(--ease-out-soft);
+  }
+
+  /* The pile's shadow on the ground. */
+  .notes-table::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22rem;
+    height: 22rem;
+    margin: -11rem;
+    border-radius: 999px;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-foreground) 34%, transparent),
+      transparent
+    );
+    transform: translate3d(calc(var(--pile-x) * var(--sign)), calc(var(--pile-y) + 0.75rem), -2rem)
+      rotateX(62deg) scale(calc(var(--pile-scale) * 1.7));
+    transition: opacity 0.8s ease;
+  }
+
+  .notes[data-arrival="waiting"] .notes-table::before {
+    opacity: 0;
+  }
+
+  .note {
+    /* Each closed note lies a little differently: no pile is square. */
+    --turn: calc((-26deg + (var(--n) - 1.5) * 9deg) * var(--sign));
+    --step: 1.7rem;
+    --lift: 0rem;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--note-w);
+    height: var(--panel-h);
+    margin-left: calc(var(--note-w) / -2);
+    margin-top: calc(var(--panel-h) / -2);
+    transform-style: preserve-3d;
+    transform: translate3d(
+        calc(var(--pile-x) * var(--sign)),
+        calc(var(--pile-y) - var(--depth) * 0.5rem),
+        0
+      )
+      rotateX(58deg) rotateY(0deg) rotateZ(var(--turn))
+      translateZ(calc(var(--level) * var(--step) + var(--lift))) scale(var(--pile-scale));
+    /* The pile closes up once the next note is out of it. */
+    transition:
+      transform 0.85s var(--glide) 0.4s,
+      translate 0.4s var(--ease-out-soft);
+  }
+
+  .note[data-leaving] {
+    transition:
+      transform 0.95s var(--ease-in-out-nv) 0.36s,
+      translate 0.45s var(--ease-in-out-nv);
+  }
+
+  /* The pull is measured on the screen, so it is not mirrored. */
+  .note[data-open="true"] {
+    /* Nearer than every other note, and there first: two notes never cut through each other. */
+    translate: 0 0 12rem;
+    transform: translate3d(
+        calc(var(--open-x) * var(--sign) + var(--pull, 0) * 5rem),
+        var(--open-y),
+        0
+      )
+      rotateX(2deg) rotateY(calc(var(--pull, 0) * 16deg - 5deg * var(--sign)))
+      rotateZ(calc(var(--pull, 0) * 3deg - 1.5deg * var(--sign))) translateZ(0rem) scale(0.87);
+    transition:
+      transform 1.1s var(--glide) 0.34s,
+      translate 0.5s var(--ease-out-soft) 0.12s;
+  }
+
+  .notes-stage[data-pulled] {
+    cursor: grabbing;
+  }
+
+  .notes-stage[data-pulled] .note[data-open="true"] {
+    transition-duration: 0.12s;
+    transition-delay: 0s;
+    transition-timing-function: linear;
+  }
+
+  .notes[data-arrival="waiting"] .note {
+    --lift: 16rem;
+    opacity: 0;
+  }
+
+  .notes[data-arrival="landing"] .note {
+    transition:
+      transform 0.8s var(--glide) calc(var(--level) * 0.09s),
+      opacity 0.2s linear calc(var(--level) * 0.09s);
+  }
+
+  .note[data-open="true"] .note-face {
+    cursor: grab;
+  }
+
+  .note-sheet {
+    display: block;
+    position: relative;
+    background: none;
+    transform-style: preserve-3d;
+    transition: transform 0.6s var(--glide);
+  }
+
+  .note-flap,
+  .note-mid,
+  .note-back {
+    position: absolute;
+    inset: 0;
+  }
+
+  .note-flap {
+    transform-style: preserve-3d;
+    transition: transform 0.42s var(--ease-in-out-nv);
+  }
+
+  .note-flap .note-face {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Only the faces take the pointer: their 3D containers would otherwise win some hits. */
+  .notes-table,
+  .note-sheet,
+  .note-flap {
+    pointer-events: none;
+  }
+
+  .note-face {
+    pointer-events: auto;
+    border-radius: 0;
+    background: var(--color-surface);
+    backface-visibility: hidden;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .note-out,
+  .note-back {
+    display: flex;
+    background: var(--cover);
+    color: var(--cover-ink);
+    transform: rotateX(180deg);
+  }
+
+  .note-out::before {
+    /* The edge of the sheet catches the light. */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-surface) 38%, transparent),
+      transparent 14%
+    );
+  }
+
+  .note-flap[data-side="top"] .note-in,
+  .note-flap[data-side="bottom"] .note-out {
+    border-radius: 0.625rem 0.625rem 0 0;
+  }
+
+  .note-flap[data-side="bottom"] .note-in,
+  .note-flap[data-side="top"] .note-out {
+    border-radius: 0 0 0.625rem 0.625rem;
+  }
+
+  .note-flap[data-side="top"] {
+    top: -100%;
+    bottom: 100%;
+    transform-origin: 50% 100%;
+    transform: translateZ(5px) rotateX(-174deg);
+    transition-delay: 0.12s;
+  }
+
+  .note-flap[data-side="bottom"] {
+    top: 100%;
+    bottom: -100%;
+    transform-origin: 50% 0%;
+    transform: translateZ(1px) rotateX(179deg);
+  }
+
+  .note[data-open="true"] .note-flap[data-side="top"] {
+    transform: translateZ(0px) rotateX(-9deg);
+    transition: transform 1.25s var(--swing) 0.72s;
+  }
+
+  .note[data-open="true"] .note-flap[data-side="bottom"] {
+    transform: translateZ(0px) rotateX(8deg);
+    transition: transform 1.25s var(--swing) 0.98s;
+  }
+
+  /* Light: each panel faces it a little differently, and a folded panel lies in the dark. */
+  .note-in::after,
+  .note-mid::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-foreground) 9%, transparent),
+      transparent 14%
+    );
+    pointer-events: none;
+  }
+
+  .note-flap[data-side="top"] .note-in::after {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-foreground) 6%, transparent),
+      transparent 16%
+    );
+  }
+
+  .note-in::before,
+  .note-mid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-foreground);
+    opacity: 0.2;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .note[data-open="true"] .note-in::before,
+  .note[data-open="true"] .note-mid::before {
+    opacity: 0;
+    transition: opacity 0.9s ease 0.75s;
+  }
+
+  /* The open sheet floats over the panel and darkens it. */
+  .note-sheet::before {
+    content: "";
+    position: absolute;
+    inset: -92% 3% -112%;
+    border-radius: 2rem;
+    background: color-mix(in oklab, var(--color-foreground) 30%, transparent);
+    filter: blur(1.75rem);
+    opacity: 0;
+    transform: translateZ(-2.5rem);
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  .note[data-open="true"] .note-sheet::before {
+    opacity: 1;
+    transition: opacity 0.9s ease 1s;
+  }
+
+  .note-out,
+  .note-back {
+    cursor: pointer;
+  }
+
+  button.note-out:focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .note:not([data-open="true"]) .note-sheet:has(.note-face:hover) {
+      /* It slides out a little. Lifted higher it would rise through the notes above and hold the hover. */
+      transform: translate3d(0, 1.25rem, 0.6rem);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
+  .notes {
+    --note-w: 24rem;
+    --panel-h: 11.5rem;
+    --open-x: -8.2rem;
+    --open-y: 0rem;
+    --pile-x: 12rem;
+    --pile-y: 4rem;
+    --pile-scale: 0.6;
+  }
+
+  .notes-stage {
+    height: calc(var(--panel-h) * 3 + 5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (width >= 80rem) {
+  .notes {
+    --note-w: 27rem;
+    --panel-h: 12rem;
+    --open-x: -10.4rem;
+    --pile-x: 15.5rem;
+    --pile-scale: 0.72;
+  }
+}

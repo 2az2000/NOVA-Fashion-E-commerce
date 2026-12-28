@@ -97,6 +97,6 @@ Coupons (mock): `NOVA10` (10 %, any), `SIGNAL25` ($25 off over $250).
 ## 4. Mock dataset
 
 30 products (5 per category), 3 collections (Chapter 01 *Null Space*, *Signal* lookbook capsule,
-*Essentials*), 6 size guides, 2–3 reviews for best sellers. Stock is deliberately mixed (sold-out
+*Essentials*), 6 size guides, at least three sample reviews for every product (four or five for best sellers). Stock is deliberately mixed (sold-out
 sizes, one fully sold-out product, low stock) so availability rules are exercised. The four
 products were rebuilt from the sample photography on 2026-11-08 (D-028).

@@ -208,6 +208,12 @@ Each photograph opens the full-screen dialog. The product name is English even o
 stairs and the turn mirror in RTL. Without JavaScript or with reduced motion every photograph lies in
 its own place. Motion: `MOTION.md`.
 
+**Folded Notes** (product page reviews, D-055): a chalk panel with the average, stars and spread at the inline
+start. In front of it one review lies open: a paper sheet with two creases, stars and title on top, the words in the
+middle, the reviewer's letter at the bottom in the colour of the note's cover. The rest lie folded in an oblique pile
+at the inline end (below the sheet on a phone), in the product's tint, lime, ink, amber and flame. Texts must fit one
+panel (`reviews.test.ts`). The note "Sample reviews" always stands under the heading.
+
 **The Index** (withdrawn, D-038; `/shop` is the sidebar and grid again): the catalogue set as a typographic list instead of a wall of
 cards. A slim masthead (kicker, "Shop" in the display face, a one-line brief) with the size of the catalogue as a
 ghost numeral; a sticky bar of category links (filters inside the shop, current one underlined),

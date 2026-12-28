@@ -626,3 +626,15 @@ add a new one that supersedes it.
 - **Chosen:** CSS 3D strips instead of WebGL: the photographs stay real `next/image` elements, and the page needs no
   3D library.
 - **Date:** 2026-12-28
+
+### D-055 — Reviews are folded notes
+- **Why:** the owner asked for an inventive, animated 3D reviews section. It was a plain list of cards, and only
+  four of the 35 products had any reviews.
+- **What:** each review is a sheet folded in three. Closed notes lie in a pile; the one being read lifts off, turns
+  to the reader and unfolds. Average, stars and spread stand beside it. See `DESIGN.md` and `MOTION.md`.
+- **Data:** at least three sample reviews per product, still `is_sample`, labelled in the UI and absent from JSON-LD.
+  `author` now holds only a letter; the UI adds "Sample reviewer" in the page's language.
+- **Chosen:** CSS transitions between two states instead of a script loop: they can be interrupted at any point and
+  need no entry in rule 6.
+- **Also fixed:** the phone buy bar was inside the dossier's isolated panel, so later sections covered it.
+- **Date:** 2026-12-28

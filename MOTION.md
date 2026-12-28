@@ -170,6 +170,19 @@ which way round); the **physics** belongs to time (how the paper answers to its 
 
 The falling print is `aria-hidden`: the photographs it repeats are described in their places.
 
+## Folded Notes (D-055)
+
+`notes.css`, CSS transitions only; `review-notes.tsx` says which note is open.
+
+- **Turn:** the open sheet folds (0.4s), goes back under the pile, and the next one rises, travels and unfolds, top flap
+  first, because it lies over the bottom one. The flaps swing slightly past flat (`--swing`, a damped spring as
+  `linear()`).
+- **Depth:** the open note's `translate` runs ahead of its `transform`, so two notes never cut through each other.
+- **Arrival:** the pile drops note by note the first time it is seen, then the first note opens and the bars grow.
+- **Hand:** the mouse tilts the table, a sideways pull turns the open note with the finger; both are CSS variables.
+- **Hover in the pile** slides a note out; a higher lift would rise through the notes above and hold the hover.
+- **Reduced motion:** every note lies open in a grid, without controls.
+
 ## Card system (D-044)
 
 Supersedes "Card polish", "Card turn" and "Card size strip" below. One shared rAF loop eases each card's

@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
-import { TechLabel } from "@/components/shared/tech-label";
 import { env } from "@/config/env";
 import { getIntlLocale, isLocale, type Locale } from "@/config/i18n";
 import { getProductAvailability } from "@/features/catalog/lib/availability";
+import { toneCss } from "@/features/catalog/lib/tone";
 import { FREE_SHIPPING_THRESHOLD } from "@/features/cart/lib/quote";
 import { ClothesRail } from "@/features/products/components/clothes-rail";
 import { ProductCard } from "@/features/products/components/product-card";
 import { ProductDossier } from "@/features/products/components/product-dossier";
 import { ProductPreviewDialog } from "@/features/products/components/product-preview-dialog";
+import { ReviewNotes } from "@/features/products/components/review-notes";
 import { RecentlyViewed } from "@/features/products/components/recently-viewed";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/format";
@@ -23,7 +24,7 @@ import {
   getReviews,
   getSizeGuide,
 } from "@/services/catalog";
-import type { Product, Review } from "@/types/catalog";
+import type { Product } from "@/types/catalog";
 
 export async function generateStaticParams() {
   return (await getProductSlugs()).map((slug) => ({ slug }));
@@ -101,7 +102,9 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
         })}
       />
 
-      {reviews.length > 0 ? <ReviewList reviews={reviews} locale={locale} /> : null}
+      {reviews.length > 0 ? (
+        <ReviewNotes reviews={reviews} tone={toneCss(product.colors[0]?.hex ?? "")} />
+      ) : null}
 
       {rail.length > 0 ? (
         <ClothesRail products={rail} locale={locale} />
@@ -126,39 +129,6 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
       <RecentlyViewed excludeIds={onPage} />
     </div>
-  );
-}
-
-async function ReviewList({ reviews, locale }: { reviews: Review[]; locale: Locale }) {
-  const t = await getTranslations({ locale, namespace: "ProductPage" });
-  const format = await getFormatter({ locale });
-  return (
-    <section aria-labelledby="reviews-title" className="nv-grid gap-y-8 pt-section">
-      <div className="col-span-full flex flex-col gap-2">
-        <h2 id="reviews-title" className="type-heading">
-          {t("reviews")}
-        </h2>
-        <TechLabel as="p" tone="subtle">
-          {t("sampleReviews")}
-        </TechLabel>
-      </div>
-      <ul className="col-span-full grid gap-[var(--nv-gutter)] md:grid-cols-2" role="list">
-        {reviews.map((review) => (
-          <li
-            key={review.id}
-            className="flex flex-col gap-3 rounded-2xl border border-border bg-panel p-6"
-          >
-            <p className="type-label text-accent">{t("rating", { rating: review.rating })}</p>
-            <h3 className="type-product">{review.title}</h3>
-            <p className="text-muted-foreground">{review.body}</p>
-            <p className="type-micro text-subtle-foreground">
-              {review.author} ·{" "}
-              {format.dateTime(new Date(review.createdAt), { dateStyle: "medium" })}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

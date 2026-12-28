@@ -104,3 +104,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-27 | 5 (PDP) | Product page becomes the Falling Photograph (D-052): a staircase of four moulds, a card that falls and turns over between them. `fall.test.ts`, `dossier.test.ts`, `e2e/dossier.spec.ts`. |
 | 2026-12-27 | 5 (PDP) | Falling Photograph tied to the scroll, three manners of falling, no frames or captions (D-053). |
 | 2026-12-28 | 5 (PDP) | Falling Photograph becomes a bending sheet of paper with spring physics, light and its own shadow (D-054). `print.test.ts`, `fall.test.ts`. |
+| 2026-12-28 | 5 (PDP) | Reviews become folded notes (D-055): a pile in 3D, one sheet unfolding in front of it, sample reviews for every product. The phone buy bar no longer slides under later sections. `notes.test.ts`, `reviews.test.ts`, `e2e/reviews.spec.ts`. |
