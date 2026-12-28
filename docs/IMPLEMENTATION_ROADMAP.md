@@ -103,3 +103,4 @@ Product pages hang other pieces on a clothes rail (a port of the reference rail 
 | 2026-12-27 | 2 (homepage) | Turntable Stage restaged as a tinted panel (D-051). `stage.css`, `e2e/best-sellers-stage.spec.ts`. |
 | 2026-12-27 | 5 (PDP) | Product page becomes the Falling Photograph (D-052): a staircase of four moulds, a card that falls and turns over between them. `fall.test.ts`, `dossier.test.ts`, `e2e/dossier.spec.ts`. |
 | 2026-12-27 | 5 (PDP) | Falling Photograph tied to the scroll, three manners of falling, no frames or captions (D-053). |
+| 2026-12-28 | 5 (PDP) | Falling Photograph becomes a bending sheet of paper with spring physics, light and its own shadow (D-054). `print.test.ts`, `fall.test.ts`. |

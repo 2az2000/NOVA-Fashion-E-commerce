@@ -196,7 +196,7 @@ a rounded panel tinted by the chosen colour. Four places descend from the inline
 different view of the product and a chapter to read beside it: Form, Cloth, Fit, then Care and Delivery
 together (a chapter with nothing true to say is dropped). Nothing marks the places: no empty frames, no
 numbers, no captions under the photographs. One paper-framed photograph moves down with the scroll,
-turning over in the air like a thick card so the next view lands face up; three falls, each in its own
+bending and turning over in the air like a sheet of paper so the next view lands face up; three falls, each in its own
 manner (flip, somersault, spiral). Views are the product's own photographs first (front, detail, back/side/worn, any other); a
 product with fewer than four gets enlargements of its front photograph (the full-screen dialog shows
 the whole photograph). Photographs whose subject is off-centre have their own enlargement points in `lib/dossier.ts`.

@@ -142,27 +142,33 @@ its GSAP and Lenis: the section is a server component and the motion is one nati
 - No `animation-timeline` support or reduced motion: the layers sit still and everything is visible.
   Native scrolling stays: no smooth-scroll library (rule 3).
 
-## The Falling Photograph (D-052, D-053)
+## The Falling Photograph (D-052, D-053, D-054)
 
-The product page's photograph falls down a staircase of four places. CSS 3D plus one rAF loop, no WebGL,
-no library. Maths in `features/products/lib/fall.ts` (unit-tested), component `falling-photo.tsx`, loop in
-`product-dossier.tsx`, styles in `stairs.css`.
+The product page's photograph falls down a staircase of four places as a sheet of paper. CSS 3D plus one
+rAF loop, no WebGL, no library. Choreography in `features/products/lib/fall.ts`, physics and light in
+`lib/print.ts` (both unit-tested), the loop in `components/use-falling-photo.ts`, markup in
+`falling-photo.tsx`, styles in `stairs.css`.
+
+Two layers of motion are added together. The **choreography** belongs to the scroll (where on the stairs,
+which way round); the **physics** belongs to time (how the paper answers to its own speed).
 
 | Piece | How |
 | --- | --- |
-| Scroll | The card's place (0 to 3) follows the scroll directly (`placeAt`), smoothed by about a tenth of a second. A fall takes 68% of the step's height in scroll, at most half a window, and ends just before the step reaches the middle of the window (D-053) |
-| Pause | 160 ms after the scrolling stops, a card in mid-air goes on to the step it was heading for once it is 20% on its way (`settleOn`), so it never rests edge-on. It never moves against the hand (`follow`) |
-| Manners | Each fall is different (`fallPose`): **flip**, over like a page round the vertical axis; **somersault**, head over heels towards the viewer with a firmer landing; **spiral**, a leaf that swings to both sides and turns one and a half times. All mirrored in RTL |
-| Sides | Even views on the front, odd on the back; a view is exchanged only while its side faces away. In the somersault the arriving view is hung upside down, so it lands upright |
-| Thickness | Five paper layers between the sides give the card an edge while it turns |
-| Shadow | On the card itself: close and dark when it lies, wide and faint in the air (`--air`) |
-| Entrance | The card settles into the first place over 1.1 s; a page opened further down starts with the card already there |
-| Colour switch | The card spins in place; the photographs change while it is edge-on (340 ms); `--tone` cross-fades |
-| Pointer | Mouse only: the resting card leans up to 5° |
-| Idle | The loop sleeps when the card has landed; `will-change` only while it moves |
-| Reduced motion, no JS | No card: all four photographs lie in their places |
+| Scroll | The print's place (0 to 3) follows the scroll (`placeAt`) through a critically damped spring, so speed never jumps. A fall takes 68% of the step's height in scroll, at most half a window |
+| Pause | 160 ms after the scrolling stops, a print in mid-air goes on to the step it was heading for once it is 20% on its way (`settleOn`), on a softer spring that keeps its momentum. It never moves against the hand (`follow`) |
+| Manners | `fallPose`: **flip**, over like a page; **somersault**, head over heels towards the viewer; **spiral**, a leaf that swings to both sides and turns one and a half times. The parts overlap: the paper lifts, then turns, then drops. Mirrored in RTL |
+| Bend | The sheet is 12 strips along one curve (`bendStrips`): an even curl plus an S-shape. The strips meet on whole pixels with one pixel of overlap, so no joint shows |
+| Air | Curl, S-shape, tip and lean are loose springs driven by speed: the faster it goes, the more it bends and trails |
+| Landing | The speed it arrives with is given to those springs: a small hop, then the paper rocks and flattens |
+| Light | One window light, up and to the left (`lightOn`): shade and a glossy shine per strip edge, blended across the strip by two opposite gradients. Both are zero when it lies flat, so a resting photograph shows its true colours |
+| Shadow | A flat element of its own on the wall: moves away from the light with height, narrows as the print turns, and cross-fades between two fixed blurs (a blur radius is never animated) |
+| Sides | Even views on the front, odd on the back; exchanged only at a step. In the somersault the arriving view is hung upside down, so it lands upright |
+| Entrance, colour | Settles into the first place over 1.1 s; a colour change spins it in place and exchanges the photographs edge-on (340 ms) |
+| Pointer | Mouse only: the print leans up to 5° through a spring, and the light follows |
+| Budget | Transforms and opacities only; scrolling reads no layout (positions are measured on resize); a style is written only when it changes; photographs are decoded ahead. Measured 60 fps on integrated graphics. The loop sleeps when everything lies still |
+| Reduced motion, no JS | No print: all four photographs lie in their places |
 
-The falling card is `aria-hidden`: the photographs it repeats are described in their places.
+The falling print is `aria-hidden`: the photographs it repeats are described in their places.
 
 ## Card system (D-044)
 

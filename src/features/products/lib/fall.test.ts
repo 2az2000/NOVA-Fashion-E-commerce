@@ -58,15 +58,16 @@ describe("the falling photograph", () => {
     for (const value of Object.values(start)) expect(value).toBeCloseTo(0, 9);
     expect(end.drop).toBeCloseTo(1, 9);
     expect(end.slide).toBeCloseTo(1, 9);
-    for (const value of [end.sway, end.depth, end.roll]) expect(value).toBeCloseTo(0, 9);
+    for (const value of [end.sway, end.depth, end.roll, end.bend, end.wave])
+      expect(value).toBeCloseTo(0, 9);
     // An odd number of half turns brings the other side to the front.
     expect(Math.abs(Math.round((end.turnX + end.turnY) / 180)) % 2).toBe(1);
     let last = start;
     for (let i = 1; i <= 100; i += 1) {
       const pose = fallPose(i / 100, manner);
       expect(Math.abs(pose.drop - last.drop)).toBeLessThan(0.04);
-      expect(Math.abs(pose.turnY - last.turnY)).toBeLessThan(9);
-      expect(Math.abs(pose.turnX - last.turnX)).toBeLessThan(9);
+      expect(Math.abs(pose.turnY - last.turnY)).toBeLessThan(10.5);
+      expect(Math.abs(pose.turnX - last.turnX)).toBeLessThan(10.5);
       last = pose;
     }
   });

@@ -2,7 +2,7 @@
 
 import { ExpandIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as React from "react";
 
 import { Price } from "@/components/shared/price";
@@ -20,7 +20,6 @@ import { getProductBadges } from "@/features/catalog/lib/badges";
 import { galleryImages } from "@/features/catalog/lib/gallery";
 import { toneCss } from "@/features/catalog/lib/tone";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
-import { clamp, damp } from "@/lib/math";
 import { cn } from "@/lib/utils";
 import type { Product, SizeGuide } from "@/types/catalog";
 
@@ -32,10 +31,10 @@ import {
   STEPS,
   stepOfChapter,
 } from "../lib/dossier";
-import { fallPose, follow, FOLLOW_RATE, mannerOf, placeAt, SETTLE_MS, settleOn } from "../lib/fall";
 import { recordRecentlyViewed } from "../lib/recently-viewed";
 import { FallingPhoto, ViewPhoto } from "./falling-photo";
 import { ProductBadgeLabel } from "./product-card";
+import { useFallingPhoto } from "./use-falling-photo";
 import { SizeGuideDialog } from "./size-guide-dialog";
 import { VariantPicker } from "./variant-picker";
 import { ZoomDialog } from "./zoom-dialog";
@@ -52,8 +51,8 @@ const READING_LINE = 0.62;
 /**
  * The product page's buy surface (D-052). Four views of the product descend
  * like stairs, each with a chapter to read beside it, while the buy panel stays at hand. The server
- * markup is complete and still: every photograph lies in its place. With motion a single thick
- * two-sided card moves down the stairs with the scroll, turning over on the way so the next view
+ * markup is complete and still: every photograph lies in its place. With motion a single
+ * two-sided print moves down the stairs with the scroll, turning over on the way so the next view
  * lands face up.
  */
 export function ProductDossier({
@@ -200,6 +199,14 @@ export function ProductDossier({
     };
   }, [chapters]);
 
+  // The print settles into the first place once; a page opened further down starts with it there.
+  const enter = useCallback(() => setPhase("enter"), []);
+  useEffect(() => {
+    if (phase !== "enter") return;
+    const done = window.setTimeout(() => setPhase(undefined), ENTRANCE_MS);
+    return () => window.clearTimeout(done);
+  }, [phase]);
+
   const hasViews = views !== null;
   useLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -209,144 +216,15 @@ export function ProductDossier({
     return () => media.removeEventListener("change", decide);
   }, [hasViews]);
 
-  // The fall (MOTION.md "The Falling Photograph"): the card's place follows the scroll; one rAF loop
-  // smooths it and sleeps when the card lies still.
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    const card = cardRef.current;
-    const places = spotRefs.current.filter((node) => node !== null);
-    if (!falling || !grid || !card || places.length < STEPS) return;
-
-    let spots: { x: number; y: number; h: number }[] = [];
-    const middles = () => {
-      const top = grid.getBoundingClientRect().top;
-      return spots.map((spot) => top + spot.y + spot.h / 2);
-    };
-    const measure = () => {
-      const origin = grid.getBoundingClientRect();
-      spots = places.map((node) => {
-        const box = node.getBoundingClientRect();
-        return { x: box.left - origin.left, y: box.top - origin.top, h: box.height };
-      });
-      card.style.width = `${places[0]!.offsetWidth}px`;
-      card.style.height = `${places[0]!.offsetHeight}px`;
-    };
-
-    const sides = [...card.querySelectorAll<HTMLElement>("[data-view]")];
-    let place = 0;
-    let target = 0;
-    let raf = 0;
-    let last = 0;
-    let scrolled = window.scrollY;
-    let settling = 0;
-    let direction = 1;
-
-    const draw = () => {
-      const from = Math.min(Math.floor(place), STEPS - 1);
-      const to = Math.min(from + 1, STEPS - 1);
-      const manner = mannerOf(from);
-      const pose = fallPose(place - from, manner);
-      const a = spots[from]!;
-      const b = spots[to]!;
-      const x = a.x + (b.x - a.x) * pose.slide + pose.sway * card.offsetWidth * sign;
-      const y = a.y + (b.y - a.y) * pose.drop;
-      // The step decides which side is up (the last turn); the fall adds its own turn on top.
-      card.style.transform =
-        `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) perspective(70rem) ` +
-        `translateZ(${(pose.depth * 7).toFixed(3)}rem) rotateZ(${(pose.roll * sign).toFixed(2)}deg) ` +
-        `rotateX(${pose.turnX.toFixed(2)}deg) rotateY(${(pose.turnY * sign).toFixed(2)}deg) ` +
-        `rotateY(${from * 180}deg)`;
-      // How far the card is from lying down, for the shadow it casts.
-      card.style.setProperty("--air", Math.min(1, pose.depth).toFixed(3));
-      for (const node of sides) {
-        const k = Number(node.dataset.view);
-        node.dataset.on = String(k === from || k === from + 1);
-        // Head over heels the next view would arrive upside down: it is hung the other way up.
-        const over = manner === "somersault" && place > from && k === from + 1;
-        node.dataset.over = String(over);
-        // Its side's shadow falls towards the page's foot all the same.
-        if (node.dataset.on === "true")
-          node.closest<HTMLElement>("[data-side]")?.style.setProperty("--down", over ? "-1" : "1");
-      }
-      places.forEach((node, k) => {
-        node.dataset.here = String(place === k);
-      });
-    };
-
-    const tick = (now: number) => {
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-      place = damp(place, target, FOLLOW_RATE, dt);
-      if (Math.abs(place - target) < 0.0015) place = target;
-      draw();
-      if (place === target) {
-        raf = 0;
-        last = 0;
-        if (Number.isInteger(place)) delete card.dataset.moving;
-      } else raf = requestAnimationFrame(tick);
-    };
-    const go = (next: number) => {
-      target = next;
-      setStep(Math.round(target));
-      if (target !== place && !raf) {
-        card.dataset.moving = "true";
-        raf = requestAnimationFrame(tick);
-      }
-    };
-    const read = () => {
-      const moved = window.scrollY - scrolled;
-      if (moved !== 0) direction = moved;
-      scrolled = window.scrollY;
-      if (moved !== 0) go(follow(target, placeAt(middles(), window.innerHeight), direction));
-      window.clearTimeout(settling);
-      settling = window.setTimeout(() => go(settleOn(target, direction)), SETTLE_MS);
-    };
-    const remeasure = () => {
-      measure();
-      go(Math.round(placeAt(middles(), window.innerHeight)));
-      if (!raf) draw();
-    };
-
-    measure();
-    // A page opened further down starts with the card already there.
-    place = Math.round(placeAt(middles(), window.innerHeight));
-    target = place;
-    setStep(place);
-    draw();
-
-    if (place === 0) setPhase("enter");
-    const settle = window.setTimeout(
-      () => setPhase((now) => (now === "enter" ? undefined : now)),
-      ENTRANCE_MS,
-    );
-    const observer = new ResizeObserver(remeasure);
-    observer.observe(grid);
-    window.addEventListener("scroll", read, { passive: true });
-    window.addEventListener("resize", remeasure);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(settle);
-      window.clearTimeout(settling);
-      observer.disconnect();
-      window.removeEventListener("scroll", read);
-      window.removeEventListener("resize", remeasure);
-    };
-  }, [falling, sign]);
-
-  // A mouse leans the resting card a little towards itself.
-  const lean = (event: React.PointerEvent) => {
-    const card = cardRef.current;
-    if (!card || event.pointerType !== "mouse") return;
-    const box = card.getBoundingClientRect();
-    const part = (at: number, start: number, size: number) =>
-      clamp(((at - start) / Math.max(1, size)) * 2 - 1, -1, 1).toFixed(3);
-    card.style.setProperty("--tx", part(event.clientX, box.left, box.width));
-    card.style.setProperty("--ty", part(event.clientY, box.top, box.height));
-  };
-  const straighten = () => {
-    cardRef.current?.style.setProperty("--tx", "0");
-    cardRef.current?.style.setProperty("--ty", "0");
-  };
+  const { lean, straighten } = useFallingPhoto({
+    falling,
+    sign,
+    gridRef,
+    cardRef,
+    spotRefs,
+    onStep: setStep,
+    onStartAtTop: enter,
+  });
 
   // The bar with the price and add button shows while neither the sizes nor the panel's own button
   // are on screen; otherwise it would only cover them.

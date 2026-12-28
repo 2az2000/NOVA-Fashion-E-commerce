@@ -9,8 +9,9 @@ import { clamp } from "@/lib/math";
  * transform.
  */
 
-/** How tightly the card follows the scroll (per second): about a tenth of a second behind. */
-export const FOLLOW_RATE = 13;
+/** Spring rates (1/s) of the card's place: close behind the hand, and easing home when it stops. */
+export const FOLLOW_RATE = 24;
+export const HOME_RATE = 8.5;
 /** Scrolling that has paused this long lets a card in mid-air settle. */
 export const SETTLE_MS = 160;
 
@@ -71,55 +72,66 @@ export interface FallPose {
   turnX: number;
   /** Degrees of sideways lean. */
   roll: number;
+  /** Degrees of curl from edge to edge, and of S-shape, that the air gives the paper. */
+  bend: number;
+  wave: number;
 }
 
-const ease = (t: number): number => {
+/** Starts and ends without a jolt, in speed and in acceleration. */
+const smooth = (t: number): number => {
   const c = clamp(t, 0, 1);
-  return c * c * (3 - 2 * c);
+  return c * c * c * (c * (6 * c - 15) + 10);
 };
-const between = (f: number, from: number, to: number): number =>
-  clamp((f - from) / (to - from), 0, 1);
-const wave = (t: number): number => Math.sin(Math.PI * t);
+const hump = (t: number): number => Math.sin(Math.PI * clamp(t, 0, 1));
+const swing = (t: number): number => Math.sin(2 * Math.PI * t);
 
-/** Down with gathering speed until `land`, then one soft hop of the given height. */
-const dropTo = (f: number, land: number, power: number, hop: number): number =>
-  f < land ? (f / land) ** power : 1 - 4 * between(f, land, 1) * (1 - between(f, land, 1)) * hop;
+/** Gathers speed and is still moving when it lands; the landing itself is physics (`print.ts`). */
+const gravity = (f: number, late: number): number => f * f * (1 + late * (1 - f));
 
-/** The card's pose at fraction `f` of a fall. Still and flat at both ends. */
+/**
+ * The choreography of a fall at fraction `f`. Flat and square at both ends. The parts overlap instead
+ * of moving together: the paper lifts first, then turns, then drops.
+ */
 export function fallPose(f: number, manner: Manner): FallPose {
   switch (manner) {
-    // Turns over like a page, tipping forward a little.
+    // Lifts at one edge and turns over like a page.
     case "flip":
       return {
-        drop: dropTo(f, 0.8, 1.7, 0.045),
-        slide: ease(f / 0.8),
+        drop: gravity(f, 0.8),
+        slide: smooth(f * 1.04),
         sway: 0,
-        depth: wave(f),
-        turnY: 180 * ease(f / 0.9),
-        turnX: -16 * wave(f),
-        roll: 8 * Math.sin(2 * Math.PI * f),
+        depth: hump(f ** 0.8),
+        turnY: 180 * smooth((f - 0.03) / 0.91),
+        turnX: -15 * hump(f),
+        roll: 9 * swing(f) * (1 - 0.4 * f),
+        bend: 46 * hump(f ** 0.85),
+        wave: 8 * swing(f),
       };
-    // Head over heels, close to the viewer, with a firmer landing.
+    // Head over heels, close to the viewer.
     case "somersault":
       return {
-        drop: dropTo(f, 0.82, 2.1, 0.07),
-        slide: ease(f / 0.82),
+        drop: gravity(f, 0.6),
+        slide: smooth(f * 1.04),
         sway: 0,
-        depth: 1.3 * wave(f),
+        depth: 1.25 * hump(f ** 0.85),
         turnY: 0,
-        turnX: -180 * ease(f / 0.88),
-        roll: -6 * wave(f),
+        turnX: -180 * smooth((f - 0.04) / 0.92),
+        roll: -7 * hump(f),
+        bend: -34 * hump(f),
+        wave: 10 * swing(f),
       };
-    // Floats down like a leaf: swings out to both sides and turns one and a half times, backwards.
+    // A leaf: swings out to both sides, turns one and a half times, and hangs a moment in each swing.
     case "spiral":
       return {
-        drop: ease(f),
-        slide: ease(f),
-        sway: 0.24 * Math.sin(2 * Math.PI * f) * wave(f),
-        depth: 0.8 * wave(f),
-        turnY: -540 * ease(f),
-        turnX: -10 * wave(f),
-        roll: -15 * Math.sin(2 * Math.PI * f) * wave(f),
+        drop: smooth(f) + 0.035 * Math.sin(4 * Math.PI * f) * hump(f),
+        slide: smooth(f),
+        sway: 0.26 * swing(f) * hump(f),
+        depth: 0.85 * hump(f),
+        turnY: -540 * smooth(f),
+        turnX: -12 * hump(f),
+        roll: -17 * swing(f) * hump(f),
+        bend: 52 * hump(f) * Math.cos(2 * Math.PI * f),
+        wave: 14 * swing(f),
       };
   }
 }

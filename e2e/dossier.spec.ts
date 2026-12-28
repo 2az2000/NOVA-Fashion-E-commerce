@@ -105,7 +105,7 @@ test.describe("The Falling Photograph", () => {
       return falls;
     });
     // Over like a page, head over heels, and round one and a half times.
-    expect(seen[0]!.x).toBeLessThan(20);
+    expect(seen[0]!.x).toBeLessThan(60);
     expect(seen[0]!.y).toBeGreaterThan(90);
     expect(seen[1]!.x).toBeGreaterThan(90);
     expect(seen[1]!.y).toBe(0);

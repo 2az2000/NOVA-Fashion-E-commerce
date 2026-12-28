@@ -616,3 +616,13 @@ add a new one that supersedes it.
   Three manners: flip, somersault, spiral. Moulds, treads, numerals and the "View n of 4 · enlarged ×k" captions are
   removed. The sample-photography note stays; enlargements are no longer labelled, at the owner's request.
 - **Date:** 2026-12-27
+
+### D-054 — The falling photograph is a sheet of paper
+- **Why:** the owner asked for the most natural and professional version of the animation. The print was a stiff
+  board that followed the scroll with plain easing.
+- **What:** springs instead of easing, a sheet that bends (12 strips on one curve), light and gloss that follow its
+  angle, a shadow of its own, and a landing that rocks to rest. The loop moved from `product-dossier.tsx` into
+  `use-falling-photo.ts`.
+- **Chosen:** CSS 3D strips instead of WebGL: the photographs stay real `next/image` elements, and the page needs no
+  3D library.
+- **Date:** 2026-12-28
